@@ -280,6 +280,110 @@ int test_option_dialect_thomson( ) {
 
 }
 
+int test_OPTION_DIALECT_ugbasic( ) {
+
+    Environment * environment = test_source_file( "OPTION DIALECT UGBASIC" );
+
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 0 );
+    assert( environment->colorImplicit == 0 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->joystickConfig.values == 0 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
+int test_OPTION_DIALECT_tsb( ) {
+
+    Environment * environment = test_source_file( "OPTION DIALECT TSB" );
+
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 1 );
+    assert( environment->colorImplicit == 1 );
+    assert( environment->centerWithoutNewLine == 1 );
+    assert( environment->vestigialConfig.clsImplicit == 1 );
+    assert( environment->joystickConfig.values == 1 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 1 );
+
+}
+
+int test_OPTION_DIALECT_atari_basic( ) {
+
+    Environment * environment = test_source_file( "OPTION DIALECT ATARI BASIC" );
+
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 0 );
+    assert( environment->colorImplicit == 1 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->defaultPenColor == 0xca );
+    assert( environment->defaultPaperColor == 0x94 );
+    assert( environment->graphicsAtariBasicEnabled == 1 );
+    assert( environment->lmarginAtariBasicEnabled == 1 );
+    assert( environment->consoleUsed == 1 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+    environment = test_source_file( "OPTION DIALECT ATARI" );
+
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 0 );
+    assert( environment->colorImplicit == 1 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->defaultPenColor == 0xca );
+    assert( environment->defaultPaperColor == 0x94 );
+    assert( environment->graphicsAtariBasicEnabled == 1 );
+    assert( environment->lmarginAtariBasicEnabled == 1 );
+    assert( environment->consoleUsed == 1 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
+int test_OPTION_DIALECT_ecb( ) {
+
+    Environment * environment = test_source_file( "OPTION DIALECT ECB" );
+
+    assert( environment->optionExecAsGosub == 0 );
+    assert( environment->optionCallAsGoto == 1 );
+    assert( environment->colorImplicit == 0 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->joystickConfig.values == 0 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
+int test_OPTION_DIALECT_thomson( ) {
+
+    Environment * environment = test_source_file( "OPTION DIALECT THOMSON" );
+
+    assert( environment->optionExecAsGosub == 0 );
+    assert( environment->optionCallAsGoto == 1 );
+    assert( environment->colorImplicit == 0 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->joystickConfig.values == 0 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
 int suite_option_dialect( ) {
 
     test_option_dialect_default( );
@@ -288,6 +392,12 @@ int suite_option_dialect( ) {
     test_option_dialect_atari_basic( );
     test_option_dialect_ecb( );
     test_option_dialect_thomson( );
+
+    test_OPTION_DIALECT_ugbasic( );
+    test_OPTION_DIALECT_tsb( );
+    test_OPTION_DIALECT_atari_basic( );
+    test_OPTION_DIALECT_ecb( );
+    test_OPTION_DIALECT_thomson( );
 
 }
 

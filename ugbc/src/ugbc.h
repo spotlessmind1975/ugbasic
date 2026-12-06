@@ -64,17 +64,6 @@
 #include "lang/macros.h"
 #include "lang/symbols.h"
 
-
-typedef enum _VideoOutputStandard {
-
-    VOS_NONE = 0,
-
-    VOS_PAL = 1,
-
-    VOS_NTSC = 2,
-
-} VideoOutputStandard;
-
 /**
  * @brief Type of compression
  */
@@ -6738,6 +6727,8 @@ Variable *              y_text_get( Environment * _environment, char * _y );
 #endif
 
 #if defined(_TEST)
+
+    Environment * test_source_file( char * _source );
 
     Environment * test_initialize_environment( );
 

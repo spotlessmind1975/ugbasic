@@ -11523,6 +11523,39 @@ Environment * test_initialize_environment( ) {
     return environment;
 }
 
+Environment * test_source_file( char * _source ) {
+    
+    extern FILE *yyin;
+
+    yyin = tmpfile();
+    
+    if (yyin == NULL) {
+        perror("Failed to create temporary file");
+        abort();
+    }
+
+    fputs(_source, yyin);
+    fputs("\n", yyin);
+
+    rewind(yyin);
+
+    Environment * environment = test_initialize_environment();
+
+    environment->asmFileName = strdup( tmpnam( NULL ) );
+    
+    begin_compilation( environment );
+    yyrestart(yyin);
+    yyparse (environment);
+    end_compilation( environment );
+
+    fclose( yyin );
+
+    remove( environment->asmFileName );
+
+    return environment;
+
+}
+
 void welcome( ) {
 
     printf("ugBASIC Compiler TESTER\n");
