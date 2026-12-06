@@ -17427,6 +17427,7 @@ void environment_setup_default( Environment * _environment ) {
     _environment->vestigialConfig.screenModeUnique = 1;
     _environment->horizontalScrollOff = 1;
     _environment->msc1DictionarySize = 32;
+    _environment->optionExecAsGosub = 1;
 
     #if defined(__pc128op__) || defined(__to8__)
         _environment->bankedLoadDefault = 1;
