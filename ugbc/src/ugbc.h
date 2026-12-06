@@ -63,47 +63,8 @@
 #include "lang/defines.h"
 #include "lang/macros.h"
 #include "lang/symbols.h"
+#include "lang/structures.h"
 
-
-
-/**
- * @brief Structure of a single bank
- */
-typedef struct _Bank {
-
-    /** ID of the bank */
-    int id;
-
-    /** Name of the bank */
-    char * name;
-
-    /** Starting address */
-    int address;
-
-    /** (optional) file name that will be loaded into the bank */
-    char *filename;
-
-    /** Bank max size (in bytes) */
-    int space;
-
-    /** Bank remaining size (in bytes) */
-    int remains;
-
-    /** Offset inside the resident RAM (if applied) */
-    int baseAddress;
-
-    /** Data contained in the block */
-    char * data;
-
-    /** Starting address for bank (if needed) */
-    int bankAddress;
-
-    int defaultResident;
-
-    /** Link to the next bank (NULL if this is the last one) */
-    struct _Bank * next;
-
-} Bank;
 
 /**
  * @brief Structure of a single file inside a storage
