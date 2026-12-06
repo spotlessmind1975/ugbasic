@@ -8903,12 +8903,12 @@ key_definition:
                 CRITICAL_INVALID_INPUT_LATENCY_MS( $2 );
             }
             ((struct _Environment *)_environment)->keyboardConfig.latency = latency;
-            int delay = $5 / 20;
+            int delay = $5 / MS_PER_TICK_FOR_VOS( ((struct _Environment *)_environment)->videoOutputStandard );
             if ( delay <= 0 || delay >= 256 ) {
                 CRITICAL_INVALID_INPUT_DELAY_MS( $5 );
             }
             ((struct _Environment *)_environment)->keyboardConfig.delay = delay;
-            int release = $8 / 20;
+            int release = $8 / MS_PER_TICK_FOR_VOS( ((struct _Environment *)_environment)->videoOutputStandard );
             if ( release <= 0 || release >= 256 ) {
                 CRITICAL_INVALID_INPUT_RELEASE_MS( $8 );
             }
