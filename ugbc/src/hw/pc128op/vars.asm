@@ -46,13 +46,13 @@ XCURS               fcb     0
 YCURS               fcb     0
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND      fcb     50
 @ELSE
 TICKSPERSECOND      fcb     60
 @ENDIF
 @ELSE
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND equ 50
 @ELSE
 TICKSPERSECOND equ 60

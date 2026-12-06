@@ -36,7 +36,7 @@
 ;* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND: DEFB 50
 @ELSE
 TICKSPERSECOND: DEFB 60

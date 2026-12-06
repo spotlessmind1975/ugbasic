@@ -7016,6 +7016,26 @@ int test_DEFINE_VIDEO_OUTPUT_AUTO( ) {
     assert( environment->keyboardConfig.latency == 2 );
     assert( environment->keyboardConfig.delay == 4 );
     assert( environment->keyboardConfig.release == 5 );
+    char * asmxx = test_get_asm_file( environment );
+
+#if defined(__atari__) || defined(__c128__) || \
+    defined(__c64__) || defined(__c64reu__) || \
+    defined(__plus4__) || defined(__vic20__)
+    assert( strstr( asmxx, "TICKSPERSECOND = 50" ) != NULL );
+#endif
+    
+#if defined(__coco__) || defined(__coco3__) || \
+    defined(__cocob__) || defined(__coco3b__) || \
+    defined(__d32__) || defined(__d32b__) || \
+    defined(__d64__) || defined(__d64__) || \
+    defined(__mo5__) || defined(__pc128op__) || \
+    defined(__pc128op__)
+    assert( strstr( asmxx, "TICKSPERSECOND equ 50" ) != NULL );
+#endif
+
+#if defined(__pccga__) 
+    assert( strstr( asmxx, "TICKSPERSECOND: EQU 50" ) != NULL );
+#endif
 
 }
 
@@ -7029,6 +7049,26 @@ int test_DEFINE_VIDEO_OUTPUT_PAL( ) {
     assert( environment->keyboardConfig.latency == 2 );
     assert( environment->keyboardConfig.delay == 4 );
     assert( environment->keyboardConfig.release == 5 );
+    char * asmxx = test_get_asm_file( environment );
+
+#if defined(__atari__) || defined(__c128__) || \
+    defined(__c64__) || defined(__c64reu__) || \
+    defined(__plus4__) || defined(__vic20__)
+    assert( strstr( asmxx, "TICKSPERSECOND = 50" ) != NULL );
+#endif
+    
+#if defined(__coco__) || defined(__coco3__) || \
+    defined(__cocob__) || defined(__coco3b__) || \
+    defined(__d32__) || defined(__d32b__) || \
+    defined(__d64__) || defined(__d64__) || \
+    defined(__mo5__) || defined(__pc128op__) || \
+    defined(__pc128op__)
+    assert( strstr( asmxx, "TICKSPERSECOND equ 50" ) != NULL );
+#endif
+
+#if defined(__pccga__) 
+    assert( strstr( asmxx, "TICKSPERSECOND: EQU 50" ) != NULL );
+#endif
 
 }
 
@@ -7042,6 +7082,26 @@ int test_DEFINE_VIDEO_OUTPUT_NTSC( ) {
     assert( environment->keyboardConfig.latency == 3 );
     assert( environment->keyboardConfig.delay == 3 );
     assert( environment->keyboardConfig.release == 3 );
+    char * asmxx = test_get_asm_file( environment );
+
+#if defined(__atari__) || defined(__c128__) || \
+    defined(__c64__) || defined(__c64reu__) || \
+    defined(__plus4__) || defined(__vic20__)
+    assert( strstr( asmxx, "TICKSPERSECOND = 60" ) != NULL );
+#endif
+    
+#if defined(__coco__) || defined(__coco3__) || \
+    defined(__cocob__) || defined(__coco3b__) || \
+    defined(__d32__) || defined(__d32b__) || \
+    defined(__d64__) || defined(__d64__) || \
+    defined(__mo5__) || defined(__pc128op__) || \
+    defined(__pc128op__)
+    assert( strstr( asmxx, "TICKSPERSECOND equ 60" ) != NULL );
+#endif
+
+#if defined(__pccga__) 
+    assert( strstr( asmxx, "TICKSPERSECOND: EQU 60" ) != NULL );
+#endif
 
 }
 

@@ -6730,6 +6730,7 @@ Variable *              y_text_get( Environment * _environment, char * _y );
 
     Environment * test_source_file( char * _source );
     Environment * test_initialize_environment( );
+    char * test_get_asm_file( Environment * _environment );
 
     int suite_option_dialect( );
     int suite_option_video_output( );

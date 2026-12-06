@@ -46,13 +46,13 @@ TIMERADDRESS:   .WORD   $0, $0, $0, $0, $0, $0, $0, $0
 @ENDIF
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND: .BYTE   50
 @ELSE
 TICKSPERSECOND: .BYTE   60
 @ENDIF
 @ELSE
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND = 50
 @ELSE
 TICKSPERSECOND = 60

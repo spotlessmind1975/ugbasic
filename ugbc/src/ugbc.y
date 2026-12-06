@@ -11542,6 +11542,7 @@ Environment * test_source_file( char * _source ) {
     Environment * environment = test_initialize_environment();
 
     environment->asmFileName = strdup( tmpnam( NULL ) );
+    remove( environment->asmFileName );
     
     begin_compilation( environment );
     yyrestart(yyin);
@@ -11550,9 +11551,22 @@ Environment * test_source_file( char * _source ) {
 
     fclose( yyin );
 
-    remove( environment->asmFileName );
-
     return environment;
+
+}
+
+char * test_get_asm_file( Environment * _environment ) {
+
+    FILE * producedAsmFile = fopen( _environment->asmFileName, "rt" );
+    fseek( producedAsmFile, 0, SEEK_END );
+    int producedAsmSize = ftell( producedAsmFile );
+    fseek( producedAsmFile, 0, SEEK_SET );
+    char * producedAsm = malloc( producedAsmSize + 1 );
+    memset( producedAsm, 0, producedAsmSize + 1 );
+    (void)!fread( producedAsm, 1, producedAsmSize, producedAsmFile );
+    fclose( producedAsmFile );
+
+    return producedAsm;
 
 }
 

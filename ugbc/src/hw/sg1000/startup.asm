@@ -274,7 +274,7 @@ IRQVOID:
     RET
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 section data_user
 TICKSPERSECOND: DEFB 50
 section code_user

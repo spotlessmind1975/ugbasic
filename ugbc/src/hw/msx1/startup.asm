@@ -41,7 +41,7 @@ VDPCONTROLPORTREAD = $99
 VDPCONTROLPORTWRITE = $99
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 SECTION data_user
 TICKSPERSECOND: DEFB     50
 SECTION code_user
@@ -51,7 +51,7 @@ TICKSPERSECOND: DEFB     60
 SECTION code_user
 @ENDIF
 @ELSE
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND equ 50
 @ELSE
 TICKSPERSECOND equ 60

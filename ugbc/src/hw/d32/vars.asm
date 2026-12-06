@@ -49,13 +49,13 @@ DRGTIMER            fdb     $0
 DRGTIMER2           fdb     $0
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND      fcb     50
 @ELSE
 TICKSPERSECOND      fcb     60
 @ENDIF
 @ELSE
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND equ 50
 @ELSE
 TICKSPERSECOND equ 60

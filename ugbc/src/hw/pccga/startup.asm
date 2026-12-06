@@ -59,13 +59,13 @@ KEYBOARDIRQSAVED:   dw 0, 0
 @ENDIF
 
 @IF ticksPerSecondUsed
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND: DEFB     50
 @ELSE
 TICKSPERSECOND: DEFB     60
 @ENDIF
 @ELSE
-@IF videoOutputStandard == VOS_PAL
+@IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
 TICKSPERSECOND: EQU 50
 @ELSE
 TICKSPERSECOND: EQU 60
