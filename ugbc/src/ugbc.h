@@ -65,19 +65,6 @@
 #include "lang/symbols.h"
 
 /**
- * @brief Type of compression
- */
-typedef enum _Compression {
-
-    CMP_NONE = 0,
-
-    CMP_MSC1 = 1,
-
-    CMP_RLE = 2
-
-} Compression;
-
-/**
  * @brief Type of memory banks
  */
 typedef enum _BankType {

@@ -97,5 +97,41 @@ typedef enum _VideoOutputStandard {
 
 } VideoOutputStandard;
 
+/**
+ * @brief Type of compression
+ *
+ * Enumeration dedicated to compression methods defines the various algorithms available 
+ * for reducing the size of data—such as graphical resources, audio, or memory blocks—and 
+ * managing its decompression on the target system. This enumeration is used within directives 
+ * or functions that select the compression format for assets, or for packing/unpacking 
+ * operations within a program. It allows for balancing storage space, decompression speed, 
+ * and the footprint of the runtime/decompression code, based on the specific resources of the 
+ * target hardware.
+ */
+typedef enum _Compression {
+
+    /**
+    * No compression algorithm is applied. Data is kept in its raw, uncompressed format, 
+    * prioritizing immediate access speed and avoiding decompression overhead, at the cost 
+    * of higher memory usage.
+    */
+    CMP_NONE = 0,
+
+    /**
+     * <b>MSC1</b> - A block-based (4-byte) lossless compression algorithm featuring a dynamic dictionary; 
+     * it is designed to achieve a good compression ratio while maintaining efficient 
+     * decompression on 8-bit architectures.
+     */
+    CMP_MSC1 = 1,
+
+    /**
+    * <b>RKE</b> - ompression based on repeated sequences of identical symbols. It is highly 
+    * lightweight in terms of both decompression code and working memory, making it effective 
+    * for data containing long repetitions (such as bitmaps, backgrounds, or uniform areas), 
+    * though less suitable for highly variable or random data.
+    */
+    CMP_RLE = 2
+
+} Compression;
 
 #endif
