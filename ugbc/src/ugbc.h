@@ -6729,7 +6729,6 @@ Variable *              y_text_get( Environment * _environment, char * _y );
 #if defined(_TEST)
 
     Environment * test_source_file( char * _source );
-
     Environment * test_initialize_environment( );
 
     int suite_option_dialect( );

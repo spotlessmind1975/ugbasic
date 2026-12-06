@@ -6947,6 +6947,56 @@ ma più compatibile.
 
 </usermanual> */
 
+/* <usermanual>
+@keyword KEY SPEED
+
+@english
+
+The ''KEY SPEED'' command configures the keyboard's auto-repeat behavior using three 
+numeric parameters. The time interval between consecutive repetitions while a key is 
+held down (''latency''), lower values ​​result in faster, more continuous repetition.
+The minimum duration a key must be held down before it begins to repeat (following the initial press),
+called ''delay''. This helps prevent accidental repetitions during quick keystrokes.
+Finally, the duration that must elapse after a key is released before it is officially 
+considered "released" (''release''). This command is useful for filtering out key bounce 
+or very brief signal interruptions.
+
+As with many input-related functions, the actual timing resolution and the behavior of 
+the auto-repeat feature may vary depending on the target platform (e.g., Commodore 64, 
+MSX, Amstrad CPC, or ZX Spectrum) and how the underlying hardware handles input.
+
+Setting the ''delay'' and ''latency'' to very low values ​​improves responsiveness when 
+navigating menus or performing continuous movement, but it may make it difficult to type 
+a single character if the user does not release the key quickly enough.
+
+@italian
+
+Il comando "KEY SPEED" configura il comportamento di ripetizione automatica della tastiera 
+mediante tre parametri numerici. Il primo è l'intervallo di tempo tra ripetizioni consecutive 
+mentre un tasto rimane premuto (''latency''): valori più bassi determinano una ripetizione più 
+rapida e continua. Il secondo parametro è la durata minima per cui un tasto deve essere tenuto 
+premuto prima che inizi la ripetizione (dopo la pressione iniziale), definito "ritardo" (o ''delay''). 
+Questo aiuta a evitare ripetizioni accidentali durante la digitazione veloce. Infine, vi è la durata 
+che deve trascorrere dopo il rilascio di un tasto affinché esso sia considerato effettivamente 
+"rilasciato" (''release''). Questo parametro è utile per filtrare il rimbalzo dei tasti (key bounce) 
+o brevissime interruzioni del segnale.
+
+Come per molte funzioni legate all'input, la risoluzione temporale effettiva e il comportamento 
+della ripetizione automatica possono variare a seconda della piattaforma di destinazione (ad esempio, 
+Commodore 64, MSX, Amstrad CPC o ZX Spectrum) e del modo in cui l'hardware sottostante gestisce i 
+segnali di ingresso.
+
+Impostare il ritardo e la latenza su valori molto bassi migliora la reattività durante la navigazione 
+nei menu o negli spostamenti continui; tuttavia, ciò può rendere difficile digitare un singolo 
+carattere se l'utente non rilascia il tasto abbastanza rapidamente.
+
+@syntax KEY SPEED latency, delay, release
+@syntax KEY SPEED latency MS, delay MS, release  MS
+
+@example KEY SPEED 20 MS, 40 MS, 60 MS
+
+</usermanual> */
+
 /****************************************************************************
  * UNIT TEST SECTION 
  ****************************************************************************/
@@ -6959,27 +7009,39 @@ ma più compatibile.
 int test_DEFINE_VIDEO_OUTPUT_AUTO( ) {
 
     Environment * environment = test_source_file( "DEFINE INPUT LATENCY 150 MS" );
-
     assert( environment->videoOutputStandard == VOS_NONE );
     assert( environment->keyboardConfig.latency == 7 );
+
+    environment = test_source_file( "KEY SPEED 40 MS, 80 MS, 100  MS" );
+    assert( environment->keyboardConfig.latency == 2 );
+    assert( environment->keyboardConfig.delay == 4 );
+    assert( environment->keyboardConfig.release == 5 );
 
 }
 
 int test_DEFINE_VIDEO_OUTPUT_PAL( ) {
 
     Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT PAL: DEFINE INPUT LATENCY 100 MS" );
-
     assert( environment->videoOutputStandard == VOS_PAL );
     assert( environment->keyboardConfig.latency == 5 );
+
+    environment = test_source_file( "DEFINE VIDEO OUTPUT PAL: KEY SPEED 40 MS, 80 MS, 100  MS" );
+    assert( environment->keyboardConfig.latency == 2 );
+    assert( environment->keyboardConfig.delay == 4 );
+    assert( environment->keyboardConfig.release == 5 );
 
 }
 
 int test_DEFINE_VIDEO_OUTPUT_NTSC( ) {
 
     Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT NTSC: DEFINE INPUT LATENCY 180 MS" );
-
     assert( environment->videoOutputStandard == VOS_NTSC );
     assert( environment->keyboardConfig.latency == 11 );
+
+    environment = test_source_file( "DEFINE VIDEO OUTPUT NTSC: KEY SPEED 48 MS, 48 MS, 48 MS" );
+    assert( environment->keyboardConfig.latency == 3 );
+    assert( environment->keyboardConfig.delay == 3 );
+    assert( environment->keyboardConfig.release == 3 );
 
 }
 
