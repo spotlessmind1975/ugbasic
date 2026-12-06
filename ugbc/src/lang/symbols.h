@@ -125,7 +125,7 @@ typedef enum _Compression {
     CMP_MSC1 = 1,
 
     /**
-    * <b>RKE</b> - ompression based on repeated sequences of identical symbols. It is highly 
+    * <b>RLE</b> - ompression based on repeated sequences of identical symbols. It is highly 
     * lightweight in terms of both decompression code and working memory, making it effective 
     * for data containing long repetitions (such as bitmaps, backgrounds, or uniform areas), 
     * though less suitable for highly variable or random data.
