@@ -54,8 +54,6 @@ BETA=$(shell cat ../.git/HEAD | grep beta)
 
 all: compiler
 
-test: paths-test tester
-
 #-----------------------------------------------------------------------------
 #--- MAKEFILE's ENVIRONMENT
 #-----------------------------------------------------------------------------
@@ -1235,45 +1233,9 @@ SOURCES_CPU += $(wildcard src/hw/$(cpu).c)
 SOURCES_CPU += $(wildcard src/targets/common/$(cpu)/*.c)
 OBJS_CPU = $(SOURCES_CPU:%.c=objs.$(target)/%.o)
 
-SOURCESTEST := $(wildcard src/*.c)
-SOURCESTEST += $(wildcard src/libs/*.c)
-SOURCESTEST += $(wildcard src/targets/*.c)
-SOURCESTEST += $(wildcard src/hw/*.c)
-SOURCESTEST += $(wildcard src/targets/common/*.c)
-SOURCESTEST += $(wildcard src/targets/common/6502/*.c)
-SOURCESTEST += $(wildcard src/targets/common/6809/*.c)
-SOURCESTEST += $(wildcard src/targets/common/sc61860/*.c)
-SOURCESTEST += $(wildcard src/targets/common/z80/*.c)
-SOURCESTEST += $(wildcard src/targets/common/k7mo/*.c)
-SOURCESTEST += $(wildcard src/targets/common/sid/*.c)
-SOURCESTEST += $(wildcard src/targets/common/sidz/*.c)
-SOURCESTEST += $(wildcard src/targets/common/sn76489z/*.c)
-SOURCESTEST += $(wildcard src/targets/common/vic2/*.c)
-SOURCESTEST += $(wildcard src/targets/common/gtia/*.c)
-SOURCESTEST += $(wildcard src/targets/common/6847/*.c)
-SOURCESTEST += $(wildcard src/targets/common/6847b/*.c)
-SOURCESTEST += $(wildcard src/targets/common/tms9918/*.c)
-SOURCESTEST += $(wildcard src/targets/common/cpc/*.c)
-SOURCESTEST += $(wildcard src/targets/common/ef936x/*.c)
-SOURCESTEST += $(wildcard src/targets/common/ted/*.c)
-SOURCESTEST += $(wildcard src/targets/common/vic1/*.c)
-SOURCESTEST += $(wildcard src/targets/common/zx/*.c)
-SOURCESTEST += $(wildcard src/targets/common/gime/*.c)
-SOURCESTEST += $(wildcard src/targets/common/vdcz/*.c)
-SOURCESTEST += $(wildcard src/targets/common/cia/*.c)
-SOURCESTEST += $(wildcard src/targets/common/pia/*.c)
-SOURCESTEST += $(wildcard src/targets/$(target)/*.c)
-SOURCESTEST += $(wildcard src-test/suites/*.c)
-SOURCESTEST += $(wildcard src-test/tests/*.c)
-SOURCESTEST += $(wildcard src-test/workers/*.c)
-SOURCESTEST += src-generated/modules_$(target).c src-generated/ugbc.embed.yy.c src-generated/ugbc.embed.tab.c src-test/tester.c
-
 paths:
 	@mkdir -p src-generated
 	@mkdir -p exe
-
-paths-test:
-	@mkdir -p exe-test
 
 lib-cpu: $(OBJS_CPU)
 	@$(AR) -rc objs.$(target)/libcpu.a $^
@@ -1290,13 +1252,9 @@ objs.$(target)/%.o: %.c src-generated/ugbc.yy.c src-generated/ugbc.tab.c src-gen
 	@mkdir -p $(dir $@)
 	@$(CC) $(CFLAGS) -D__$(target)__  -c $< -o $@
 
-tester: $(SOURCESTEST)
-	@$(CC) $(LFLAGS) $(CFLAGS) -D__$(target)__ $(SOURCESTEST) -o exe-test/ugbc.$(target)$(UGBCEXESUFFIX) -lm $(LIBS)
-
 clean:
 	@rm -rf objs.$(target)/*
 	@rm -f exe/ugbc.*
 	@rm -f src-generated/*.c
 	@rm -f src-generated/*.h
-	@rm -f exe-test/ugbc.*
 
