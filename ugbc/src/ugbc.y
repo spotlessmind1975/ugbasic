@@ -4375,6 +4375,14 @@ bank_expansion_definition_expression:
     WRITE expr FROM expr TO expr SIZE expr { bank_write_vars( _environment, $4, $2, $6, $8 ); };
 
 /*-----------------------------------------------------------------------------
+ ------------ (EXPANSION) BANK DEFINITION
+ ----------------------------------------------------------------------------*/
+
+bank_definition: 
+    bank_expansion_definition_expression |
+    bank_expansion_definition_simple;
+
+/*-----------------------------------------------------------------------------
  ------------ RASTER DEFINITION
  ----------------------------------------------------------------------------*/
 
@@ -9835,6 +9843,7 @@ statement2nc:
 
         } array_reassign | 
     AT at_definition | 
+    BANK bank_definition | 
     BAR bar_definition | 
     BEG COPPER { begin_copper( _environment, NULL ); } | 
     BEG COPPER const_expr_string { begin_copper( _environment, $3 ); } | 
