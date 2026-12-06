@@ -67,34 +67,6 @@
 
 
 /**
- * @brief Structure of a single file inside a storage
- */
-typedef struct _FileStorage {
-
-    /** ID of the file */
-    int id;
-
-    /** Source name of the file */
-    char * sourceName;
-
-    /** Target name of the file */
-    char * targetName;
-
-    /** Size of the file */
-    int size;
-
-    /** Variable (eventually) linked for automatic loading */
-    struct _Variable * variable;
-
-    /** Content of the file */
-    char * content;
-
-    /** Link to the next file (NULL if this is the last one) */
-    struct _FileStorage * next;
-
-} FileStorage;
-
-/**
  * @brief Structure of a single storage
  */
 typedef struct _Storage {

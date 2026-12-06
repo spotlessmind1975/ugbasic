@@ -105,4 +105,66 @@ typedef struct _Bank {
 
 } Bank;
 
+/**
+ * @brief Structure of a single file inside a storage
+ *
+ * This data structure represents an individual file managed by the storage/loading 
+ * system associated with the compiler and the target platform. The `next` pointer 
+ * organizes these instances into a singly linked list, allowing for the cataloging, 
+ * inspection, and sequential management of all files registered for a given program.
+ * `FileStorage` centralizes — within a single data structure — both the link between 
+ * the host and target environments, and the information required to manage content, 
+ * size, and potential automatic loading into a variable. It maintains the same modular, 
+ * linked-list-based approach already employed for other internal structures, such as 
+ * `Bank`.
+ */
+
+typedef struct _FileStorage {
+
+    /** 
+     * Uniquely distinguishes each entry within the list, facilitating internal references, 
+     * lookups, or associations during code generation and storage support. 
+     */
+    int id;
+
+    /** 
+     * Indicates the path or name of the file on the development computer (host) from which the 
+     * compiler reads the source data or asset. 
+     */
+    char * sourceName;
+
+    /** 
+     * Specifies the name by which the file is identified or located on the target retro-computer 
+     * (e.g., on a disk, cassette, cartridge, or any other mass storage device supported by the 
+     * target); this may differ from the host filename due to format constraints or system-specific 
+     * conventions. 
+     */
+    char * targetName;
+
+    /** 
+     * Records the file's length in bytes, which is useful for memory allocation, capacity checks, 
+     * buffer management, and read/load operations. 
+     */
+    int size;
+
+    /** 
+     * Optionally links the entry to a program variable when the file is intended for automatic 
+     * loading, allowing the compiler or runtime to map the loaded data directly to its 
+     * designated destination. 
+     */
+    struct _Variable * variable;
+
+    /** 
+     * Stores the actual file data (the buffer/payload held in memory during compilation), ready 
+     * to be included, packaged, or processed for the target. 
+     */
+    char * content;
+
+    /** 
+     *Link to the next file (NULL if this is the last one) 
+     */
+    struct _FileStorage * next;
+
+} FileStorage;
+
 #endif
