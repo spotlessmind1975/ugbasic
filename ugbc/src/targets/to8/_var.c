@@ -849,44 +849,21 @@ void variable_cleanup( Environment * _environment ) {
 
     }
 
-    for(i=0; i<BANK_TYPE_COUNT; ++i) {
-        Bank * actual = _environment->banks[i];
-        while( actual ) {
-            if ( actual->type == BT_VARIABLES ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-                // outhead1(".segment \"%s\"", actual->name);
-                Variable * variable = _environment->variables;
+    Variable * variable = _environment->variables;
 
-                variable_cleanup_entry( _environment, variable, 0 );
-                variable_cleanup_entry_bit( _environment, variable, 0 );
+    variable_cleanup_entry( _environment, variable, 0 );
+    variable_cleanup_entry_bit( _environment, variable, 0 );
 
-            } else if ( actual->type == BT_TEMPORARY ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-                // outhead1(".segment \"%s\"", actual->name);
+    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
+        Variable * variable = _environment->tempVariables[j];
+        variable_cleanup_entry( _environment, variable, 0 );
+        variable_cleanup_entry_bit( _environment, variable, 0 );
+    } 
+    
+    Variable * variable = _environment->tempResidentVariables;
 
-                for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-                    Variable * variable = _environment->tempVariables[j];
-                    variable_cleanup_entry( _environment, variable, 0 );
-                    variable_cleanup_entry_bit( _environment, variable, 0 );
-                } 
-                
-                Variable * variable = _environment->tempResidentVariables;
-
-                variable_cleanup_entry( _environment, variable, 0 );
-                variable_cleanup_entry_bit( _environment, variable, 0 );
-
-            } else if ( actual->type == BT_STRINGS ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-            } else {
-
-            }
-           actual = actual->next;
-        }
-        
-    }    
+    variable_cleanup_entry( _environment, variable, 0 );
+    variable_cleanup_entry_bit( _environment, variable, 0 );
 
     if ( _environment->descriptors ) {
         outline0("ALIGN 2");
@@ -1019,39 +996,21 @@ void variable_cleanup( Environment * _environment ) {
 
     outline0("ALIGN 2");
 
-    for(i=0; i<BANK_TYPE_COUNT; ++i) {
-        Bank * actual = _environment->banks[i];
-        while( actual ) {
-            if ( actual->type == BT_VARIABLES ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-                // outhead1(".segment \"%s\"", actual->name);
-                Variable * variable = _environment->variables;
+    Variable * variable = _environment->variables;
 
-                variable_cleanup_entry_image( _environment, variable );
-                variable_cleanup_entry( _environment, variable, 1 );
+    variable_cleanup_entry_image( _environment, variable );
+    variable_cleanup_entry( _environment, variable, 1 );
 
-            } else if ( actual->type == BT_TEMPORARY ) {
-                for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-                    Variable * variable = _environment->tempVariables[j];
-                    variable_cleanup_entry_image( _environment, variable );
-                    variable_cleanup_entry( _environment, variable, 1 );
-                    variable_cleanup_entry_bit( _environment, variable, 1 );
-                } 
-                
-                Variable * variable = _environment->tempResidentVariables;
-                variable_cleanup_entry_image( _environment, variable );
-                variable_cleanup_entry( _environment, variable, 1 );
-
-            } else if ( actual->type == BT_STRINGS ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-            } else {
-
-            }
-           actual = actual->next;
-        }
-    }    
+    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
+        Variable * variable = _environment->tempVariables[j];
+        variable_cleanup_entry_image( _environment, variable );
+        variable_cleanup_entry( _environment, variable, 1 );
+        variable_cleanup_entry_bit( _environment, variable, 1 );
+    } 
+    
+    variable = _environment->tempResidentVariables;
+    variable_cleanup_entry_image( _environment, variable );
+    variable_cleanup_entry( _environment, variable, 1 );
 
     outhead0("BANKLOAD");
 

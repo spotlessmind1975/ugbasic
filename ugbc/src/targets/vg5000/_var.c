@@ -372,39 +372,28 @@ void variable_cleanup( Environment * _environment ) {
         c = c->next;
     }
     
-    for(i=0; i<BANK_TYPE_COUNT; ++i) {
-        Bank * actual = _environment->banks[i];
-        while( actual ) {
-            if ( actual->type == BT_VARIABLES ) {
-                Variable * variable = _environment->variables;
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
-            } else if ( actual->type == BT_TEMPORARY ) {
-                if ( _environment->bitmaskNeeded ) {
-                    outhead0("BITMASK: defm $01,$02,$04,$08,$10,$20,$40,$80");
-                    outhead0("BITMASKN: defm $fe,$fd,$fb,$f7,$ef,$df,$bf,$7f");
-                }
-                if ( _environment->deployed.dstring ) {
-                    outhead1("max_free_string = $%4.4x", _environment->dstring.space == 0 ? DSTRING_DEFAULT_SPACE : _environment->dstring.space );
-                }
+    Variable * variable = _environment->variables;
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
-                for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-                    Variable * variable = _environment->tempVariables[j];
-                    variable_cleanup_entry( _environment, variable );
-                    variable_cleanup_entry_bit( _environment, variable );
-                } 
+    if ( _environment->bitmaskNeeded ) {
+        outhead0("BITMASK: defm $01,$02,$04,$08,$10,$20,$40,$80");
+        outhead0("BITMASKN: defm $fe,$fd,$fb,$f7,$ef,$df,$bf,$7f");
+    }
+    if ( _environment->deployed.dstring ) {
+        outhead1("max_free_string = $%4.4x", _environment->dstring.space == 0 ? DSTRING_DEFAULT_SPACE : _environment->dstring.space );
+    }
 
-                Variable * variable = _environment->tempResidentVariables;
+    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
+        Variable * variable = _environment->tempVariables[j];
+        variable_cleanup_entry( _environment, variable );
+        variable_cleanup_entry_bit( _environment, variable );
+    } 
 
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
+    variable = _environment->tempResidentVariables;
 
-            } else {
-
-            }
-           actual = actual->next;
-        }
-    }    
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
     variable_on_memory_init( _environment, 1 );
 

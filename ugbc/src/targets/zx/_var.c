@@ -398,40 +398,21 @@ void variable_cleanup( Environment * _environment ) {
     deploy_inplace_preferred( textEncodedAtTextRaw, src_hw_zx_text_at_text_raw_asm );
     deploy_inplace_preferred( textEncodedAtText, src_hw_zx_text_at_text_asm );
 
-    for(i=0; i<BANK_TYPE_COUNT; ++i) {
-        Bank * actual = _environment->banks[i];
-        while( actual ) {
-            if ( actual->type == BT_VARIABLES ) {
-                // TODO: zx: management of banks' variables
-                // outhead1("section %s", actual->name);
-                // outline1("org $%4.4x", actual->address);
-                Variable * variable = _environment->variables;
+    Variable * variable = _environment->variables;
 
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
-            } else if ( actual->type == BT_TEMPORARY ) {
-                // TODO: zx: management of banks' variables
-                // outhead1("section %s", actual->name);
-                // outline1("org $%4.4x", actual->address);
+    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
+        Variable * variable = _environment->tempVariables[j];
+        variable_cleanup_entry( _environment, variable );
+        variable_cleanup_entry_bit( _environment, variable );
+    } 
 
-                for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-                    Variable * variable = _environment->tempVariables[j];
-                    variable_cleanup_entry( _environment, variable );
-                    variable_cleanup_entry_bit( _environment, variable );
-                } 
+    variable = _environment->tempResidentVariables;
 
-                Variable * variable = _environment->tempResidentVariables;
-
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
-
-            } else {
-
-            }
-           actual = actual->next;
-        }
-    }    
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
     variable_on_memory_init( _environment, 1 );
 

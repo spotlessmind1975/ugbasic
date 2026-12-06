@@ -51,7 +51,6 @@ void banks_init_extended( Environment * _environment, int * _allowed, int _allow
         bank->id = _allowed[i];
         char bankName[MAX_TEMPORARY_STORAGE]; sprintf( bankName, "BANK%2.2x", _allowed[i] );
         bank->name = strdup( bankName );
-        bank->type = BT_EXPANSION;
         bank->remains = _allowed_size;
         bank->space = _allowed_size;
         bank->baseAddress = BANK_BASE_ADDRESS;
@@ -76,7 +75,6 @@ void banks_init( Environment * _environment ) {
         bank->id = i+1;
         char bankName[MAX_TEMPORARY_STORAGE]; sprintf( bankName, "BANK%2.2x", i+1 );
         bank->name = strdup( bankName );
-        bank->type = BT_EXPANSION;
         bank->remains = BANK_SIZE;
         bank->space = BANK_SIZE;
         bank->baseAddress = BANK_BASE_ADDRESS;
@@ -94,7 +92,7 @@ int banks_any_used( Environment * _environment ) {
 
     Bank * bank = _environment->expansionBanks;
     while( bank ) {
-        if ( bank->type == BT_EXPANSION && bank->name && ( bank->space != bank->remains ) ) {
+        if ( bank->name && ( bank->space != bank->remains ) ) {
             return 1;
         }
         bank = bank->next;
@@ -108,7 +106,7 @@ int banks_get_default_resident( Environment * _environment, int _bank ) {
 
     Bank * bank = _environment->expansionBanks;
     while( bank ) {
-        if ( bank->type == BT_EXPANSION && bank->id == _bank ) {
+        if ( bank->id == _bank ) {
             return bank->defaultResident;
         }
         bank = bank->next;

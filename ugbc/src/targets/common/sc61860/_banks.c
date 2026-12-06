@@ -48,7 +48,7 @@ void banks_generate( Environment * _environment ) {
     Bank * bank = _environment->expansionBanks;
     while( bank ) {
         // outhead1("%s:", bank->name );
-        if ( bank->type == BT_EXPANSION && bank->name && ( bank->space != bank->remains ) ) {
+        if ( bank->name && ( bank->space != bank->remains ) ) {
             int size = bank->space - bank->remains;
             if ( bank->data ) {
                 // out0("    db ");

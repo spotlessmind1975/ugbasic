@@ -431,32 +431,20 @@ void variable_cleanup( Environment * _environment ) {
 
     banks_generate( _environment );
 
-    for(i=0; i<BANK_TYPE_COUNT; ++i) {
-        Bank * actual = _environment->banks[i];
-        while( actual ) {
-            if ( actual->type == BT_VARIABLES ) {
-                Variable * variable = _environment->variables;
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
-            } else if ( actual->type == BT_TEMPORARY ) {
+    Variable * variable = _environment->variables;
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
-                for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-                    Variable * variable = _environment->tempVariables[j];
-                    variable_cleanup_entry( _environment, variable );
-                    variable_cleanup_entry_bit( _environment, variable );
-                } 
+    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
+        Variable * variable = _environment->tempVariables[j];
+        variable_cleanup_entry( _environment, variable );
+        variable_cleanup_entry_bit( _environment, variable );
+    } 
 
-                Variable * variable = _environment->tempResidentVariables;
+    variable = _environment->tempResidentVariables;
 
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
-
-            } else {
-
-            }
-           actual = actual->next;
-        }
-    }    
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
     variable_on_memory_init( _environment, 1 );
 

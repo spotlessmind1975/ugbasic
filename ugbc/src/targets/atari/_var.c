@@ -748,51 +748,27 @@ void variable_cleanup( Environment * _environment ) {
 
     banks_generate( _environment );
 
-    for(i=0; i<BANK_TYPE_COUNT; ++i) {
-        Bank * actual = _environment->banks[i];
-        while( actual ) {
-            if ( actual->type == BT_VARIABLES ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-                // outhead1(".segment \"%s\"", actual->name);
-                Variable * variable = _environment->variables;
-                
-                variable_cleanup_entry( _environment, variable );
-                
-                variable_cleanup_entry_bit( _environment, variable );
+    Variable * variable = _environment->variables;
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
-            } else if ( actual->type == BT_TEMPORARY ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-                // outhead1(".segment \"%s\"", actual->name);
-                if ( _environment->bitmaskNeeded ) {
-                    outhead0("BITMASK: .byte $01,$02,$04,$08,$10,$20,$40,$80");
-                    outhead0("BITMASKN: .byte $fe,$fd,$fb,$f7,$ef,$df,$bf,$7f");
-                }
-                if ( _environment->deployed.dstring ) {
-                    outhead1("max_free_string = $%4.4x", _environment->dstring.space == 0 ? DSTRING_DEFAULT_SPACE : _environment->dstring.space );
-                }
+    if ( _environment->bitmaskNeeded ) {
+        outhead0("BITMASK: .byte $01,$02,$04,$08,$10,$20,$40,$80");
+        outhead0("BITMASKN: .byte $fe,$fd,$fb,$f7,$ef,$df,$bf,$7f");
+    }
+    if ( _environment->deployed.dstring ) {
+        outhead1("max_free_string = $%4.4x", _environment->dstring.space == 0 ? DSTRING_DEFAULT_SPACE : _environment->dstring.space );
+    }
+    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
+        Variable * variable = _environment->tempVariables[j];
+        variable_cleanup_entry( _environment, variable );
+        variable_cleanup_entry_bit( _environment, variable );
+    }
+    
+    variable = _environment->tempResidentVariables;
 
-                for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-                    Variable * variable = _environment->tempVariables[j];
-                    variable_cleanup_entry( _environment, variable );
-                    variable_cleanup_entry_bit( _environment, variable );
-                }
-                
-                Variable * variable = _environment->tempResidentVariables;
-
-                variable_cleanup_entry( _environment, variable );
-                variable_cleanup_entry_bit( _environment, variable );
-
-            // } else if ( actual->type == BT_STRINGS ) {
-                // cfgline3("# BANK %s %s AT $%4.4x", BANK_TYPE_AS_STRING[actual->type], actual->name, actual->address);
-                // cfgline2("%s:   load = MAIN,     type = ro,  optional = yes, start = $%4.4x;", actual->name, actual->address);
-            } else {
-
-            }
-           actual = actual->next;
-        }
-    }    
+    variable_cleanup_entry( _environment, variable );
+    variable_cleanup_entry_bit( _environment, variable );
 
     if ( _environment->descriptors ) {
         outhead0("UDCCHAR:" );

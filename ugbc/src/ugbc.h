@@ -64,35 +64,7 @@
 #include "lang/macros.h"
 #include "lang/symbols.h"
 
-/**
- * @brief Type of memory banks
- */
-typedef enum _BankType {
 
-    /** Executable code */
-    BT_CODE = 0,
-
-    /** Variables */
-    BT_VARIABLES = 1,
-
-    /** Temporary variables */
-    BT_TEMPORARY = 2,
-
-    /** Generic (unknonw) data */
-    BT_DATA = 3,
-
-    /** Strings (static and dynamic) */
-    BT_STRINGS = 4,
-
-    /** Expansion (used by compression and bank commands) */
-    BT_EXPANSION = 5
-
-} BankType;
-
-/**
- * @brief Maximum number of bank types
- */
-#define BANK_TYPE_COUNT   6
 
 /**
  * @brief Structure of a single bank
@@ -107,9 +79,6 @@ typedef struct _Bank {
 
     /** Starting address */
     int address;
-
-    /** Bank type */
-    BankType type;
 
     /** (optional) file name that will be loaded into the bank */
     char *filename;
@@ -2537,12 +2506,6 @@ typedef struct _Environment {
      * (used for image and file resources)
      */
     int uniqueResourceId;
-
-    /**
-     * Set of banks defined during compilation. 
-     * It contains all the banks, divided by type.
-     */
-    Bank * banks[BANK_TYPE_COUNT];
 
     ScreenMode * screenModes;
 

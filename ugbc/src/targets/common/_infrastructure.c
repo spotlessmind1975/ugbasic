@@ -656,7 +656,7 @@ static Variable * variable_define_internal( Environment * _environment, Variable
     var->type = _type;
     var->value = _value;
     var->initialValue = _value;
-    var->bank = _environment->banks[BT_VARIABLES];
+    var->bank = NULL;
     var->used = 1;
     var->locked = 0;
     var->precision = _environment->floatType.precision;
@@ -968,7 +968,7 @@ Variable * variable_define_no_init( Environment * _environment, char * _name, Va
             }
         }
                 
-        var->bank = _environment->banks[BT_VARIABLES];
+        var->bank = NULL;
         Variable * varLast = _environment->variables;
         if ( varLast ) {
             while( varLast->next ) {
@@ -1530,7 +1530,7 @@ Variable * variable_temporary( Environment * _environment, VariableType _type, c
 
         // Assign the correct bank.
 
-        var->bank = _environment->banks[BT_TEMPORARY];
+        var->bank = NULL;
 
         // Assign the correct memory ara.
 
@@ -1641,7 +1641,7 @@ Variable * variable_resident( Environment * _environment, VariableType _type, ch
 
     // Assign the correct bank.
 
-    var->bank = _environment->banks[BT_TEMPORARY];
+    var->bank = NULL;
 
     // Assign the correct memory ara.
 
