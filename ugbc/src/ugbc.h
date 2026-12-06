@@ -66,28 +66,6 @@
 #include "lang/structures.h"
 
 
-/**
- * @brief Structure of a single storage
- */
-typedef struct _Storage {
-
-    /** ID of the storage */
-    int id;
-
-    /** Name of the storage */
-    char * name;
-
-    /** Filename of the storage */
-    char * fileName;
-
-    /** List of files */
-    FileStorage * files;
-
-    /** Link to the next storage (NULL if this is the last one) */
-    struct _Storage * next;
-
-} Storage;
-
 typedef enum _MusicType {
 
     MUSIC_TYPE_AUTO = 0,

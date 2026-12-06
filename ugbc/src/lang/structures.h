@@ -167,4 +167,53 @@ typedef struct _FileStorage {
 
 } FileStorage;
 
+/**
+ * @brief Structure of a single storage
+ *
+ * This data structure models a file container (such as a storage medium or a 
+ * storage image that groups together multiple `FileStorage` entries). The `next` 
+ * pointer organizes these containers into a singly linked list, allowing the 
+ * compiler to iterate through and sequentially manage all storage units defined 
+ * for a given project or target. It operates at a higher hierarchical level than 
+ * `FileStorage`: while `FileStorage` describes an individual file (including 
+ * host/target names, size, an optional variable for automatic loading, and 
+ * the payload), `Storage` groups multiple `FileStorage` instances into a single 
+ * container — possessing its own identity, name, and associated file—while 
+ * maintaining a linked-list structure consistent with other internal components 
+ * of the compiler.
+ */
+typedef struct _Storage {
+
+
+    /** 
+     * Provides a definitive and unambiguous way to identify the container within the list; this is useful for internal references, associations, and the generation of code or storage images. 
+     */
+    int id;
+
+    /** 
+     * Assigns a symbolic or logical name to the container, making it easier to identify and organize the 
+     * various archives or storage media used by the program. */
+    char * name;
+
+    /** 
+     * Specifies the file associated with the container (for example, an image file or 
+     * an archive on the host/target system that houses or represents the container itself)
+    */
+    char * fileName;
+
+    /** 
+     * Gathers and links the `FileStorage` instances contained within the archive (e.g., 
+     * via the head of a linked list of `FileStorage` objects and/or a corresponding count), 
+     * defining which files belong to the container, their order, and their respective 
+     * metadata/contents.
+     */
+    FileStorage * files;
+
+    /** 
+     * Link to the next storage (NULL if this is the last one) 
+     */
+    struct _Storage * next;
+
+} Storage;
+
 #endif
