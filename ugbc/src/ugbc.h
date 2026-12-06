@@ -60,46 +60,10 @@
  * DECLARATIONS AND DEFINITIONS SECTION 
  ****************************************************************************/
 
-#define UGBASIC_VERSION                 "1.18.2"
+#include "lang/defines.h"
+#include "lang/macros.h"
+#include "lang/symbols.h"
 
-#ifdef _WIN32
-    #define PATH_SEPARATOR              '\\'
-    #define PATH_SEPARATOR_AS_STRING    "\\"
-#else
-    #define PATH_SEPARATOR              '/'
-    #define PATH_SEPARATOR_AS_STRING    "/"
-#endif
-
-#ifdef _DEBUG
-    #define TRACE0( s )         (void)printf( "trace: %s\n", s );
-    #define TRACE1( s, p1 )     { \
-                                    char temporary[MAX_TEMPORARY_STORAGE]; \
-                                    (void)sprintf( temporary, s, p1 ); \
-                                    TRACE0( temporary ); \
-                                }
-    #define TRACE2( s, p1, p2 ) { \
-                                    char temporary[MAX_TEMPORARY_STORAGE]; \
-                                    (void)sprintf( temporary, s, p1, p2 ); \
-                                    TRACE0( temporary ); \
-                                }
-#else
-    #define TRACE0( s )             (void) s;
-    #define TRACE1( s, p1 )         (void) s; (void) p1;
-    #define TRACE2( s, p1, p2 )     (void) s; (void) p1; (void) p2;
-#endif
-
-/**
- * @brief Type of dialects
- */
-typedef enum _Dialect {
-
-    DI_UGBASIC = 0,
-
-    DI_TSB = 1,
-
-    DI_ATARI_BASIC = 2,
-
-} Dialect;
 
 typedef enum _VideoOutputStandard {
 
@@ -6771,6 +6735,14 @@ Variable *              y_text_get( Environment * _environment, char * _y );
     #define BETAVALUE 1
 #else
     #define BETAVALUE 0
+#endif
+
+#if defined(_TEST)
+
+    Environment * test_initialize_environment( );
+
+    int suite_option_dialect( );
+
 #endif
 
 #endif

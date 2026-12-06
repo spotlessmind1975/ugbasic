@@ -11512,6 +11512,13 @@ int main( int _argc, char *_argv[] ) {
 
 #else
 
+Environment * test_initialize_environment( ) {
+    Environment * environment = malloc( sizeof( Environment ) );
+    memset( environment, 0, sizeof( Environment ) );
+    environment_setup_default(environment);
+    return environment;
+}
+
 void welcome( ) {
 
     printf("ugBASIC Compiler TESTER\n");

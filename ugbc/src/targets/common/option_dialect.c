@@ -38,6 +38,59 @@
  * CODE SECTION 
  ****************************************************************************/
 
+/**
+ * @brief <b>OPTION DIALECT</b> instruction handling code
+ * 
+ * In principle, ugBASIC has a well-defined and specific syntax and semantics,
+ * and it also incorporates the syntax of other dialects. However,
+ * sometimes dialects conflict on specific aspects. In such cases, it is
+ * not possible to automatically determine which behavior to follow. The
+ * `OPTION DIALECT` pragma allows you to indicate what the interpretation of 
+ * commands should be.
+ *
+ * Valid values are: <b>ATARI BASIC</b> (`DI_ATARI_BASIC`) to enable ATARI 
+ * BASIC behaviour, <b>TSB</b> (`DI_TSB`) to enable Tuned Simons’ BASIC behaviour and
+ * <b>UGBASIC</b> (`DI_UGBASIC`) to enable ugBASIC behaviour (default)
+ * 
+ * @param _environment Current calling environment
+ * @param _dialect Dialect to adopt (enumeration)
+ */
+
+/* <usermanual>
+@keyword OPTION DIALECT
+
+@english
+In principle, ugBASIC has a well-defined and specific syntax and semantics,
+and it also incorporates the syntax of other dialects. However,
+sometimes dialects conflict on specific aspects. In such cases, it is
+not possible to automatically determine which behavior to follow. The
+''OPTION DIALECT'' pragma allows you to indicate what the interpretation of 
+commands should be.
+
+Valid values are: ''ATARI BASIC'' to enable ATARI 
+BASIC behaviour, ''TSB'' to enable Tuned Simons’ BASIC behaviour and
+''UGBASIC'' to enable ugBASIC behaviour (default).
+
+@italian
+In linea di principio, ugBASIC possiede una sintassi e una semantica ben definite 
+e specifiche, ma incorpora anche la sintassi di altri dialetti. Tuttavia, a volte 
+possono sorgere conflitti tra i vari dialetti in merito a specifici aspetti. 
+In tali casi, non è possibile determinare automaticamente quale comportamento 
+adottare. Il pragma ''OPTION DIALECT'' consente di specificare come debbano 
+essere interpretati i comandi.
+
+I valori ammessi sono: ''ATARI BASIC'' per attivare il comportamento 
+di ATARI BASIC, ''TSB'' per attivare il comportamento di Tuned Simons’ 
+BASIC e ''UGBASIC'' per attivare il comportamento di ugBASIC (impostazione 
+predefinita).
+
+@syntax OPTION DIALECT dialect
+
+@example OPTION DIALECT TSB
+
+@target all
+</usermanual> */
+
 void option_dialect( Environment * _environment, Dialect _dialect ) {
 
     switch( _dialect ) {
@@ -68,6 +121,12 @@ void option_dialect( Environment * _environment, Dialect _dialect ) {
             _environment->drawUsingTsbSyntax = 1;
             break;
         case DI_ATARI_BASIC:
+            _environment->optionExecAsGosub = 1;
+            _environment->optionCallAsGoto = 0;
+            _environment->colorImplicit = 1;
+            _environment->vestigialConfig.clsImplicit = 0;
+            _environment->centerWithoutNewLine = 0;
+            _environment->joystickConfig.values = 0;
             _environment->defaultPenColor = 0xca;
             _environment->defaultPaperColor = 0x94;
             _environment->graphicsAtariBasicEnabled = 1;
@@ -84,3 +143,83 @@ void option_dialect( Environment * _environment, Dialect _dialect ) {
 
 }
 
+/****************************************************************************
+ * UNIT TEST SECTION 
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_option_dialect_default( ) {
+
+    Environment * environment = test_initialize_environment();
+    assert( environment->optionExecAsGosub == 1 );
+
+}
+
+int test_option_dialect_ugbasic( ) {
+
+    Environment * environment = test_initialize_environment();
+    option_dialect( environment, DI_UGBASIC );
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 0 );
+    assert( environment->colorImplicit == 0 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->joystickConfig.values == 0 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
+int test_option_dialect_tsb( ) {
+
+    Environment * environment = test_initialize_environment();
+    option_dialect( environment, DI_TSB );
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 1 );
+    assert( environment->colorImplicit == 1 );
+    assert( environment->centerWithoutNewLine == 1 );
+    assert( environment->vestigialConfig.clsImplicit == 1 );
+    assert( environment->joystickConfig.values == 1 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 1 );
+
+}
+
+int test_option_dialect_atari_basic( ) {
+
+    Environment * environment = test_initialize_environment();
+    option_dialect( environment, DI_ATARI_BASIC );
+    assert( environment->optionExecAsGosub == 1 );
+    assert( environment->optionCallAsGoto == 0 );
+    assert( environment->colorImplicit == 1 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->defaultPenColor == 0xca );
+    assert( environment->defaultPaperColor == 0x94 );
+    assert( environment->graphicsAtariBasicEnabled == 1 );
+    assert( environment->lmarginAtariBasicEnabled == 1 );
+    assert( environment->consoleUsed == 1 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
+int suite_option_dialect( ) {
+
+    test_option_dialect_default( );
+    test_option_dialect_ugbasic( );
+    test_option_dialect_tsb( );
+    test_option_dialect_atari_basic( );
+
+}
+
+#endif
