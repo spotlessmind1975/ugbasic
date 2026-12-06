@@ -5436,13 +5436,33 @@ riferimento. Se l'ottava viene omessa, si intende l'ottava nr. 4
 
 @english
 
-The keyword ''NTSC'' allows you to know if the target is running
-with a video chipset that supports NTSC standard.
+The keyword ''NTSC'' allows you to determine whether the target system is running 
+with a video chipset that supports the NTSC standard. This Boolean constant (''TRUE'' 
+or ''FALSE'') indicates whether the active video system is in NTSC mode.
+
+By default, the value of ''NTSC'' is determined by dynamically detecting the video 
+standard of the target system (''TRUE'' if NTSC mode is detected, ''FALSE'' if NTSC 
+mode is detected).
+
+However, if the output standard is forced or explicitly set using the ''DEFINE VIDEO OUTPUT''
+directive, the value specified by that directive overrides the dynamically detected value.
 
 @italian
 
 La parola chiave ''NTSC'' consente di sapere se il target è in
- esecuzione con un chipset video che supporta lo standard NTSC.
+esecuzione con un chipset video che supporta lo standard NTSC.
+Tale costante booleana (''TRUE'' o ''FALSE'') indica se il 
+sistema video attivo è in modalità NTSC. 
+
+Per impostazione predefinita, il valore di ''NTSC'' viene 
+determinato in base alla rilevazione dinamica dello standard video
+ del sistema target (''TRUE'' se viene rilevata la modalità NTSC, 
+''FALSE'' se viene rilevata la modalità NTSC).
+
+Tuttavia, se lo standard di uscita viene forzato o impostato 
+esplicitamente tramite la direttiva ''DEFINE VIDEO OUTPUT'', 
+il valore definito da tale direttiva sostituisce quello rilevato 
+dinamicamente.
 
 @syntax = NTSC
 
