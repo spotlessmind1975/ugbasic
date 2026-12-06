@@ -48,8 +48,10 @@
  * `OPTION DIALECT` pragma allows you to indicate what the interpretation of 
  * commands should be.
  *
- * Valid values are: <b>ATARI BASIC</b> (`DI_ATARI_BASIC`) to enable ATARI 
- * BASIC behaviour, <b>TSB</b> (`DI_TSB`) to enable Tuned Simons’ BASIC behaviour and
+ * Valid values are: <b>ATARI</b> or<b>ATARI BASIC</b> (`DI_ATARI_BASIC`) to enable ATARI 
+ * BASIC behaviour, <b>ECB</b> or <b>EXTENDED COLOR BASIC</b> (`DI_ECB`) to enable 
+ * Extended Color BASIC behaviour, <b>THOMSON</b> (`DI_THOMSON`) for Thomson BASIC,
+ * <b>TSB</b> (`DI_TSB`) to enable Tuned Simons’ BASIC behaviour and
  * <b>UGBASIC</b> (`DI_UGBASIC`) to enable ugBASIC behaviour (default)
  * 
  * @param _environment Current calling environment
@@ -67,8 +69,9 @@ not possible to automatically determine which behavior to follow. The
 ''OPTION DIALECT'' pragma allows you to indicate what the interpretation of 
 commands should be.
 
-Valid values are: ''ATARI BASIC'' to enable ATARI 
-BASIC behaviour, ''TSB'' to enable Tuned Simons’ BASIC behaviour and
+Valid values are: ''ATARI'' or ''ATARI BASIC'' to enable ATARI 
+BASIC behaviour, ''ECB'' or ''EXTENDED COLOR BASIC'' to enable Extended Color BASIC, 
+''THOMSON'' to enable Thomson MO5/TO8, ''TSB'' to enable Tuned Simons’ BASIC behaviour and
 ''UGBASIC'' to enable ugBASIC behaviour (default).
 
 @italian
@@ -79,9 +82,11 @@ In tali casi, non è possibile determinare automaticamente quale comportamento
 adottare. Il pragma ''OPTION DIALECT'' consente di specificare come debbano 
 essere interpretati i comandi.
 
-I valori ammessi sono: ''ATARI BASIC'' per attivare il comportamento 
-di ATARI BASIC, ''TSB'' per attivare il comportamento di Tuned Simons’ 
-BASIC e ''UGBASIC'' per attivare il comportamento di ugBASIC (impostazione 
+I valori validi sono: ''ATARI'' o ''ATARI BASIC'' per abilitare il 
+comportamento di ATARI BASIC, ''ECB'' o ''EXTENDED COLOR BASIC'' per 
+abilitare Extended Color BASIC, ''THOMSON'' per abilitare Thomson 
+MO5/TO8, ''TSB'' per abilitare il comportamento di Tuned Simons’ BASIC 
+e ''UGBASIC'' per abilitare il comportamento di ugBASIC (impostazione 
 predefinita).
 
 @syntax OPTION DIALECT dialect
@@ -132,6 +137,32 @@ void option_dialect( Environment * _environment, Dialect _dialect ) {
             _environment->graphicsAtariBasicEnabled = 1;
             _environment->lmarginAtariBasicEnabled = 1;
             _environment->consoleUsed = 1; // It depends on "lmarginAtariBasicEnabled = 1"
+            _environment->drawUsingTsbSyntax = 0;
+            break;
+        case DI_ECB:
+            _environment->optionExecAsGosub = 0;
+            _environment->optionCallAsGoto = 1;
+            _environment->colorImplicit = 0;
+            _environment->centerWithoutNewLine = 0;
+            _environment->vestigialConfig.clsImplicit = 0;
+            _environment->joystickConfig.values = 0;
+            _environment->defaultPenColor = DEFAULT_PEN_COLOR;
+            _environment->defaultPaperColor = DEFAULT_PAPER_COLOR;
+            _environment->graphicsAtariBasicEnabled = 0;
+            _environment->lmarginAtariBasicEnabled = 0;
+            _environment->drawUsingTsbSyntax = 0;
+            break;
+        case DI_THOMSON:
+            _environment->optionExecAsGosub = 0;
+            _environment->optionCallAsGoto = 1;
+            _environment->colorImplicit = 0;
+            _environment->centerWithoutNewLine = 0;
+            _environment->vestigialConfig.clsImplicit = 0;
+            _environment->joystickConfig.values = 0;
+            _environment->defaultPenColor = DEFAULT_PEN_COLOR;
+            _environment->defaultPaperColor = DEFAULT_PAPER_COLOR;
+            _environment->graphicsAtariBasicEnabled = 0;
+            _environment->lmarginAtariBasicEnabled = 0;
             _environment->drawUsingTsbSyntax = 0;
             break;
     }
@@ -213,12 +244,50 @@ int test_option_dialect_atari_basic( ) {
 
 }
 
+int test_option_dialect_ecb( ) {
+
+    Environment * environment = test_initialize_environment();
+    option_dialect( environment, DI_ECB );
+    assert( environment->optionExecAsGosub == 0 );
+    assert( environment->optionCallAsGoto == 1 );
+    assert( environment->colorImplicit == 0 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->joystickConfig.values == 0 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
+int test_option_dialect_thomson( ) {
+
+    Environment * environment = test_initialize_environment();
+    option_dialect( environment, DI_THOMSON );
+    assert( environment->optionExecAsGosub == 0 );
+    assert( environment->optionCallAsGoto == 1 );
+    assert( environment->colorImplicit == 0 );
+    assert( environment->centerWithoutNewLine == 0 );
+    assert( environment->vestigialConfig.clsImplicit == 0 );
+    assert( environment->joystickConfig.values == 0 );
+    assert( environment->defaultPenColor == DEFAULT_PEN_COLOR );
+    assert( environment->defaultPaperColor == DEFAULT_PAPER_COLOR );
+    assert( environment->graphicsAtariBasicEnabled == 0 );
+    assert( environment->lmarginAtariBasicEnabled == 0 );
+    assert( environment->drawUsingTsbSyntax == 0 );
+
+}
+
 int suite_option_dialect( ) {
 
     test_option_dialect_default( );
     test_option_dialect_ugbasic( );
     test_option_dialect_tsb( );
     test_option_dialect_atari_basic( );
+    test_option_dialect_ecb( );
+    test_option_dialect_thomson( );
 
 }
 
