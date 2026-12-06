@@ -6958,25 +6958,28 @@ ma più compatibile.
 
 int test_DEFINE_VIDEO_OUTPUT_AUTO( ) {
 
-    Environment * environment = test_source_file( "" );
+    Environment * environment = test_source_file( "DEFINE INPUT LATENCY 150 MS" );
 
     assert( environment->videoOutputStandard == VOS_NONE );
+    assert( environment->keyboardConfig.latency == 7 );
 
 }
 
 int test_DEFINE_VIDEO_OUTPUT_PAL( ) {
 
-    Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT PAL" );
+    Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT PAL: DEFINE INPUT LATENCY 100 MS" );
 
     assert( environment->videoOutputStandard == VOS_PAL );
+    assert( environment->keyboardConfig.latency == 5 );
 
 }
 
 int test_DEFINE_VIDEO_OUTPUT_NTSC( ) {
 
-    Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT NTSC" );
+    Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT NTSC: DEFINE INPUT LATENCY 180 MS" );
 
     assert( environment->videoOutputStandard == VOS_NTSC );
+    assert( environment->keyboardConfig.latency == 11 );
 
 }
 
