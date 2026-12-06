@@ -38,7 +38,9 @@
   * CODE SECTION 
   ****************************************************************************/
  
- void cls_box( Environment * _environment, char * _x1, char * _y1, char * _w, char * _h ) {
+#if defined(__cpc__)
+
+void cls_box( Environment * _environment, char * _x1, char * _y1, char * _w, char * _h ) {
  
     Variable * x1 = variable_retrieve_or_define( _environment, _x1, VT_POSITION, 0 );
     Variable * y1 = variable_retrieve_or_define( _environment, _y1, VT_POSITION, 0 );
@@ -48,3 +50,6 @@
     cpc_cls_box( _environment, x1->realName, y1->realName, w->realName, h->realName );
  
  }
+
+ #endif
+ 

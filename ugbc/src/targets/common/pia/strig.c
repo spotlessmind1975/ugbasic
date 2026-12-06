@@ -38,6 +38,9 @@
  * CODE SECTION 
  ****************************************************************************/
 
+#if defined(__coco__) || defined(__coco3__) || defined(__d32__) || defined(__d64__) || \
+    defined(__cocob__) || defined(__coco3b__) || defined(__d32b__) || defined(__d64b__)
+
 Variable * strig( Environment * _environment, int _port ) {
 
     deploy( joystick, src_hw_pia_joystick_asm);
@@ -78,3 +81,5 @@ Variable * strig_vars( Environment * _environment, char * _port ) {
     return result;
 
 }
+
+#endif

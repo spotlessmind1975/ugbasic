@@ -38,6 +38,8 @@
  * CODE SECTION 
  ****************************************************************************/
 
+#if defined(__msx1__) || defined(__coleco__) || defined(__sc3000__) || defined(__sg1000__)
+
 /**
  * @brief Emit code for <strong>DATA</strong> instruction (numeric values)
  * 
@@ -145,3 +147,5 @@ void defdgr_vars( Environment * _environment, char * _character, char * _b0, cha
     tms9918_defdgr( _environment, character->realName, charData->realName );
 
 }
+
+#endif

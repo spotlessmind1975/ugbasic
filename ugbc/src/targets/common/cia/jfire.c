@@ -38,6 +38,8 @@
  * CODE SECTION 
  ****************************************************************************/
 
+#if defined(__c128__) || defined(__c64__) || defined(__c64reu__)
+
 Variable * jfire( Environment * _environment, int _port ) {
 
     deploy( joystick, src_hw_cia_joystick_asm);
@@ -76,3 +78,5 @@ Variable * jfire_vars( Environment * _environment, char * _port ) {
     return result;
 
 }
+
+#endif
