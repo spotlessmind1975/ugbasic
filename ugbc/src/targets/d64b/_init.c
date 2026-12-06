@@ -55,8 +55,6 @@ void target_initialization( Environment * _environment ) {
     variable_import( _environment, "DATAPTR", VT_ADDRESS, 0 );
     variable_global( _environment, "DATAPTR" );
 
-    bank_define( _environment, "VARIABLES", BT_VARIABLES, 0x5000, NULL );
-    bank_define( _environment, "TEMPORARY", BT_TEMPORARY, 0x5100, NULL );
     variable_import( _environment, "FREE_STRING", VT_WORD, DSTRING_DEFAULT_SPACE );
     variable_global( _environment, "FREE_STRING" );    
 
@@ -66,7 +64,6 @@ void target_initialization( Environment * _environment ) {
 
     deploy_preferred( vars, src_hw_d64b_vars_asm);
     deploy_deferred( startup, src_hw_d64b_startup_asm);
-    bank_define( _environment, "STRINGS", BT_STRINGS, 0x4200, NULL );
 
     outline0( "JSR D64BSTARTUP" );
 

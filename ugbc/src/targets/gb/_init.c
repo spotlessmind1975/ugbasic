@@ -146,9 +146,6 @@ void target_initialization( Environment * _environment ) {
     //     }
     // } 
     
-    bank_define( _environment, "VARIABLES", BT_VARIABLES, 0x5000, NULL );
-    bank_define( _environment, "TEMPORARY", BT_TEMPORARY, 0x5100, NULL );
-
     // outhead0("SECTION code_user");
     // if ( _environment->outputFileType == OUTPUT_FILE_TYPE_ROM ) {
     //     outhead0("ORG $4000");

@@ -64,9 +64,6 @@ void target_initialization( Environment * _environment ) {
     variable_import( _environment, "DATAPTR", VT_ADDRESS, 0x0000 );
     variable_global( _environment, "DATAPTR" );
 
-    bank_define( _environment, "VARIABLES", BT_VARIABLES, 0x8000, NULL );
-    bank_define( _environment, "TEMPORARY", BT_TEMPORARY, 0x8100, NULL );
-    
     if ( !_environment->configurationFileName ) {
         char configurationFileName[MAX_TEMPORARY_STORAGE];
         sprintf( configurationFileName, "%s.cfg", get_temporary_filename( _environment ) );
@@ -87,7 +84,6 @@ void target_initialization( Environment * _environment ) {
 
     deploy_preferred( vars, src_hw_atari_vars_asm);
 
-    bank_define( _environment, "STRINGS", BT_STRINGS, 0x4200, NULL );
     variable_define( _environment, "COLORMAPADDRESS", VT_ADDRESS, 0xD800 );
     variable_global( _environment, "COLORMAPADDRESS" );
 

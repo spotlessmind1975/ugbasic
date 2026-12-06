@@ -67,9 +67,6 @@ void target_initialization( Environment * _environment ) {
     variable_import( _environment, "DOJOERROR", VT_BYTE, 0 );
     variable_global( _environment, "DOJOERROR" );
 
-    bank_define( _environment, "VARIABLES", BT_VARIABLES, 0x5000, NULL );
-    bank_define( _environment, "TEMPORARY", BT_TEMPORARY, 0x5100, NULL );
-
     // outhead0("SECTION code_user");
     // outhead0("ORG $8000");
     // outhead0("SECTION data_user");

@@ -5424,7 +5424,6 @@ Variable *              asciicode( Environment * _environment );
 //----------------------------------------------------------------------------
 
 void                    back( Environment * _environment, char * _color );
-Bank *                  bank_define( Environment * _environment, char * _name, BankType _type, int _address, char * _filename );
 Variable *              bank_get( Environment * _environment );
 Variable *              bank_get_address( Environment * _environment, int _bank );
 Variable *              bank_get_address_var( Environment * _environment, char * _bank );

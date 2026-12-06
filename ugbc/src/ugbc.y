@@ -4363,37 +4363,6 @@ exponential_less:
     ;
 
 /*-----------------------------------------------------------------------------
- ------------ BANK DEFINITION
- ----------------------------------------------------------------------------*/
-
-bank_definition_simple:
-  AT direct_integer { bank_define( _environment, NULL, BT_DATA, $2, NULL ); } | 
-  AT direct_integer AS CODE { bank_define( _environment, NULL, BT_CODE, $2, NULL ); } | 
-  AT direct_integer AS DATA { bank_define( _environment, NULL, BT_DATA, $2, NULL ); } | 
-  AT direct_integer AS TEMPORARY { bank_define( _environment, NULL, BT_TEMPORARY, $2, NULL ); } | 
-  AT direct_integer AS VARIABLES { bank_define( _environment, NULL, BT_VARIABLES, $2, NULL ); } | 
-  CODE AT direct_integer { bank_define( _environment, NULL, BT_CODE, $3, NULL ); } | 
-  CODE Identifier AT direct_integer { bank_define( _environment, $2, BT_CODE, $4, NULL ); } | 
-  DATA AT direct_integer { bank_define( _environment, NULL, BT_DATA, $3, NULL ); } | 
-  DATA Identifier AT direct_integer { bank_define( _environment, $2, BT_DATA, $4, NULL ); } | 
-  Identifier AT direct_integer { bank_define( _environment, $1, BT_DATA, $3, NULL ); } | 
-  Identifier AT direct_integer AS CODE { bank_define( _environment, $1, BT_CODE, $3, NULL ); } | 
-  Identifier AT direct_integer AS DATA { bank_define( _environment, $1, BT_DATA, $3, NULL ); } | 
-  Identifier AT direct_integer AS TEMPORARY { bank_define( _environment, $1, BT_TEMPORARY, $3, NULL ); } |
-  Identifier AT direct_integer AS VARIABLES { bank_define( _environment, $1, BT_VARIABLES, $3, NULL ); } | 
-  TEMPORARY AT direct_integer { bank_define( _environment, NULL, BT_TEMPORARY, $3, NULL ); } |
-  TEMPORARY Identifier AT direct_integer { bank_define( _environment, $2, BT_TEMPORARY, $4, NULL ); } |
-  VARIABLES AT direct_integer { bank_define( _environment, NULL, BT_VARIABLES, $3, NULL ); } | 
-  VARIABLES Identifier AT direct_integer { bank_define( _environment, $2, BT_VARIABLES, $4, NULL ); };
-
-bank_definition_with_payload:
-  CODE Identifier AT direct_integer WITH String { bank_define( _environment, $2, BT_CODE, $4, $6 ); } |
-  DATA Identifier AT direct_integer WITH String { bank_define( _environment, $2, BT_DATA, $4, $6 ); } |
-  Identifier AT direct_integer AS CODE WITH String { bank_define( _environment, $1, BT_CODE, $3, $7 ); } |
-  Identifier AT direct_integer AS DATA WITH String { bank_define( _environment, $1, BT_DATA, $3, $7 ); } | 
-  Identifier AT direct_integer WITH String { bank_define( _environment, $1, BT_DATA, $3, $5 ); };
-
-/*-----------------------------------------------------------------------------
  ------------ EXPANSION BANK DEFINITION
  ----------------------------------------------------------------------------*/
 
@@ -4404,16 +4373,6 @@ bank_expansion_definition_expression:
     expr { bank_set_var( _environment, $1 ); } | 
     READ expr FROM expr TO expr SIZE expr { bank_read_vars( _environment, $2, $4, $6, $8 ); } | 
     WRITE expr FROM expr TO expr SIZE expr { bank_write_vars( _environment, $4, $2, $6, $8 ); };
-
-/*-----------------------------------------------------------------------------
- ------------ (EXPANSION) BANK DEFINITION
- ----------------------------------------------------------------------------*/
-
-bank_definition: 
-    bank_definition_simple | 
-    bank_definition_with_payload | 
-    bank_expansion_definition_expression |
-    bank_expansion_definition_simple;
 
 /*-----------------------------------------------------------------------------
  ------------ RASTER DEFINITION
@@ -9876,7 +9835,6 @@ statement2nc:
 
         } array_reassign | 
     AT at_definition | 
-    BANK bank_definition | 
     BAR bar_definition | 
     BEG COPPER { begin_copper( _environment, NULL ); } | 
     BEG COPPER const_expr_string { begin_copper( _environment, $3 ); } | 
