@@ -179,6 +179,10 @@ ifndef debug
 debug = 0
 endif
 
+ifndef test
+test = 0
+endif
+
 #-----------------------------------------------------------------------------
 #--- MAKEFILE's VARIABLES
 #-----------------------------------------------------------------------------
@@ -330,7 +334,7 @@ toolchain: toolchain.$(target)
 # for the specific target.
 #
 compiler:
-	@cd ugbc && $(MAKE) -j $(threads) target=$(target) debug=$(debug) all
+	@cd ugbc && $(MAKE) -j $(threads) target=$(target) debug=$(debug) test=$(test) all
 
 #------------------------------------------------ 
 # test: 
