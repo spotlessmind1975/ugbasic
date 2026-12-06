@@ -6733,7 +6733,8 @@ Variable *              y_text_get( Environment * _environment, char * _y );
     Environment * test_initialize_environment( );
 
     int suite_option_dialect( );
-
+    int suite_option_video_output( );
+    
 #endif
 
 #endif

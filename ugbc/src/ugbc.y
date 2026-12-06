@@ -11571,6 +11571,7 @@ int main( int _argc, char *_argv[] ) {
     welcome( );
 
     suite_option_dialect( );
+    suite_option_video_output( );
 
     printf( "Test suites executed successfully.\n\n");
 

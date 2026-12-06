@@ -1,3 +1,35 @@
+/*****************************************************************************
+ * ugBASIC - an isomorphic BASIC language compiler for retrocomputers        *
+ *****************************************************************************
+ * Copyright 2021-2026 Marco Spedaletti (asimov@mclink.it)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *----------------------------------------------------------------------------
+ * Concesso in licenza secondo i termini della Licenza Apache, versione 2.0
+ * (la "Licenza"); è proibito usare questo file se non in conformità alla
+ * Licenza. Una copia della Licenza è disponibile all'indirizzo:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Se non richiesto dalla legislazione vigente o concordato per iscritto,
+ * il software distribuito nei termini della Licenza è distribuito
+ * "COSÌ COM'È", SENZA GARANZIE O CONDIZIONI DI ALCUN TIPO, esplicite o
+ * implicite. Consultare la Licenza per il testo specifico che regola le
+ * autorizzazioni e le limitazioni previste dalla medesima.
+ ****************************************************************************/
+
+#include "../../ugbc.h"
+
 /* <usermanual>
 @keyword IF (function)
 
@@ -5503,13 +5535,33 @@ secondo dei due buffer di uno schermo con doppio buffering.
 
 @english
 
-The keyword ''PAL'' allows you to know if the target is running
-with a video chipset that supports PAL standard.
+The keyword ''PAL'' allows you to determine whether the target system is running 
+with a video chipset that supports the PAL standard. This Boolean constant (''TRUE'' 
+or ''FALSE'') indicates whether the active video system is in PAL mode.
+
+By default, the value of ''PAL'' is determined by dynamically detecting the video 
+standard of the target system (''TRUE'' if PAL mode is detected, ''FALSE'' if NTSC 
+mode is detected).
+
+However, if the output standard is forced or explicitly set using the ''DEFINE VIDEO OUTPUT''
+directive, the value specified by that directive overrides the dynamically detected value.
 
 @italian
 
 La parola chiave ''PAL'' consente di sapere se il target è in
 esecuzione con un chipset video che supporta lo standard PAL.
+Tale costante booleana (''TRUE'' o ''FALSE'') indica se il 
+sistema video attivo è in modalità PAL. 
+
+Per impostazione predefinita, il valore di ''PAL'' viene 
+determinato in base alla rilevazione dinamica dello standard video
+ del sistema target (''TRUE'' se viene rilevata la modalità PAL, 
+''FALSE'' se viene rilevata la modalità NTSC).
+
+Tuttavia, se lo standard di uscita viene forzato o impostato 
+esplicitamente tramite la direttiva ''DEFINE VIDEO OUTPUT'', 
+il valore definito da tale direttiva sostituisce quello rilevato 
+dinamicamente.
 
 @syntax = PAL
 
@@ -6875,3 +6927,45 @@ ma più compatibile.
 
 </usermanual> */
 
+/****************************************************************************
+ * UNIT TEST SECTION 
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_DEFINE_VIDEO_OUTPUT_AUTO( ) {
+
+    Environment * environment = test_source_file( "" );
+
+    assert( environment->videoOutputStandard == VOS_NONE );
+
+}
+
+int test_DEFINE_VIDEO_OUTPUT_PAL( ) {
+
+    Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT PAL" );
+
+    assert( environment->videoOutputStandard == VOS_PAL );
+
+}
+
+int test_DEFINE_VIDEO_OUTPUT_NTSC( ) {
+
+    Environment * environment = test_source_file( "DEFINE VIDEO OUTPUT NTSC" );
+
+    assert( environment->videoOutputStandard == VOS_NTSC );
+
+}
+
+int suite_option_video_output( ) {
+
+    test_DEFINE_VIDEO_OUTPUT_AUTO( );
+    test_DEFINE_VIDEO_OUTPUT_PAL( );
+    test_DEFINE_VIDEO_OUTPUT_NTSC( );
+
+}
+
+#endif

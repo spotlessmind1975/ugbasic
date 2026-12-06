@@ -69,4 +69,33 @@ typedef enum _Dialect {
 
 } Dialect;
 
+/**
+ * @brief Type of television video standards
+ *
+ * An enumeration that identifies the television video standard and hardware timing upon which a program 
+ * in ugBASIC is executed or configured. It allows for the distinction between PAL systems (typically 50 Hz / 625 lines) 
+ * and NTSC systems (typically ~60 Hz / 525 lines), which is useful for adjusting synchronization, game pacing, 
+ * animation timing, and compatibility across the various target platforms supported by the compiler.
+ */
+
+typedef enum _VideoOutputStandard {
+
+    /**
+     * Automatic detection or not interested  (<b>NONE</b> or <b>AUTO</b>)
+     */
+    VOS_NONE = 0,
+
+    /**
+     * PAL systems (<b>PAL</b>)
+     */
+    VOS_PAL = 1,
+
+    /**
+     * NTSC systems (<b>NTSC</b>)
+     */
+    VOS_NTSC = 2
+
+} VideoOutputStandard;
+
+
 #endif
