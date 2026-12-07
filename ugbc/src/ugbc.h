@@ -65,13 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef enum _FileStorageFormat {
-
-    FSF_BINARY = 0,
-    FSF_CSV = 1
-
-} FileStorageFormat;
-
 typedef enum _OutputFileType {
 
     OUTPUT_FILE_TYPE_BIN = 0,

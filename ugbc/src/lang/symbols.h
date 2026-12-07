@@ -170,4 +170,30 @@ typedef enum _MusicType {
 
 } MusicType;
 
+/**
+ * @brief Type of format for file storage
+ *
+ * This enumeration defines the supported import formats for when a file is 
+ * added to or converted for use within mass storage in ugBASIC. It allows 
+ * the compiler to distinguish between direct acquisition—without any 
+ * transformations—and structured conversion from tabular data.
+ */
+typedef enum _FileStorageFormat {
+
+    /**
+     * The source file is copied or packaged into mass storage "as is," 
+     * preserving the exact original sequence of bytes without any 
+     * processing or decoding.
+     */
+    FSF_BINARY = 0,
+
+    /**
+     * The source file is interpreted as tabular, delimiter-separated text (CSV) 
+     * and translated into the data representation expected by the runtime or the 
+     * target structure within ugBASIC.
+     */
+    FSF_CSV = 1
+
+} FileStorageFormat;
+
 #endif
