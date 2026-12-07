@@ -247,6 +247,9 @@ struct _POBuffer {
     int   cap;
 };
 
+/**
+ * @brief Structure of a single string storage for peephole optimization
+ */
 typedef struct _POBuffer *POBuffer;
 
 /**
@@ -283,6 +286,9 @@ struct _POVariable {
     struct _POVariable * next;
 };
 
+/**
+ * @brief Structure of a single variable for peephole optimization
+ */
 typedef struct _POVariable POVariable;
 
 #endif
