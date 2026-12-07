@@ -306,4 +306,36 @@ typedef enum _OutputFileType {
 
 } OutputFileType;
 
+/**
+ * @brief Kind of peephole optimization stage
+ *
+ * This enumeration defines the distinct types of passes that make up the 
+ * peephole optimization phase in ugBASIC, distinguishing between local 
+ * rewrites of instruction sequences and the analysis and reorganization 
+ * of variables.
+ */
+typedef enum _PeepHoleOptimizationKind {
+
+    /**
+     * Applies local substitution or simplification rules to short, adjacent sequences of generated instructions, reducing redundancies or suboptimal code.
+     */
+    PEEPHOLE = 1, 
+
+    /**
+     * Identifies and eliminates variables that are no longer read or used, freeing up memory space, registers, or other dedicated storage areas.
+     */
+    DEADVARS = 2, 
+
+    /**
+     * Performs an initial variable relocation pass, repositioning variables to improve their allocation or memory layout.
+     */
+    RELOCATION1 = 3, 
+
+    /**
+     * Performs a second variable relocation pass, useful for refining the placement of variables following modifications or deletions that occurred during previous steps.
+     */
+    RELOCATION2 = 4
+
+} PeepHoleOptimizationKind;
+
 #endif

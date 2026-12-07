@@ -65,12 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef enum _PeepHoleOptimizationKind {
-    PEEPHOLE = 1, 
-    DEADVARS = 2, 
-    RELOCATION1 = 3, 
-    RELOCATION2 = 4
-} PeepHoleOptimizationKind;
 
 typedef enum _AnimationType {
     AT_SIMPLE = 0, 
