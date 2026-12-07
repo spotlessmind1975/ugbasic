@@ -409,4 +409,32 @@
         } \
     }
 
+/**
+ * @brief Macro to define a screen mode.
+ */
+#define SCREEN_MODE_DEFINE( _id, _bitmap, _width, _height, _colors, _tile_width, _tile_height, _description ) \
+    { \
+        ScreenMode * screenMode = malloc( sizeof( ScreenMode ) ); \
+        memset( screenMode, 0, sizeof( ScreenMode ) ) ; \
+        screenMode->bitmap = _bitmap; \
+        screenMode->id = _id; \
+        screenMode->width = _width; \
+        screenMode->height = _height; \
+        screenMode->colors = _colors; \
+        screenMode->tileWidth = _tile_width; \
+        screenMode->tileHeight = _tile_height; \
+        screenMode->score = 0; \
+        screenMode->description = strdup( _description ); \
+        screenMode->next = NULL; \
+        ScreenMode * last = _environment->screenModes; \
+        if ( last ) { \
+            while( last->next ) { \
+                last = last->next; \
+            } \
+            last->next = screenMode; \
+        } else { \
+            _environment->screenModes = screenMode; \
+        } \
+    }
+
 #endif

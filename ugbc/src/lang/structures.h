@@ -1664,4 +1664,88 @@ typedef struct _Pattern {
 
 } Pattern;
 
+/**
+ * @brief Structure of a single loaded file
+ */
+typedef struct _LoadedFile {
+
+    /**
+     * File name of the loaded file.
+     */
+    char * fileName;
+
+    /**
+     * Variabled used to load the file.
+     */
+    Variable * variable;
+
+    /** 
+     * Next loaded file.
+     */
+    struct _LoadedFile * next;
+
+} LoadedFile;
+
+/**
+ * @brief Structure of a single screen mode
+ */
+typedef struct _ScreenMode {
+
+    /**
+     * Unique identification for the mode.
+     */
+    int         id;
+
+    /**
+     * Description of the screen mode.
+     */
+    char *      description;
+
+    /**
+     * Is it a bitmap mode?
+     */
+    int         bitmap;
+
+    /**
+     * Screen width (in pixel if bitmap, characters if not).
+     */
+    int         width;
+
+    /**
+     * Screen height (in pixel if bitmap, characters if not).
+     */
+    int         height;
+
+    /**
+     * Screen colors.
+     */
+    int         colors;
+
+    /**
+     * Width of a single character on this screen main.
+     */
+    int         tileWidth;
+
+    /**
+     * Height of a single character on this screen main.
+     */
+    int         tileHeight;
+
+    /**
+     * Calculated score for automatic screen mode selection.
+     */
+    int         score;
+
+    /**
+     * Is this mode selected?
+     */
+    int         selected;
+
+    /**
+     * Link to the next screenmode.
+     */
+    struct _ScreenMode  * next;
+
+} ScreenMode;
+
 #endif
