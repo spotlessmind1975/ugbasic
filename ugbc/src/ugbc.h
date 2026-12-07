@@ -65,30 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef enum _OutputFileType {
-
-    OUTPUT_FILE_TYPE_BIN = 0,
-    OUTPUT_FILE_TYPE_PRG = 1,
-    OUTPUT_FILE_TYPE_XEX = 2,
-    OUTPUT_FILE_TYPE_K7_ORIGINAL = 3,
-    OUTPUT_FILE_TYPE_K7_NEW = 4,
-    OUTPUT_FILE_TYPE_TAP = 5,
-    OUTPUT_FILE_TYPE_CAS = 6,
-    OUTPUT_FILE_TYPE_ROM = 7,
-    OUTPUT_FILE_TYPE_D64 = 8,
-    OUTPUT_FILE_TYPE_DSK = 9,
-    OUTPUT_FILE_TYPE_ATR = 10,
-    OUTPUT_FILE_TYPE_REU = 11,
-    OUTPUT_FILE_TYPE_RAM = 12,
-    OUTPUT_FILE_TYPE_GB = 13,
-    OUTPUT_FILE_TYPE_COM = 14,
-    OUTPUT_FILE_TYPE_VZ = 15,
-    OUTPUT_FILE_TYPE_SDDRIVE = 16,
-    OUTPUT_FILE_TYPE_DSK_OLD = 17,
-    OUTPUT_FILE_TYPE_DSK_NEW = 18
-
-} OutputFileType;
-
 typedef enum _PeepHoleOptimizationKind {
     PEEPHOLE = 1, 
     DEADVARS = 2, 

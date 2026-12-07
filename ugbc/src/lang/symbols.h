@@ -196,4 +196,114 @@ typedef enum _FileStorageFormat {
 
 } FileStorageFormat;
 
+/**
+ * @brief Type of binary output file for executables
+ *
+ * This enumeration lists the binary and image/container formats 
+ * that ugBASIC can generate from source code and its associated 
+ * resources; this encompasses everything from raw or headered binary 
+ * streams to native formats for home computers, consoles, tape drives, 
+ * floppy disks, cartridges, and expansion hardware.
+ */
+
+typedef enum _OutputFileType {
+
+    /**
+     * Raw binary format ("as is") or with a header
+     */
+    OUTPUT_FILE_TYPE_BIN = 0,
+
+    /**
+     * Commodore PRG format (with a 2-byte load address)
+     */
+    OUTPUT_FILE_TYPE_PRG = 1,
+
+    /**
+     * XEX executable/loadable format for 8-bit Atari systems
+     */
+    OUTPUT_FILE_TYPE_XEX = 2,
+
+    /**
+     * K7 cassette format for Thomson and Olivetti Prodest
+     * (original format based on Dino Florenzi's code)
+     */
+    OUTPUT_FILE_TYPE_K7_ORIGINAL = 3,
+
+    /**
+     * K7 cassette format for Thomson and Olivetti Prodest (current)
+     */
+    OUTPUT_FILE_TYPE_K7_NEW = 4,
+
+    /**
+     * TAP tape image format for ZX Spectrum
+     */
+    OUTPUT_FILE_TYPE_TAP = 5,
+
+    /**
+     * CAS cassette format
+     */
+    OUTPUT_FILE_TYPE_CAS = 6,
+
+    /**
+     * ROM image for consoles or MSX computers
+     */
+    OUTPUT_FILE_TYPE_ROM = 7,
+
+    /**
+     * D64 disk image for Commodore 1541 floppy drives
+     */
+    OUTPUT_FILE_TYPE_D64 = 8,
+
+    /**
+     * DSK disk image (e.g., for Amstrad CPC 664 and Coco 1/2/3)
+     */
+    OUTPUT_FILE_TYPE_DSK = 9,
+
+    /**
+     * ATR disk image for 8-bit Atari systems
+     */
+    OUTPUT_FILE_TYPE_ATR = 10,
+
+    /**
+     * REU (RAM Expansion Unit) image for Commodore 64
+     */
+    OUTPUT_FILE_TYPE_REU = 11,
+
+    /**
+     * RAM format for TRS-80 Color Computer / for use with emulators
+     */
+    OUTPUT_FILE_TYPE_RAM = 12,
+
+    /**
+     * GB cartridge format for Game Boy
+     */
+    OUTPUT_FILE_TYPE_GB = 13,
+
+    /**
+     * COM executable for IBM PC / MS-DOS
+     */
+    OUTPUT_FILE_TYPE_COM = 14,
+
+    /**
+     * VZ program/tape format for VTech VZ200
+     */
+    OUTPUT_FILE_TYPE_VZ = 15,
+
+    /**
+     * Format for Olivetti Prodest PC128 with SDDRIVE interface
+     */
+    OUTPUT_FILE_TYPE_SDDRIVE = 16,
+
+    /**
+     * DSK disk image with BASIC loader (Coco 1/2/3)
+     */
+    OUTPUT_FILE_TYPE_DSK_OLD = 17,
+
+    /**
+     * DSK disk image with LM loader (Coco 1/2/3)
+     */
+    OUTPUT_FILE_TYPE_DSK_NEW = 18
+
+} OutputFileType;
+
 #endif
