@@ -65,16 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-/* expanable string */
-struct _POBuffer {
-    char *str; /* actual string */
-    int   len; /* string length (not counting null char) */
-    int   cap; /* capacity of buffer */
-};
-
-typedef struct _POBuffer *POBuffer;
-
 struct _POVariable {
     char *name; /* actual string */
     int nb_read;

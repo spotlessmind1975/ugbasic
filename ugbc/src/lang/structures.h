@@ -184,7 +184,6 @@ typedef struct _FileStorage {
  */
 typedef struct _Storage {
 
-
     /** 
      * Provides a definitive and unambiguous way to identify the container within the list; this is useful for internal references, associations, and the generation of code or storage images. 
      */
@@ -215,5 +214,39 @@ typedef struct _Storage {
     struct _Storage * next;
 
 } Storage;
+
+/**
+ * @brief Structure of a single storage
+ *
+ * This structure represents a dynamic or preallocated text buffer used by 
+ * peephole optimization routines to construct, manipulate, or rewrite 
+ * portions of code or instructions, without the need to recalculate string 
+ * length at every step or risk buffer overflows.
+ */
+struct _POBuffer {
+
+    /**
+     * Points to the memory area containing the sequence of characters currently 
+     * being processed by the peephole routine; it includes a trailing null 
+     * character (`'\0'`) so that it can be treated as a standard C string.
+     */
+    char *str;
+
+    /**
+     * Indicates the number of valid characters currently present in the string, 
+     * excluding the trailing null terminator (`'\0'`); this allows for constant-time 
+    * operations without the need to call `strlen`.
+     */
+    int   len;
+    
+    /**
+     * Indicates the total size (in bytes/characters) available in the allocated buffer; 
+     * it allows for checking how much space remains before memory needs to be reallocated 
+     * or the output must be truncated.
+     */
+    int   cap;
+};
+
+typedef struct _POBuffer *POBuffer;
 
 #endif
