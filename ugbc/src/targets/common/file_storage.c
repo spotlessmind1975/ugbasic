@@ -158,3 +158,51 @@ void file_storage( Environment * _environment, char * _source_name, char * _targ
     _environment->currentFileStorage = fileStorage;
 
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION 
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_file_storage_default( ) {
+
+    Environment * environment = test_initialize_environment();
+    assert( environment->currentFileStorage == NULL );
+
+}
+
+int test_file_storage_basic( ) {
+
+    char * fileName = tmpnam( NULL );
+    FILE * fh = fopen( fileName, "wb" );
+    fwrite( "TEST", 4, 1, fh );
+    fclose( fh );
+
+    Environment * environment = test_initialize_environment();
+    begin_storage( environment, "TEST", NULL );
+    file_storage( environment, fileName, NULL, FSF_BINARY, VT_STRING /* simply ignored */ );
+    end_storage( environment );
+    assert( environment->currentFileStorage != NULL );
+    assert( environment->currentFileStorage->id != 0 );
+    assert( strcmp( environment->currentFileStorage->sourceName, fileName ) == 0 );
+    assert( strcmp( environment->currentFileStorage->targetName, basename( fileName ) ) == 0 );
+    assert( environment->currentFileStorage->size == 4 );
+    assert( environment->currentFileStorage->variable == NULL );
+    assert( environment->currentFileStorage->content == NULL );
+    assert( environment->currentFileStorage->next == NULL );
+
+}
+
+
+int suite_file_storage( ) {
+
+    test_file_storage_default( );
+    test_file_storage_basic( );
+
+}
+
+#endif

@@ -11553,7 +11553,8 @@ int main( int _argc, char *_argv[] ) {
 
     suite_option_dialect( );
     suite_option_video_output( );
-
+    suite_file_storage( );
+    
     printf( "Test suites executed successfully.\n\n");
 
 }

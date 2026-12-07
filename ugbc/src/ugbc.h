@@ -6594,6 +6594,7 @@ Variable *              y_text_get( Environment * _environment, char * _y );
 
     int suite_option_dialect( );
     int suite_option_video_output( );
+    int suite_file_storage( );
     
 #endif
 
