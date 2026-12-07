@@ -65,26 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-/**
- * @brief Gamma correction type (for some palettes)
- * 
- * This enumeration represent the type of color correction
- * to be used.
- */
-typedef enum _GammaCorrection {
-
-    /* No gamma correction applied. */
-    GAMMA_CORRECTION_NONE = 0,
-
-    /* Gamma correction by Samuel Devulder */
-    GAMMA_CORRECTION_TYPE1 = 1,
-
-    /* Gamma correction by Dino Florenzi */
-    GAMMA_CORRECTION_TYPE2 = 2
-
-} GammaCorrection;
-
 /**
  * @brief Structure of a single (static) string
  */

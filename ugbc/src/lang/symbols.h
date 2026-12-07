@@ -370,4 +370,33 @@ typedef enum _AnimationType {
 
 } AnimationType;
 
+/**
+ * @brief Type of gamma correction
+ *
+ * This enumeration defines the gamma correction options applicable to color palettes, 
+ * allowing for the correction to be disabled or for one of two available algorithms 
+ * to be selected.
+ */
+typedef enum _GammaCorrection {
+
+    /**
+     * Leaves the palette values ​​unchanged, without applying any gamma correction curve.
+     */
+    GAMMA_CORRECTION_NONE = 0,
+
+    /**
+     * Applies the gamma correction variant implemented by Samuel Devulder, 
+     * suitable for remapping the brightness or color response of the palette 
+     * according to his model. 
+     */
+    GAMMA_CORRECTION_TYPE1 = 1,
+
+    /**
+     * Applies the gamma correction variant implemented by Dino Florenzi, offering 
+     * a distinct alternative for transforming the palette colors. 
+     */
+    GAMMA_CORRECTION_TYPE2 = 2
+
+} GammaCorrection;
+
 #endif
