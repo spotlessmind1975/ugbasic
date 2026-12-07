@@ -65,23 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-/**
- * @brief Structure of a single (static) string
- */
-typedef struct _StaticString {
-
-    /** unique id */
-    int id;
-
-    /** String */
-    char * value;
-
-    int size;
-
-    /** Link to the next string (NULL if this is the last one) */
-    struct _StaticString * next;
-
-} StaticString;
 
 typedef enum _HardwareName {
 

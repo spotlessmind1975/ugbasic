@@ -291,4 +291,42 @@ struct _POVariable {
  */
 typedef struct _POVariable POVariable;
 
+/**
+ * @brief Structure of a single (static) string
+ *
+ * This structure stores metadata and the content of static strings managed 
+ * by ugBASIC in C. These are organized into a singly linked list, which 
+ * facilitates scanning, deduplication, or outputting them into the 
+ * data/constant tables of the compiled program.
+ */
+typedef struct _StaticString {
+
+    /** 
+     * Uniquely identifies each static string within the compiler or 
+     * the generated module; this is useful for referencing the string 
+     * via labels/symbols or for preventing duplication. 
+     */
+    int id;
+
+    /** 
+     * Points to the sequence of characters that constitutes the textual value 
+     * of the static string. 
+     */
+    char * value;
+
+    /**
+     * Indicates the length of the string in characters/bytes, excluding the final 
+     * null terminator (`'\0'`), allowing the data size to be known immediately without 
+     * the need for recalculation.
+     */
+    int size;
+
+    /** 
+     * Links the current node to the next `StaticString` in the linked list (or is 
+     * set to `NULL` if it is the final element in the list). 
+     */
+    struct _StaticString * next;
+
+} StaticString;
+
 #endif
