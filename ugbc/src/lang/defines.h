@@ -78,4 +78,19 @@
     #define PATH_SEPARATOR_AS_STRING    "/"
 #endif
 
+/**
+* @brief Default size of temporary storage
+*
+* Specify the size (in bytes) of a temporary memory space provides a symbolic, centralized, 
+* and easily modifiable capacity for work buffers, staging areas, or temporary 
+* storage used during processing (for instance, in parsers, optimizers, or 
+* code generators). This constant is used widely. Enclosing the value in 
+* parentheses and specifying the type helps prevent operator precedence issues 
+* or overflows when the macro is used in arithmetic expressions or comparisons.
+* This constant does not occupy memory itself, and it prevents accidental runtime 
+* modifications and ensures consistency across allocations or capacity limits 
+* throughout the module.
+*/
+#define MAX_TEMPORARY_STORAGE           (1024U)
+
 #endif
