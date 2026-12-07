@@ -203,7 +203,7 @@ typedef struct _Storage {
 
     /** 
      * Gathers and links the `FileStorage` instances contained within the archive (e.g., 
-     * via the head of a linked list of `FileStorage` objects and/or a corresponding count), 
+     * via the head of a linked list of `FileStorage` objects), 
      * defining which files belong to the container, their order, and their respective 
      * metadata/contents.
      */
