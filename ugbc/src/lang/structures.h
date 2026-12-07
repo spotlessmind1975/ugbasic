@@ -1535,4 +1535,116 @@ typedef struct _Procedure {
 
 } Procedure;
 
+/**
+ * @brief Structure of a single conditional jump.
+ */
+typedef struct _Conditional {
+
+    /** 
+     * Type of conditional.
+     */
+    ConditionalType type;
+
+    /** 
+     * Label to jump. 
+     */
+    char *label;
+
+    /** 
+     * Expression to evaluate. 
+     */
+    Variable *expression;
+
+    /** 
+     * Incremental index for forced jumps. 
+     */
+    int index;
+
+    /** 
+     * In case of SELECT...CASE, case else has been emitted?
+     */
+    int caseElse;
+
+    /** 
+     * Link to the next conditional. 
+     */
+    struct _Conditional * next;
+
+} Conditional;
+
+/**
+ * @brief Structure of a single loop.
+ */
+typedef struct _Loop {
+
+    /** 
+     * Type of loop.
+     */
+    LoopType type;
+
+    /** 
+     * Label to jump. 
+     */
+    char *label;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with index. 
+     */
+    Variable *index;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with from. 
+     */
+    Variable *from;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with from (resident). 
+     */
+    Variable *fromResident;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with to.
+     */
+    Variable *to;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with to (resident).
+     */
+    Variable *toResident;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with step.
+     */
+    Variable *step;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with step (resident).
+     */
+    Variable *stepResident;
+
+    /** 
+     * If loop is FOR...NEXT,
+     * variable with zero value.
+     */
+    Variable *zero;
+
+    /** 
+     * Is a simple FOR...NEXT?
+     */
+    int statical;
+    
+    /** 
+     * Next loop.
+     */
+    struct _Loop * next;
+
+} Loop;
+
 #endif

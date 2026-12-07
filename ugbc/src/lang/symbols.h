@@ -943,15 +943,17 @@ typedef enum _FloatTypeAngle {
  * @brief Types of conditional jumps supported.
  *
  * This enumeration classifies the various forms of conditional jumps or 
- * branching supported by **ugBASIC**, allowing the compiler to distinguish the 
+ * branching supported by ugBASIC, allowing the compiler to distinguish the 
  * semantics of each construct during analysis, flow control, labeling, and 
  * target code generation.
  */
 typedef enum _ConditionalType {
 
-    /** Identifies `IF ... THEN ... ENDIF` conditional constructs (including variants with 
+    /** 
+     * Identifies `IF ... THEN ... ENDIF` conditional constructs (including variants with 
      * `ELSE` or `ELSEIF`), which are based on the evaluation of one or more Boolean or 
-     * relational conditions. */
+     * relational conditions. 
+     */
     CT_IF = 0,
 
     /** 
@@ -981,5 +983,49 @@ typedef enum _ConditionalType {
     CT_SELECT_CASE = 4
 
 } ConditionalType;
+
+/**
+ * @brief Types of loop
+ *
+ * This enumeration classifies the various forms of loop supported by ugBASIC.
+ */
+typedef enum _LoopType {
+
+    /**
+     * Identifies `DO ... LOOP` loops.
+     */
+    LT_DO = 0,
+
+    /**
+     * Identifies `WHILE ... WEND` loops.
+     */
+    LT_WHILE = 1,
+
+    /**
+     * Identifies `REPEAT ... UNTIL` loops.
+     */
+    LT_REPEAT = 2,
+
+    /**
+     * Identifies `FOR ... NEXT` loops.
+     */
+    LT_FOR = 3,
+
+    /**
+     * Identifies `FOR ... NEXT (multithread)` loops.
+     */
+    LT_FOR_MT = 4,
+
+    /**
+     * Identifies `BEGIN...END GAMELOOP` loops.
+     */
+    LT_GAMELOOP = 5,
+
+    /**
+     * Identifies `LOOP...END LOOP` loops.
+     */
+    LT_LOOP = 6
+
+} LoopType;
 
 #endif
