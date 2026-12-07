@@ -11092,67 +11092,71 @@ void show_usage_and_exit( int _argc, char *_argv[] ) {
     exit(EXIT_FAILURE);
 }
 
+char * yyerrorMessage = NULL;
+
 int yyerror ( Environment * _ignored, const char * _message ) /* Called by yyparse on error */
 {
-    char * message = strdup(_message);
+    yyerrorMessage = strdup(_message);
 
     if ( _ignored ) {
-        message = strreplace( message, "Remark", "remark symbol (REM)" );
-        message = strreplace( message, "NewLine", "new line (CR/LF)" );
-        message = strreplace( message, "OP_PERIOD", "period (.)" );
-        message = strreplace( message, "OP_SEMICOLON", "semicolon (;)" );
-        message = strreplace( message, "OP_COLON", "colon (:)" );
-        message = strreplace( message, "OP_COMMA", "comma (,)" );
-        message = strreplace( message, "OP_MINUS", "minus sign (-)" );
-        message = strreplace( message, "OP_EQUAL", "equal sign (==)" );
-        message = strreplace( message, "OP_ASSIGN", "equal sign (=)" );
-        message = strreplace( message, "OP_LT", "less than operator (<)" );
-        message = strreplace( message, "OP_LTE", "less than or equal operator (<=)" );
-        message = strreplace( message, "OP_GT", "greater than operator (>)" );
-        message = strreplace( message, "OP_GTE", "greater than operator (>=)" );
-        message = strreplace( message, "OP_DISEQUAL", "other than operator (<>)" );
-        message = strreplace( message, "OP_MULTIPLICATION", "multiplication operator (*)" );
-        message = strreplace( message, "OP_MULTIPLICATION2", "multiplication operator (**)" );
-        message = strreplace( message, "OP_DOLLAR", "dollar symbol ($)" );
-        message = strreplace( message, "OP_DIVISION", "division operator (/)" );
-        message = strreplace( message, "OP_DIVISION2", "division operator (\\)" );
-        message = strreplace( message, "OP_QM", "question mark (?)" );
-        message = strreplace( message, "OP_HASH", "hash operator (#)" );
-        message = strreplace( message, "OP_ASSIGN_DIRECT", "assignment operator (:=)" );
-        message = strreplace( message, "OP_EXCLAMATION", "exclamation point (!)" );
-        message = strreplace( message, "OP_DOLLAR2", "double dollar sing ($$)" );
-        message = strreplace( message, "BEG", "BEGIN" );
-        message = strreplace( message, "OSP", "open square bracket" );
-        message = strreplace( message, "CSP", "closed square bracket" );
-        message = strreplace( message, "OGP", "open curly bracket" );
-        message = strreplace( message, "CGP", "closed curly bracket" );
-        message = strreplace( message, "OP_PERC", "percentage sign (%)" );
-        message = strreplace( message, "OP_PERC2", "double percentage sign (%%)" );
-        message = strreplace( message, "OP_PLUS", "plus sign (+)" );
-        message = strreplace( message, "OP_MINUS", "minus sign (-)" );
-        message = strreplace( message, "OP_AMPERSAND", "ampersand sign (&)" );
-        message = strreplace( message, "OP_AT", "at sign (@)" );
-        message = strreplace( message, "NULLkw", "NULL" );
-        message = strreplace( message, "Identifier", "identifier (name)" );
-        message = strreplace( message, "IdentifierSpaced", "identifier (name)" );
-        message = strreplace( message, "String", "string" );
-        message = strreplace( message, "Integer", "integer number" );
-        message = strreplace( message, "BufferDefinitionHex", "buffer definition (in hex format)" );
-        message = strreplace( message, "RawString", "string" );
-        message = strreplace( message, "Float", "floating point number" );
-        message = strreplace( message, "Register", "CPU register" );
-        message = strreplace( message, "AsmSnippet", "assembly code" );
-        message = strreplace( message, "OP", "open parenthesis" );
-        message = strreplace( message, "CP", "closed parenthesis" );
+        yyerrorMessage = strreplace( yyerrorMessage, "Remark", "remark symbol (REM)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "NewLine", "new line (CR/LF)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_PERIOD", "period (.)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_SEMICOLON", "semicolon (;)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_COLON", "colon (:)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_COMMA", "comma (,)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_MINUS", "minus sign (-)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_EQUAL", "equal sign (==)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_ASSIGN", "equal sign (=)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_LT", "less than operator (<)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_LTE", "less than or equal operator (<=)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_GT", "greater than operator (>)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_GTE", "greater than operator (>=)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_DISEQUAL", "other than operator (<>)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_MULTIPLICATION", "multiplication operator (*)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_MULTIPLICATION2", "multiplication operator (**)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_DOLLAR", "dollar symbol ($)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_DIVISION", "division operator (/)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_DIVISION2", "division operator (\\)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_QM", "question mark (?)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_HASH", "hash operator (#)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_ASSIGN_DIRECT", "assignment operator (:=)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_EXCLAMATION", "exclamation point (!)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_DOLLAR2", "double dollar sing ($$)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "BEG", "BEGIN" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OSP", "open square bracket" );
+        yyerrorMessage = strreplace( yyerrorMessage, "CSP", "closed square bracket" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OGP", "open curly bracket" );
+        yyerrorMessage = strreplace( yyerrorMessage, "CGP", "closed curly bracket" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_PERC", "percentage sign (%)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_PERC2", "double percentage sign (%%)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_PLUS", "plus sign (+)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_MINUS", "minus sign (-)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_AMPERSAND", "ampersand sign (&)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP_AT", "at sign (@)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "NULLkw", "NULL" );
+        yyerrorMessage = strreplace( yyerrorMessage, "Identifier", "identifier (name)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "IdentifierSpaced", "identifier (name)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "String", "string" );
+        yyerrorMessage = strreplace( yyerrorMessage, "Integer", "integer number" );
+        yyerrorMessage = strreplace( yyerrorMessage, "BufferDefinitionHex", "buffer definition (in hex format)" );
+        yyerrorMessage = strreplace( yyerrorMessage, "RawString", "string" );
+        yyerrorMessage = strreplace( yyerrorMessage, "Float", "floating point number" );
+        yyerrorMessage = strreplace( yyerrorMessage, "Register", "CPU register" );
+        yyerrorMessage = strreplace( yyerrorMessage, "AsmSnippet", "assembly code" );
+        yyerrorMessage = strreplace( yyerrorMessage, "OP", "open parenthesis" );
+        yyerrorMessage = strreplace( yyerrorMessage, "CP", "closed parenthesis" );
     }
 
     if ( stacked == 0 ) {
-      fprintf(stderr,  "*** ERROR: %s at %d column %d (%d)\n", message, yylloc.first_line, yylloc.first_column, (yyposno+1));
+      fprintf(stderr,  "*** ERROR: %s at %d column %d (%d)\n", yyerrorMessage, yylloc.first_line, yylloc.first_column, (yyposno+1));
     } else {
-      fprintf(stderr,  "*** ERROR: %s at %d column %d (%d, %s)\n", message, yylloc.first_line, yylloc.first_column, (yyposno+1), filenamestacked[stacked]);
+      fprintf(stderr,  "*** ERROR: %s at %d column %d (%d, %s)\n", yyerrorMessage, yylloc.first_line, yylloc.first_column, (yyposno+1), filenamestacked[stacked]);
     }
     
+#if !defined(_TEST)
     exit(EXIT_FAILURE);
+#endif
 
 }
 
