@@ -65,17 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef struct _Resource {
-
-    char        *   realName;
-    int             bankNumber;
-    int             isAddress;
-    int             compression;
-    int             isCompiled;
-    VariableType    type;
-
-} Resource;
-
 #define MAX_TEMPORARY_STORAGE           1024
 
 #define MAX_CONSOLES                    4

@@ -508,7 +508,58 @@ typedef struct _RGBi {
      * Number of occurrencies of this color
      */
     int count;
-    
+
 } RGBi;
+
+/**
+ * @brief Graphic resource structure
+ *
+ * The data structure stores metadata and access methods for graphic resources in C 
+ * during the compilation and drawing-code generation phases of ugBASIC. It tracks 
+ * where the data resides, how it is formatted, and how the instructions to render 
+ * it should be issued.
+ */
+typedef struct _Resource {
+
+    /**
+     * Identifies the actual symbol or variable containing the graphic 
+     * data (or its corresponding pointer/address) to be used in drawing routines.
+     */
+    char        *   realName;
+
+    /**
+     * Indicates the memory bank where the resource is located when it does not 
+     * reside in the always-accessible (resident) memory; this allows for memory 
+     * paging or bank selection prior to access.
+     */
+    int             bankNumber;
+
+    /**
+     * Distinguishes whether `realName` represents the graphic data directly or an 
+     * address (pointer) that references such data. 
+     */
+    int             isAddress;
+
+    /**
+     * Indicates whether the graphical data is stored in a compressed format, 
+     * thus requiring a decompression routine either before or during use.
+     */
+    int             compression;
+
+    /**
+     * Indicates whether the graphical resource has been transformed/rendered into 
+     * sequences of instructions or executable code, rather than remaining as a 
+     * simple table of raw data.
+     */
+    int             isCompiled;
+
+    /**
+     * Specifies the category of the resource to be drawn (such as `IMAGE`, `ATLAS`, 
+     * `SEQUENCE`, or other supported types), guiding the selection of the appropriate 
+     * rendering routine.
+     */
+    VariableType    type;
+
+} Resource;
 
 #endif
