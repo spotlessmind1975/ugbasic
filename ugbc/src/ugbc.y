@@ -2654,12 +2654,7 @@ values:
     };
 
 asmio: 
-    Register { 
-        int reg =cpu_register_decode( _environment, $1 ); 
-        if ( reg == -1 ) {
-            CRITICAL_UNSETTABLE_CPU_REGISTER( $1 );
-        }
-        $$ = reg; } | 
+    Register { $$ = cpu_register_decode( _environment, $1 ); } | 
     STACK OP BYTE CP { $$ = (int)STACK_BYTE; } | 
     STACK OP WORD CP { $$ = (int)STACK_WORD; } | 
     STACK OP DWORD CP { $$ = (int)STACK_DWORD; };
