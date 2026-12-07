@@ -304,7 +304,7 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 %token VECTOR VERTICAL VG5000 VHCENTER VHCENTRE VIBRAPHONE VIC VIC20 VIDEO
 %token VIOLA VIOLET VIOLIN VIRTUALIZED VISIBLE VOICE VOLUME VSCROLL VZ200 W
 %token WAIT WARM WAVE WEND WHILE WHISTLE WHITE WIDE WIDTH WITH WITHOUT
-%token WOODBLOCK WORD WRITE WRITING X XCURS XGR XGRAPHIC XOR XPEN XTEXT XY
+%token WOODBLOCK WORD WRITE X XCURS XGR XGRAPHIC XOR XPEN XTEXT XY
 %token XYLOPHONE Y YCURS YELLOW YGR YGRAPHIC YIELD YPEN YTEXT YX Z ZX 
 
 /* Integer numbers (8, 16, 32 bit). */
@@ -480,8 +480,6 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 %type <string> timer_number_comma
 %type <string> to_identifier_optional
 %type <string> travel_function
-%type <string> writing_mode_definition 
-%type <string> writing_part_definition
 
 /* Floating point terms. */
 %type <floating> const_expr_floating
@@ -7130,27 +7128,6 @@ gprint_definition:
     expr AT expr OP_COMMA expr WITH expr { gprint( _environment, $7, $1, $3, $5 ); };
 
 /*-----------------------------------------------------------------------------
- ------------ WRITING DEFINITION
- ----------------------------------------------------------------------------*/
-
-writing_mode_definition: 
-    AND { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_AND )->name; } | 
-    IGNORE {$$ = variable_by_constant( _environment, VT_BYTE, WRITING_IGNORE )->name; } |
-    OR { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_OR )->name; } | 
-    XOR {$$ = variable_by_constant( _environment, VT_BYTE, WRITING_XOR )->name; } |
-    REPLACE { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_REPLACE )->name; };
-
-writing_part_definition:
-    NORMAL { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_NORMAL )->name; } | 
-    PAPER { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_PAPER )->name; } | 
-    PAPER ONLY {$$ = variable_by_constant( _environment, VT_BYTE, WRITING_PAPER )->name; } | 
-    PEN { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_PEN )->name; } | 
-    PEN ONLY { $$ = variable_by_constant( _environment, VT_BYTE, WRITING_PEN )->name; };
-
-writing_definition: 
-    writing_mode_definition OP_COMMA writing_part_definition { writing( _environment, $1, $3 ); };
-
-/*-----------------------------------------------------------------------------
  ------------ SOUND DEFINITION
  ----------------------------------------------------------------------------*/
 
@@ -10830,7 +10807,6 @@ statement2nc:
     WAVE wave_definition | 
     WEND { end_while( _environment ); } | 
     WHILE {  begin_while( _environment ); } expr { begin_while_condition( _environment, $3 ); } | 
-    WRITING writing_definition | 
     XOR xor_definition | 
     YIELD { yield( _environment ); };
 
