@@ -738,4 +738,53 @@ typedef struct _FloatType {
 
 } FloatType;
 
+/**
+ * @brief Structure for back tracking the offset calculation
+ */
+typedef struct _OffsettingVariable {
+
+    /**
+     * Is about a sequence?
+     */
+    int sequence;
+
+    /**
+     * Back referenced variable
+     */
+    struct _Variable * variable;
+    
+    /** 
+     * Link to the next offsetting 
+     */
+    struct _OffsettingVariable * next;
+
+} OffsettingVariable;
+
+/**
+ * @brief Structure for offset calculation
+ */
+typedef struct _Offsetting {
+
+    /**
+     * Size of an single element
+     */
+    int size;
+
+    /**
+     * Count of elements
+     */
+    int count;
+
+    /**
+     * Back referenced variable
+     */
+    OffsettingVariable * variables;
+
+    /** 
+     * Link to the next offsetting 
+     */
+    struct _Offsetting * next;
+
+} Offsetting;
+
 #endif

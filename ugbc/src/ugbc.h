@@ -65,43 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-typedef struct _OffsettingVariable {
-
-    int sequence;
-
-    /**
-     * Back referenced variable
-     */
-    struct _Variable * variable;
-    
-    /** Link to the next offsetting */
-    struct _OffsettingVariable * next;
-
-} OffsettingVariable;
-
-typedef struct _Offsetting {
-
-    /**
-     * Size of an element
-     */
-    int size;
-
-    /**
-     * Count of elements
-     */
-    int count;
-
-    /**
-     * Back referenced variable
-     */
-    OffsettingVariable * variables;
-
-    /** Link to the next offsetting */
-    struct _Offsetting * next;
-
-} Offsetting;
-
 typedef struct _ImageDescriptor {
 
     char *                      data;
