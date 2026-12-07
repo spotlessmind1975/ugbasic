@@ -65,42 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-/**
- * @brief Maximum number of variable types
- */
-#define VARIABLE_TYPE_COUNT   26
-
-/**
- * @brief Enum for memory area type
- * 
- * This enum will describe the kind of memory area, if it is
- * accessible directly (so: it can be used for code and variable,
- * without limits) or it is "gated" through a specific prologue
- * and epilogue code.
- */
-typedef enum _MemoryAreaType {
-
-    /**
-     * This memory area can be accessed directly,
-     * and can be initialized by compiler.
-     */
-    MAT_DIRECT = 1,
-
-    /**
-     * This memory area can be accessed only after calling a specific
-     * prologue and epilogue code. 
-     */
-    MAT_GATED = 2,
-
-    /**
-     * This memory area can be accessed directly but it is not
-     * initialized directly -- only at runtime. 
-     */
-    MAT_RAM = 3
-
-} MemoryAreaType;
-
 typedef struct _MemoryArea {
 
     int id;
