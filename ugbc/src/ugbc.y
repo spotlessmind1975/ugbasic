@@ -5267,10 +5267,25 @@ put_definition_expression:
                     ((struct _Environment *)_environment)->blitAND = strdup( "BLITAND" );
                     blit_define_begin_compound( _environment, "BLITAND" );  
                     int operand1 = cpu_blit_alloc_register( _environment );
+                    if ( operand1 == -1 ) {
+                        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+                    } else if ( operand1 == -2 ) {
+                        CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+                    }
                     blit_define_compound_operand_to_register( _environment, operand1, 0 );
                     int operand2 = cpu_blit_alloc_register( _environment );
+                    if ( operand2 == -1 ) {
+                        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+                    } else if ( operand2 == -2 ) {
+                        CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+                    }
                     blit_define_compound_operand_to_register( _environment, operand2, 1 );
                     int result = cpu_blit_alloc_register( _environment );
+                    if ( result == -1 ) {
+                        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+                    } else if ( result == -2 ) {
+                        CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+                    }
                     blit_define_compound_binary( _environment, 0, operand1, operand2, result );
                     cpu_blit_free_register( _environment, operand1 );
                     cpu_blit_free_register( _environment, operand2 );
@@ -5285,10 +5300,25 @@ put_definition_expression:
                     ((struct _Environment *)_environment)->blitOR = strdup( "BLITOR" );
                     blit_define_begin_compound( _environment, "BLITOR" );  
                     int operand1 = cpu_blit_alloc_register( _environment );
+                    if ( operand1 == -1 ) {
+                        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+                    } else if ( operand1 == -2 ) {
+                        CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+                    }                    
                     blit_define_compound_operand_to_register( _environment, operand1, 0 );
                     int operand2 = cpu_blit_alloc_register( _environment );
+                    if ( operand2 == -1 ) {
+                        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+                    } else if ( operand2 == -2 ) {
+                        CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+                    }                    
                     blit_define_compound_operand_to_register( _environment, operand2, 1 );
                     int result = cpu_blit_alloc_register( _environment );
+                    if ( result == -1 ) {
+                        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+                    } else if ( result == -2 ) {
+                        CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+                    }
                     blit_define_compound_binary( _environment, 1, operand1, operand2, result );
                     cpu_blit_free_register( _environment, operand1 );
                     cpu_blit_free_register( _environment, operand2 );
@@ -5454,9 +5484,19 @@ blit_expression:
     OP blit_operand CP {
         // Take a free register for operand
         int operand = cpu_blit_alloc_register( _environment );
+        if ( operand == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( operand == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }        
         blit_define_compound_operand_to_register( _environment, operand, $2 );
         // Take a free register for result
         int result = cpu_blit_alloc_register( _environment );
+        if ( result == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( result == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }        
         // U ( operand ) -> result
         blit_define_compound_unary( _environment, 1 << ((struct _Environment *)_environment)->currentModeBW /* COPY */, operand, result );
         // Free operand
@@ -5468,9 +5508,19 @@ blit_expression:
     OP blit_unary_op blit_operand CP {
         // Take a free register for operand
         int operand = cpu_blit_alloc_register( _environment );
+        if ( operand == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( operand == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }        
         blit_define_compound_operand_to_register( _environment, operand, $3 );
         // Take a free register for result
         int result = cpu_blit_alloc_register( _environment );
+        if ( result == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( result == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }        
         // U ( operand ) -> result
         blit_define_compound_unary( _environment, $2, operand, result );
         // Free operand
@@ -5481,12 +5531,27 @@ blit_expression:
     OP blit_operand blit_binary_op blit_operand CP {
         // Take a free register for operand1
         int operand1 = cpu_blit_alloc_register( _environment );
+        if ( operand1 == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( operand1 == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }             
         blit_define_compound_operand_to_register( _environment, operand1, $2 );
         // Take a free register for operand2
         int operand2 = cpu_blit_alloc_register( _environment );
+        if ( operand2 == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( operand2 == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }             
         blit_define_compound_operand_to_register( _environment, operand2, $4 );
         // Take a free register for result
         int result = cpu_blit_alloc_register( _environment );
+        if ( result == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( result == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }             
         // B ( operand1, operand2 ) -> result
         blit_define_compound_binary( _environment, $3, operand1, operand2, result );
         // Free operand1
@@ -5511,6 +5576,11 @@ blit_compounded:
     OP blit_unary_op blit_compounded CP {
         // Take a free register for result
         int result = cpu_blit_alloc_register( _environment );
+        if ( result == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( result == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }             
         // B ( result1, result2 ) -> result
         blit_define_compound_unary( _environment, $2, $3, result );
         // Pass result register
@@ -5522,6 +5592,11 @@ blit_compounded:
     OP blit_compounded blit_binary_op blit_compounded CP {
         // Take a free register for result
         int result = cpu_blit_alloc_register( _environment );
+        if ( result == -1 ) {
+            CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
+        } else if ( result == -2 ) {
+            CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
+        }             
         // B ( result1, result2 ) -> result
         blit_define_compound_binary( _environment, $3, $2, $4, result );
         // Pass result register
