@@ -115,6 +115,8 @@ void file_storage( Environment * _environment, char * _source_name, char * _targ
     FileStorage * fileStorage = malloc( sizeof( FileStorage ) );
     memset( fileStorage, 0, sizeof ( FileStorage ) );
 
+    fileStorage->id = UNIQUE_ID;
+
     fileStorage->sourceName = strdup( _source_name );
     if ( _target_name ) {
         fileStorage->targetName = strdup( _target_name );
