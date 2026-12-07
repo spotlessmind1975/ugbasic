@@ -1447,4 +1447,92 @@ typedef struct _Type {
 
 } Type;
 
+/**
+ * @brief Structure of a `PROCEDURE`
+ */
+typedef struct _Procedure {
+
+    /** 
+     * Name of the procedure (in the program). 
+     */
+    char * name;
+
+    /** 
+     * Name of the procedure (in the assembly source).
+     */
+    char * realName;
+
+    /**
+     * Number of parameters for this procedure.
+     */
+    int parameters;
+
+    /**
+     * Name of each static variables used as parameters.
+     */
+    char * parametersEach[MAX_PARAMETERS];
+
+    /**
+     * If this is a SYSTEM PROCEDURE,
+     * this is the register / stack to use.
+     */
+    int parametersAsmioEach[MAX_PARAMETERS];
+
+    /**
+     * Value of each parameter, if called using direct value.
+     */
+    int parametersValueEach[MAX_PARAMETERS];
+
+    /**
+     * Type of each static variables used as parameters.
+     */
+    VariableType parametersTypeEach[MAX_PARAMETERS];
+
+    /**
+     * Is a protothread?
+     */
+    int protothread;
+
+    /**
+     * Is declared?
+     */
+    int declared;
+
+    /**
+     * Is a system procedure?
+     */
+    int system;
+
+    /**
+     * Absolute address of the procedure.
+     */
+    int address;
+
+    /**
+     * Temporary storage for (cpu) return definition.
+     */
+    int returns;
+    
+    /**
+     * Temporary storage for (cpu) return.
+     */
+    char * returnsEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) asmio return.
+     */
+    int returnsAsmioEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) asmio definition.
+     */
+    VariableType returnsTypeEach[MAX_PARAMETERS];
+
+    /** 
+     * Link to the next procedure (NULL if this is the last one).
+     */
+    struct _Procedure * next;
+
+} Procedure;
+
 #endif
