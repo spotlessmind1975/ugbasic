@@ -65,41 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef struct _ImageDescriptor {
-
-    char *                      data;
-    int                         width;
-    int                         height;
-    int                         depth;
-    int                         size;
-    int                         fileSize;
-    RGBi                    *   colors;
-    int                         colorsCount;
-    struct _ImageDescriptor *   next;
-
-} ImageDescriptor;
-
-typedef struct _AtlasDescriptor {
-
-    struct _ImageDescriptor *   image;
-
-    int                         frameWidth;
-    int                         frameHeight;
-
-    int                         originX;
-    int                         originY;
-
-    int                         offsetX;
-    int                         offsetY;
-
-    int                         horizontal;
-    int                         vertical;
-
-    struct _ImageDescriptor *   frames;
-    int                         count;
-
-} AtlasDescriptor;
-
 typedef struct _ArrayReference {
 
     /**

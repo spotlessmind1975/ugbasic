@@ -787,4 +787,147 @@ typedef struct _Offsetting {
 
 } Offsetting;
 
+/**
+ * @brief Structure of a generic decoded image
+ *
+ * This structure represents a generic image decoded from one of the formats 
+ * supported by ugBASIC. It encapsulates the bitmap data, geometric dimensions, 
+ * depth (in bytes per pixel), size in memory and on disk, the associated palette, 
+ * and a pointer to the next image in a linked list.
+ */
+typedef struct _ImageDescriptor {
+
+    /**
+     * Points to the buffer containing the image's decoded pixels, ready for conversion, 
+     * optimization, or output for the ugBASIC target hardware. 
+     */
+    char *                      data;
+
+    /**
+     * Indicates the image width in pixels. 
+     */
+    int                         width;
+
+    /**
+     * Indicates the image height in pixels. 
+     */
+    int                         height;
+
+    /**
+     * Specifies how many bytes each individual pixel occupies within the 
+     * decoded representation (`data`). 
+     */
+    int                         depth;
+
+    /**
+     * Indicates the memory footprint (in bytes) of the decoded image data. 
+     */ 
+    int                         size;
+
+    /**
+     * Stores the size in bytes of the original source file on disk, either 
+     * before or during decoding. 
+     */
+    int                         fileSize;
+
+    /**
+     * Points to the color table or structure associated with the image 
+     * (particularly useful for indexed images or those adapted to the 
+     * target hardware's palettes). 
+     */
+    RGBi                    *   colors;
+
+    /**
+     * Indicates how many color entries are present in `colors`. 
+     */
+    int                         colorsCount;
+
+    /**
+     * Links the current descriptor to the next one in a linked list (`NULL`
+     * for the final element), allowing for the handling of multiple images 
+     * decoded in sequence. 
+     */
+    struct _ImageDescriptor *   next;
+
+} ImageDescriptor;
+
+/**
+ * @brief Structure of a generic decoded sprite sheet
+ * 
+ * The structure describes a generic sprite sheet (an atlas of frames) decoded from 
+ * one of the formats supported in ugBASIC. It links the source image (`ImageDescriptor`)
+ * to grid-based cropping parameters and a list of the individual extracted frames.
+ */
+typedef struct _AtlasDescriptor {
+
+    /**
+     * Points to the decoded `ImageDescriptor` from which the atlas frames are extracted.
+     */
+    struct _ImageDescriptor *   image;
+
+    /**
+     * Define the width of each individual cropped frame. 
+     */
+    int                         frameWidth;
+
+    /**
+     * Define the height (in pixels) of each individual cropped frame. 
+     */
+    int                         frameHeight;
+
+    /**
+     * These indicate the starting horizontal coordinate
+     * within the source image from which the extraction process begins 
+     * (useful for skipping borders or graphical headers).
+     */
+    int                         originX;
+
+    /**
+     * These indicate the starting vertical coordinate
+     * within the source image from which the extraction process begins 
+     * (useful for skipping borders or graphical headers).
+     */
+    int                         originY;
+
+    /**
+     * These represent the horizontal displacement applied at 
+     * each step of the cropping process (for example, the distance or interval 
+     * between the start of one frame and the next, including any margins or spacing).
+     */
+    int                         offsetX;
+
+    /**
+     * These represent the vertical displacement applied at 
+     * each step of the cropping process (for example, the distance or interval 
+     * between the start of one frame and the next, including any margins or spacing).
+     */
+    int                         offsetY;
+
+    /**
+     * These indicate the number of columns of frames
+     * contained within the atlas.
+     */
+    int                         horizontal;
+
+    /**
+     * These indicate the number of rows of frames,
+     * contained within the atlas.
+     */
+    int                         vertical;
+
+    /**
+     * This points to the collection (typically a linked list, connected via 
+     * the `next` field of `ImageDescriptor`) of the individual frames that 
+     * have been extracted.
+     */
+    struct _ImageDescriptor *   frames;
+
+    /**
+     * This tracks the total number of individual frames actually generated 
+     * and populated within the `frames` collection.
+     */
+    int                         count;
+
+} AtlasDescriptor;
+
 #endif
