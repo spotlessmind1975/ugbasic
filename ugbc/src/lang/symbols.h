@@ -844,31 +844,65 @@ typedef enum _FontSchema {
 /**
  * @brief Type of memory areas
  * 
- * This enum will describe the kind of memory area, if it is
- * accessible directly (so: it can be used for code and variable,
- * without limits) or it is "gated" through a specific prologue
- * and epilogue code.
+ * This enumeration describes the access and initialization modes for memory areas 
+ * defined in ugBASIC. It assists the compiler and the code generators for various 
+ * target platforms in determining how to address, unlock, or populate each specific 
+ * memory zone.
  */
 typedef enum _MemoryAreaType {
 
     /**
-     * This memory area can be accessed directly,
-     * and can be initialized by compiler.
+     * Indicates a memory area that can be accessed directly, without any specific 
+     * constraints or preliminary operations (such as bank switching, interacting 
+     * with control registers, or unlocking). 
      */
     MAT_DIRECT = 1,
 
     /**
-     * This memory area can be accessed only after calling a specific
-     * prologue and epilogue code. 
+     * Indicates an area that requires a preparatory operation—such as selecting a 
+     * memory bank, activating a window, or switching memory mappings—before it can 
+     * be read from or written to.
      */
     MAT_GATED = 2,
 
     /**
-     * This memory area can be accessed directly but it is not
-     * initialized directly -- only at runtime. 
+     * Indicates a memory area that is freely accessible but cannot have data loaded 
+     * into it during program startup/initialization; any content must be written 
+     * or copied into it at runtime.
      */
     MAT_RAM = 3
 
 } MemoryAreaType;
+
+/**
+ * @brief Type of constants
+ *
+ * The enumeration classifies the various types of constants handled by ugBASIC during 
+ * analysis, internal representation, and code generation. It allows the compiler to 
+ * distinguish how numeric or textual constants should be typed, stored, and emitted.
+ */
+typedef enum _ConstantType {
+
+    /**
+     * Identifies an integer numeric constant; useful for integer values used in 
+     * expressions, addresses, indices, or compilation parameters.
+     */
+    CT_INTEGER = 0,         // integer
+
+    /**
+     * Identifies a string (textual) constant, which requires character handling, 
+     * encoding/mapping for the target platform, and allocation or emission as 
+     * static textual/string data.
+     */
+    CT_STRING = 1,          // string
+
+    /**
+     * Identifies a floating-point numeric constant, handled using specific 
+     * representations and routines—or formats—dedicated to decimal/floating-point 
+     * numbers within the compiler.
+     */
+    CT_FLOAT = 2            // float
+
+} ConstantType;
 
 #endif

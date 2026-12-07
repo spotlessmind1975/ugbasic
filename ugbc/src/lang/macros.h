@@ -384,4 +384,29 @@
         ( vos == VOS_NTSC ) * 16 \
     )
 
+/**
+ * @brief Macro to define a memory area
+ */
+#define MEMORY_AREA_DEFINE( _type, _start, _end ) \
+    { \
+        MemoryArea * memoryArea = malloc( sizeof( MemoryArea ) ); \
+        memset( memoryArea, 0, sizeof( MemoryArea ) ) ; \
+        memoryArea->id = UNIQUE_ID; \
+        memoryArea->start = _start; \
+        memoryArea->current = _start; \
+        memoryArea->end = _end; \
+        memoryArea->size = (_end-_start); \
+        memoryArea->type = _type; \
+        memoryArea->next = NULL; \
+        MemoryArea * last = _environment->memoryAreas; \
+        if ( last ) { \
+            while( last->next ) { \
+                last = last->next; \
+            } \
+            last->next = memoryArea; \
+        } else { \
+            _environment->memoryAreas = memoryArea; \
+        } \
+    }
+
 #endif

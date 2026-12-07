@@ -562,4 +562,56 @@ typedef struct _Resource {
 
 } Resource;
 
+/**
+ * @brief Structure to track memory area
+ *
+ * This structure describes a single memory zone that can be used by ugBASIC within a 
+ * linked list. It tracks the zone's identifier, its address boundaries, the current 
+ * allocation/write position, its total size, and its access mode (`MemoryAreaType`).
+*/
+typedef struct _MemoryArea {
+
+    /**
+     * Uniquely distinguishes each memory zone registered by the compiler or memory manager.
+     */
+    int id;
+
+    /**
+     * Marks the first address of the range assigned to the memory zone.
+     */
+    int start;
+
+    /**
+     * Tracks the position reached during data allocation or placement within the area; this 
+     * allows for the calculation of remaining space and the next available address.
+     */
+    int current;
+
+    /**
+     * Defines the upper usable limit of the zone; this is used to verify that `current` 
+     * (along with the footprint of any new data) does not exceed the area's capacity. 
+     */
+    int end;
+
+    /**
+     * Indicates the available size of the memory zone (consistent with the range between 
+     * `start` and `end`).
+     */
+    int size;
+
+    /**
+     * Specifies the behavior of the zone according to `MemoryAreaType` (`DIRECT`, `GATED`, 
+     * or `RAM`), guiding preliminary access operations and loading/initialization 
+     * procedures.
+     */
+    MemoryAreaType type;
+
+    /** 
+     * Links the current element to the subsequent `MemoryArea` structure in a linked 
+     * list (or is set to `NULL` if it is the final zone). 
+     */
+    struct _MemoryArea * next;
+
+} MemoryArea;
+
 #endif
