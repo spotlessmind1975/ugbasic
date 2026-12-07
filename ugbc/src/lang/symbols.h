@@ -546,6 +546,8 @@ typedef enum _AudioDeviceName {
  * direct port/interface access, or serial bus abstraction.
  */
 
+ typedef enum _FujiNetDefine {
+    
     /**
      * Delegates communication to HDB-DOS operating system routines, simplifying 
      * integration in cases where the operating system already exposes services for 
@@ -573,5 +575,217 @@ typedef enum _AudioDeviceName {
     FN_SIO = 4
 
 } FujiNetDefine;
+
+/**
+ * @brief Type of data and variables
+ * 
+ * This enumeration catalogs all the primitive types (and basic type categories) 
+ * of the ugBASIC language. It enables the compiler, the semantic analyzer, and 
+ * the code generators for various targets to identify the size, signedness, 
+ * memory representation, and conversion rules for any given variable or expression.
+ * It allows for verifying compatibility between operands in expressions, determining the 
+ * resulting type, and applying necessary explicit or implicit conversions (casts).
+ * Finally, it associates each primitive type with its size in bytes, byte order 
+ * (endianness), and the specific runtime routines required for the target architecture. 
+ * In addition to numeric and textual types (`BYTE`, `WORD`, `STRING`, etc.), it allows 
+ * for the classification of complex types—including those oriented toward graphics—as 
+ * well as data structures managed by the language.
+ */
+typedef enum _VariableType {
+
+    /** 
+     * Single unsigned byte (8 bit) 
+     */
+    VT_BYTE = 1,
+    /** 
+     * Single signed byte (7 bit w / 2 complement) 
+     */
+    VT_SBYTE = 2,
+
+    /** 
+     * Single unsigned word (16 bit) 
+     */
+    VT_WORD = 3,
+    /** 
+     * Single signed word (15 bit w / 2 complement) 
+     */
+    VT_SWORD = 4,
+
+    /** 
+     * Single unsigned double word (32 bit) 
+     */
+    VT_DWORD = 5,
+
+    /** 
+     * Single signed double word (31 bit w / 2 complement) 
+     */
+    VT_SDWORD = 6,
+
+    /** 
+     * Memory address (16 bit) 
+     */
+    VT_ADDRESS = 7,
+
+    /** 
+     * Ordinate or abscissa (8 bit or 16 bit) 
+     */
+    VT_POSITION = 8,
+
+    /** 
+     * Color index (8 bit) 
+     */
+    VT_COLOR = 9,
+
+    /** 
+     * Strings (static) 
+     */
+    VT_STRING = 10,
+
+    /** 
+     * Static buffer of a specific size 
+     */
+    VT_BUFFER = 11,
+
+    /** 
+     * Array of any kind 
+     */
+    VT_TARRAY = 12,
+
+    /** 
+     * Strings (dynamic) 
+     */
+    VT_DSTRING = 13,
+
+    /** 
+     * IMAGE (static picture)
+     */
+    VT_IMAGE = 15,
+
+    /** 
+     * THREAD ID 
+     */
+    VT_THREAD = 16,
+
+    /** 
+     * IMAGES / ATLAS (static pictures) + optional tile set attached 
+     */
+    VT_IMAGES = 17,
+
+    /** 
+     * CHAR (printable character) 
+     */
+    VT_CHAR = 18,
+
+    /** 
+     * SPRITE (basic hardware movable objects) 
+     */
+    VT_SPRITE = 19,
+
+    /** 
+     * TILE (basic character sized graphic) 
+     */
+    VT_TILE = 20,
+
+    /** 
+     * TILES (rectagled group of character sized graphics) 
+     */
+    VT_TILES = 21,
+
+    /** 
+     * TILESET (a set of tiles) 
+     */
+    VT_TILESET = 22,
+
+    /** 
+     * SEQUENCE (a set of images) 
+     */
+    VT_SEQUENCE = 23,
+
+    /** 
+     * MUSIC (a [piece of] music) 
+     */
+    VT_MUSIC = 24,
+
+    /** 
+     * BLIT (blit definition) 
+     */
+    VT_BLIT = 25,
+
+    /** 
+     * FLOAT (floating point) 
+     */
+    VT_FLOAT = 26,
+
+    /** 
+     * TILEMAP 
+     */
+    VT_TILEMAP = 27,
+
+    /** 
+     * BIT 
+     */
+    VT_BIT = 28,
+
+    /** 
+     * MSPRITE (multi hardware movable objects) 
+     */
+    VT_MSPRITE = 29,
+
+    /** 
+     * DOJOKA (handle of logged dojo connection) 
+     */
+    VT_DOJOKA = 30,
+
+    /** 
+     * IMAGEREF 
+     */
+    VT_IMAGEREF = 31,
+
+    /** 
+     * PATH 
+     */
+    VT_PATH = 32,
+
+    /** 
+     * VECTOR
+     */
+    VT_VECTOR2 = 33,
+
+    /** 
+     * TYPE 
+     */
+    VT_TYPE = 34,
+
+    /** 
+     * NUMBER 
+     */
+    VT_NUMBER = 35,
+
+    /** 
+     * COMPILED IMAGE 
+     */
+    VT_COMPILED_IMAGE = 36,
+
+    /** 
+     * COMPILED IMAGES / COMPILED ATLAS
+     */
+    VT_COMPILED_IMAGES = 37,
+
+    /** 
+     * COMPILED SEQUENCE 
+     */
+    VT_COMPILED_SEQUENCE = 38,
+
+    /** 
+     * MOVIE 
+     */
+    VT_MOVIE = 39,
+
+    /** 
+     * SAMPLES 
+     */
+    VT_SAMPLES = 40
+
+} VariableType;
 
 #endif

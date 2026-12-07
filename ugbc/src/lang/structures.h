@@ -454,4 +454,61 @@ typedef struct _ConfigureParameters {
 
 } ConfigureParameters;
 
+/**
+ * @brief Structure to store color components (red, green and blue)
+ * 
+ * This structure stores the color components (red, blue and green) 
+ * of a pixel, 8 bits wide, with other additioanl data. This structure 
+ * is used both to represent the retrocomputer palette and to process 
+ * input data from image files.
+ */
+typedef struct _RGBi {
+
+    /**
+     * Red component
+     */
+    unsigned char red;
+
+    /**
+     * Green component
+     */
+    unsigned char green;
+
+    /**
+     * Blue component
+     */
+    unsigned char blue;
+
+    /**
+     * Alpha component (transparency, 0 = transparent, 255 = opaque)
+     */
+    unsigned char alpha;
+
+    /**
+     * Logical index of the color
+     */
+    unsigned char index;
+
+    /**
+     * Human readable description of the color
+     */
+    char description[64];
+
+    /**
+     * Hardware index of the color
+     */
+    unsigned char hardwareIndex;
+
+    /**
+     * Is the color used?
+     */
+    unsigned char used;
+
+    /**
+     * Number of occurrencies of this color
+     */
+    int count;
+    
+} RGBi;
+
 #endif
