@@ -67,27 +67,6 @@
 
 
 /**
- * @brief Types of conditional jumps supported.
- */
-typedef enum _ConditionalType {
-    /** IF ... THEN ... ENDIF */
-    CT_IF = 0,
-
-    /** ON ... GOTO ... */
-    CT_ON_GOTO = 1,
-
-    /** ON ... GOSUB ... */
-    CT_ON_GOSUB = 2,
-
-    /** ON ... PROC ... */
-    CT_ON_PROC = 3,
-
-    /** SELECT ... CASE ... */
-    CT_SELECT_CASE = 4
-
-} ConditionalType;
-
-/**
  * @brief Maximum number of conditional types
  */
 #define CONDITIONAL_TYPE_COUNT   5

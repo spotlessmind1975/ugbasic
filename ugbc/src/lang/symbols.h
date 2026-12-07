@@ -939,4 +939,47 @@ typedef enum _FloatTypeAngle {
 
 } FloatTypeAngle;
 
+/**
+ * @brief Types of conditional jumps supported.
+ *
+ * This enumeration classifies the various forms of conditional jumps or 
+ * branching supported by **ugBASIC**, allowing the compiler to distinguish the 
+ * semantics of each construct during analysis, flow control, labeling, and 
+ * target code generation.
+ */
+typedef enum _ConditionalType {
+
+    /** Identifies `IF ... THEN ... ENDIF` conditional constructs (including variants with 
+     * `ELSE` or `ELSEIF`), which are based on the evaluation of one or more Boolean or 
+     * relational conditions. */
+    CT_IF = 0,
+
+    /** 
+     * Identifies the computed conditional jump `ON expr GOTO label1, label2, ...`, which 
+     * selects a jump destination (`Label`) based on the value of the expression. 
+     */
+    CT_ON_GOTO = 1,
+
+    /** 
+     * Identifies the indexed subroutine call `ON expr GOSUB sub1, sub2, ...`; this is 
+     * analogous to `ON ... GOTO`, but includes a return mechanism (via `RETURN`) that 
+     * utilizes the target's stack or execution flow. 
+     */
+    CT_ON_GOSUB = 2,
+
+    /** 
+     * Identifies the indexed conditional invocation of procedures via `ON expr PROC proc1, 
+     * proc2, ...`, selecting the specific procedure to call based on the value of the 
+     * expression. */
+    CT_ON_PROC = 3,
+
+    /** 
+     * Identifies a multi-way branch (`SELECT ... CASE ...`, optionally including a 
+     * default case) that compares a control expression against one or more specific 
+     * cases or ranges. 
+     */
+    CT_SELECT_CASE = 4
+
+} ConditionalType;
+
 #endif
