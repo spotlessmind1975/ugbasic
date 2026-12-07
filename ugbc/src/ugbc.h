@@ -66,28 +66,6 @@
 #include "lang/structures.h"
 
 
-typedef enum _HardwareName {
-
-    HN_GMC = 1,
-    HN_SN76489 = 2,
-    HN_COLECO = 2,
-
-} HardwareName;
-
-typedef enum _HardwareParameterName {
-
-    HPN_SLOT = 1,
-    HPN_ADDRESS = 2,
-    HPN_CARTRIDGE = 3
-
-} HardwareParameterName;
-
-typedef enum _HardwareOptionName {
-
-    HPO_GAME = 1, //    CARTRIDGE GAME
-    HPO_TEST = 2  //    CARTRIDGE TEST
-
-} HardwareOptionName;
 
 typedef enum _AudioDeviceName {
 

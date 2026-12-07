@@ -399,4 +399,83 @@ typedef enum _GammaCorrection {
 
 } GammaCorrection;
 
+/**
+ * @brief Type of configurable hardware
+ *
+ * This enumeration maps keywords that identify hardware components or platforms 
+ * for which specific configuration parameters can be set within the system or 
+ * compiler.
+ */
+typedef enum _HardwareName {
+
+    /**
+     * Identifies the Game Master Cartridge, allowing for the association of 
+     * options or behaviors specific to this expansion/audio peripheral.
+     */
+    HN_GMC = 1,
+
+    /**
+     * Identifies the Texas Instruments SN76489 sound chip, useful for 
+     * configuring parameters related to sound synthesis or the PSG 
+     * (Programmable Sound Generator) audio chip.
+     */
+    HN_SN76489 = 2,
+
+    /**
+     * Identifies the ColecoVision console, enabling the configuration of 
+     * parameters specific to this hardware system.
+     */
+    HN_COLECO = 2,
+
+} HardwareName;
+
+/**
+ * @brief Type of configurable parameter
+ *
+ * This enumeration maps keywords that identify parameters
+ * for which specific configuration value can be set within a specific hardware
+ * on system or compiler.
+ */
+typedef enum _HardwareParameterName {
+
+    /**
+     * Configurable slot.
+     */
+    HPN_SLOT = 1,
+
+    /**
+     * Configurable address.
+     */
+    HPN_ADDRESS = 2,
+
+    /**
+     * Configurable cartridge.
+     */
+    HPN_CARTRIDGE = 3
+
+} HardwareParameterName;
+
+/**
+ * @brief Type of configurable value (predefined)
+ *
+ * This enumeration maps keywords that identify predefined values
+ * for which specific configuration parameters can be set within 
+ * a specific hardware.
+ */
+typedef enum _HardwareOptionName {
+
+    /**
+     * <b>GAME CARTRIDGE</b>. On ColecoVision consoles, this configuration 
+     * enables the introductory screen.
+     */
+    HPO_GAME = 1, //    CARTRIDGE GAME
+
+    /**
+     * <b>TEST CARTRIDGE</b>. On ColecoVision consoles, this configuration 
+     * disable the introductory screen.
+     */
+    HPO_TEST = 2  //    CARTRIDGE TEST
+
+} HardwareOptionName;
+
 #endif
