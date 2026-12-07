@@ -8241,7 +8241,7 @@ int cpu_blit_alloc_register(  Environment * _environment ) {
     int location = _environment->blit.usedMemory++;
 
     if ( location > 0xff ) {
-        return -1;
+        CRITICAL_BLIT_ALLOC_MEMORY_EXHAUSTED( );
     }
 
     for( reg = 0; reg < cpu_BLIT_REGISTER_COUNT; ++reg ) {
@@ -8256,7 +8256,7 @@ int cpu_blit_alloc_register(  Environment * _environment ) {
         }
     }
 
-    return -2;
+    CRITICAL_BLIT_ALLOC_REGISTER_EXHAUSTED( );
 
 }
 
