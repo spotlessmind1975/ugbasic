@@ -100,45 +100,87 @@
 * serves as a symbolic, centralized limit. It is used to size arrays, state tables, 
 * contexts, or structures dedicated to each console managed by the program or compiler.
 * This represents a potential upper limit (maximum capacity) rather than the number 
-* of consoles currently active at any given moment. Enclosing the value in parentheses 
-* and using an unsigned suffix (`U`) helps prevent operator precedence issues and avoids 
-* potential conflicts when comparing signed and unsigned types. Using the same macro 
-* for static allocations, iteration loops, and bounds checking eliminates "magic numbers" 
-* scattered throughout the code and allows the limit to be updated in a single location.
-* Finally, since the constant defines only the theoretical maximum capacity, it is 
-* paired—at runtime or during processing—with a counter that tracks the number of 
-* consoles actually instantiated or enabled.
+* of consoles currently active at any given moment. 
 */
 #define MAX_CONSOLES                    (4U)
 
 /**
 * @brief Maximum number of dimensions for each array
 *
-* This constant specifies the maximum number of array dimensions establishes 
-* a symbolic, centralized limit. This limit is used for sizing index tables, 
-* defining bounds for each axis, calculating strides/multipliers, or structuring 
-* the metadata for multidimensional arrays within the compiler or runtime environment.
-* The value represents the upper limit on the number of indices supported for a single 
-* array—distinct from the actual size (extent) along each individual index.
-* Enclosing the value in parentheses and defining it as an unsigned constant helps 
-* avoid operator precedence issues in expressions and ensures the limit is compatible 
-* with the types typically used for dimension counts.
-* Using the same macro when validating declarations, allocating arrays for 
-* bounds/extents, or writing loops to calculate offsets prevents the use of 
-* "magic numbers" scattered throughout the codebase.
+* This constant specifies the maximum number of array dimensions. 
 */
-#define MAX_ARRAY_DIMENSIONS            256
+#define MAX_ARRAY_DIMENSIONS            (256U)
 
-#define MAX_PARAMETERS                  256
-#define MAX_PALETTE                     256
-#define MAX_TILESETS                    256
-#define MAX_NESTED_ARRAYS               16
-#define MAX_PROCEDURES                  4096
-#define MAX_RESIDENT_SHAREDS            128
-#define PROTOTHREAD_DEFAULT_COUNT       16
-#define MAX_BUFFERED_OUTPUT             16
+/**
+* @brief Maximum number of parameters for each PROCEDURE
+*
+* This constant specifies the maximum number of parameters for a procedure. 
+*/
+
+#define MAX_PARAMETERS                  (256U)
+
+/**
+* @brief Maximum number of color for a single palette
+*
+* This constant specifies the maximum number of colors for a single palette. 
+*/
+
+#define MAX_PALETTE                     (256U)
+
+/**
+* @brief Maximum number of tileset
+*
+* This constant specifies the maximum number of tileset.
+*/
+#define MAX_TILESETS                    (256U)
+
+/**
+* @brief Maximum number of nested arrays
+*
+* This constant specifies the maximum number of nested arrays.
+*/
+#define MAX_NESTED_ARRAYS               (16U)
+
+/**
+* @brief Maximum number of procedures
+*
+* This constant specifies the maximum number of procedures that can be defined.
+*/
+#define MAX_PROCEDURES                  (4096U)
+
+/**
+* @brief Maximum number of resident memory shared for memory banks
+*
+* This constant specifies the maximum number of shared memory.
+*/
+#define MAX_RESIDENT_SHAREDS            (128U)
+
+/**
+* @brief Maximum number of concurrent threads 
+*
+* This constant specifies the maximum number of concurrent threads.
+*/
+#define PROTOTHREAD_DEFAULT_COUNT       (16U)
+
+/**
+* @brief Maximum number of nested buffered output
+*
+* This constant specifies the maximum number of buffered outputs
+*/
+#define MAX_BUFFERED_OUTPUT             (16U)
+
+/**
+* @brief Maximum number of frames for each strip
+*
+* This constant specifies the maximum number of frames per strip
+*/
 #define MAX_FRAMES_PER_STRIP            32
-#define MAX_MOVIE_FILENAMES             256
 
+/**
+* @brief Maximum number of filenames for a single movie
+*
+* This constant specifies the maximum number of frames for a single movie
+*/
+#define MAX_MOVIE_FILENAMES             256
 
 #endif
