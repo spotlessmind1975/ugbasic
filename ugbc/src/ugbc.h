@@ -67,13 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-typedef struct _DString {
-
-    int count;
-    int space;
-
-} DString;
-
 typedef struct _ProtothreadConfig {
 
     int count;

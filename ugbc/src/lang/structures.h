@@ -1748,4 +1748,21 @@ typedef struct _ScreenMode {
 
 } ScreenMode;
 
+/**
+ * @brief Configuration of dynamic string engine
+ */
+typedef struct _DString {
+
+    /**
+     * Maximum number of simultaneous dynamic strings.
+     */
+    int count;
+
+    /**
+     * Maximum space occupied by dynamic strings.
+     */
+    int space;
+
+} DString;
+
 #endif
