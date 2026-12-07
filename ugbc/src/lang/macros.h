@@ -88,4 +88,300 @@
     #define TRACE2( s, p1, p2 )     (void) s; (void) p1; (void) p2;
 #endif
 
+/**
+ * @brief Conditional macro for 1 bit data type
+ */
+#define VT_BW_1BIT( t, v )              ( ( (t) == (v) ) ? 1 : 0 )
+
+/**
+ * @brief Conditional macro for 8 bit data type
+ */
+#define VT_BW_8BIT( t, v )              ( ( (t) == (v) ) ? 8 : 0 )
+
+/**
+ * @brief Conditional macro for 16 bit data type
+ */
+#define VT_BW_16BIT( t, v )             ( ( (t) == (v) ) ? 16 : 0 )
+
+/**
+ * @brief Conditional macro for 24 bit data type
+ */
+#define VT_BW_24BIT( t, v )             ( ( (t) == (v) ) ? 24 : 0 )
+
+/**
+ * @brief Conditional macro for 32 bit data type
+ */
+#define VT_BW_32BIT( t, v )             ( ( (t) == (v) ) ? 32 : 0 )
+
+/**
+ * @brief Conditional macro for 40 bit data type
+ */
+#define VT_BW_40BIT( t, v )             ( ( (t) == (v) ) ? 40 : 0 )
+
+/**
+ * @brief Conditional macro for 64 bit data type
+ */
+#define VT_BW_64BIT( t, v )             ( ( (t) == (v) ) ? 64 : 0 )
+
+/**
+ * @brief Conditional macro for 80 bit data type
+ */
+#define VT_BW_80BIT( t, v )             ( ( (t) == (v) ) ? 80 : 0 )
+
+/**
+ * @brief Conditional macro for 128 bit data type
+ */
+#define VT_BW_128BIT( t, v )             ( ( (t) == (v) ) ? 128 : 0 )
+
+/**
+ * @brief Macro for bit calculation of any specific data type
+ *
+ * This macro determines the bit-width associated with a type identifier `t` 
+ * (such as `VT_*` codes/types) by summing the contributions from a series 
+ * of matching macros for 1-, 8-, 16-, and 32-bit widths.
+ * Each line invokes a macro of the form `VT_BW_NBIT( t, VT_... )` (where `N` 
+ * represents the bit-width: `1`, `8`, `16`, or `32`), which returns the 
+ * bit-width if `t` matches that type, or `0` otherwise.
+ * Types that are larger or otherwise unlisted are not included in the sum 
+ * and will result in `0`.
+ */
+#define VT_BITWIDTH( t ) \
+        ( \
+            VT_BW_1BIT( t, VT_BIT ) + \
+            VT_BW_8BIT( t, VT_CHAR ) + \
+            VT_BW_8BIT( t, VT_BYTE ) + \
+            VT_BW_8BIT( t, VT_SBYTE ) + \
+            VT_BW_8BIT( t, VT_COLOR ) + \
+            VT_BW_8BIT( t, VT_THREAD ) + \
+            VT_BW_16BIT( t, VT_WORD ) + \
+            VT_BW_16BIT( t, VT_SWORD ) + \
+            VT_BW_16BIT( t, VT_ADDRESS ) + \
+            VT_BW_16BIT( t, VT_POSITION ) + \
+            VT_BW_32BIT( t, VT_DWORD ) + \
+            VT_BW_32BIT( t, VT_SDWORD ) \
+        )
+
+/**
+ * @brief Calculate the optimal data type to store both given data type
+ */
+#define VT_MAX_BITWIDTH_TYPE( a, b ) \
+        ( \
+            ( ( a == VT_FLOAT ) || ( b == VT_FLOAT ) ) ? \
+                ( VT_FLOAT ) : \
+                ( ( a == VT_NUMBER ) || ( b == VT_NUMBER ) ) ? \
+                    ( VT_NUMBER ) : \
+                    ( VT_BITWIDTH( a ) > VT_BITWIDTH( b ) ) ? ( a ) : ( b )  \
+        )
+
+/**
+ * @brief Calculate the optimal data type to store FLOAT data type
+ */
+#define VT_MAX_FLOAT_BITWIDTH_TYPE( a, b ) \
+        ( ( VT_FLOAT_BITWIDTH( a ) > VT_FLOAT_BITWIDTH( b ) ) ? ( a ) : ( b ) )
+
+/**
+ * @brief Macro to retrieve the sign of the data type
+ *
+ * This macro checks whether a type identifier `t` corresponds to a signed type 
+ * (or one that is typically signed) within the `VT_*` set of types. It returns 
+ * a logical true value (`1` / non-zero) if `t` matches any of the listed types, 
+ * and false (`0`) otherwise. Unsigned types (such as `VT_BYTE`, `VT_WORD`, `VT_DWORD`) 
+ * or non-numeric/unlisted types will yield `0`.
+ */
+#define VT_SIGNED( t ) \
+        ( \
+            ( (t) == VT_SBYTE ) || \
+            ( (t) == VT_SWORD ) || \
+            ( (t) == VT_SDWORD ) || \
+            ( (t) == VT_POSITION ) || \
+            ( (t) == VT_FLOAT ) || \
+            ( (t) == VT_NUMBER ) \
+    )
+
+/**
+ * @brief Macro to convert a signed to unsigned datatype 
+ *
+ * This macro maps a type identifier `t` (from the `VT_*` family) to its unsigned 
+ * counterpart if `t` is determined to be signed (according to `VT_SIGNED( t )`); 
+ * otherwise, it leaves `t` unchanged. Since only the comparison corresponding to `t` 
+ * yields a value other than `0`, the sum returns the selected target type.
+ */
+#define VT_UNSIGN( t ) \
+            ( VT_SIGNED( t ) ? \
+                ( \
+                    ( ( (t) == (VT_SBYTE) ) ? VT_BYTE : 0 ) + \
+                    ( ( (t) == (VT_SWORD) ) ? VT_WORD : 0 ) + \
+                    ( ( (t) == (VT_SDWORD) ) ? VT_DWORD : 0 ) + \
+                    ( ( (t) == (VT_POSITION) ) ? VT_WORD : 0 ) + \
+                    ( ( (t) == (VT_FLOAT) ) ? VT_FLOAT : 0 ) + \
+                    ( ( (t) == (VT_NUMBER) ) ? VT_NUMBER : 0 ) \
+                ) \
+            : t )
+
+/**
+ * @brief Macro to convert a unsigned to signed datatype 
+ *
+ * This macro maps a type identifier `t` (from the `VT_*` family) to its signed 
+ * counterpart if `t` is determined to be unsigned (according to `VT_SIGNED( t )`); 
+ * otherwise, it leaves `t` unchanged. Since only the comparison corresponding to `t` 
+ * yields a value other than `0`, the sum returns the selected target type.
+ */
+#define VT_SIGN( t ) \
+            ( ( ! VT_SIGNED( t ) ) ? \
+                ( \
+                    ( ( (t) == (VT_BIT) ) ? VT_BIT : 0 ) + \
+                    ( ( (t) == (VT_BYTE) ) ? VT_SBYTE : 0 ) + \
+                    ( ( (t) == (VT_WORD) ) ? VT_SWORD : 0 ) + \
+                    ( ( (t) == (VT_DWORD) ) ? VT_SDWORD : 0 ) + \
+                    ( ( (t) == (VT_FLOAT) ) ? VT_FLOAT : 0 ) + \
+                    ( ( (t) == (VT_POSITION) ) ? VT_POSITION : 0 ) + \
+                    ( ( (t) == (VT_ADDRESS) ) ? VT_ADDRESS : 0 ) + \
+                    ( ( (t) == (VT_COLOR) ) ? VT_COLOR : 0 ) \
+                ) \
+            : t )
+
+/**
+ * @brief Macro to convert a 8 bit numeric constant to 2-complement form
+ */
+#define VT_SIGN_8BIT( v ) ( v < 0 ? ( ((~(unsigned char)(abs(v)))+1 ) ) : (v) )
+
+/**
+ * @brief Macro to convert a 16 bit numeric constant to 2-complement form
+ */
+#define VT_SIGN_16BIT( v ) ( v < 0 ? ( ((~(unsigned short)(abs(v)))+1 ) ) : (v) )
+
+/**
+ * @brief Macro to convert a 32 bit numeric constant to 2-complement form
+ */
+#define VT_SIGN_32BIT( v ) ( v < 0 ? ( (~((unsigned int) (abs(v)))+1 ) ) : (v) )
+
+/**
+ * @brief Macro to extend a 8 bit numeric constant to a signed form
+ */
+#define VT_ESIGN_8BIT( t, v ) ( VT_SIGNED(t) ? VT_SIGN_8BIT(v) : (v) )
+
+/**
+ * @brief Macro to extend a 16 bit numeric constant to a signed form
+ */
+#define VT_ESIGN_16BIT( t, v ) ( VT_SIGNED(t) ? VT_SIGN_16BIT(v) : (v) ) 
+
+/**
+ * @brief Macro to extend a 32 bit numeric constant to a signed form
+ */
+#define VT_ESIGN_32BIT( t, v ) ( VT_SIGNED(t) ? VT_SIGN_32BIT(v) : (v) ) 
+
+/**
+ * @brief Macro to convert a 8 bit numeric constant to 1-complement form
+ */
+#define VT_USIGN_8BIT( v ) (char)( ( v & 0x80 ) ? -( ((~((unsigned char)v)))+1 ) : (v) )
+
+/**
+ * @brief Macro to convert a 16 bit numeric constant to 1-complement form
+ */
+#define VT_USIGN_16BIT( v ) (short)( ( v & 0x8000 ) ? -( ((~((unsigned short)v)))+1 ) : (v) )
+
+/**
+ * @brief Macro to convert a 32 bit numeric constant to 1-complement form
+ */
+#define VT_USIGN_32BIT( v ) (int)( ( v & 0x80000000 ) ? -( ((~((unsigned int)v)))+1 ) : (v) )
+
+/**
+ * @brief Macro to compress a 8 bit numeric constant to a unsigned form
+ */
+#define VT_UNSIGN_8BIT( t, v ) ( VT_SIGNED(t) ? VT_USIGN_8BIT(v) : (v) )
+
+/**
+ * @brief Macro to compress a 16 bit numeric constant to a unsigned form
+ */
+#define VT_UNSIGN_16BIT( t, v ) ( VT_SIGNED(t) ? VT_USIGN_16BIT(v) : (v) ) 
+
+/**
+ * @brief Macro to compress a 32 bit numeric constant to a unsigned form
+ */
+#define VT_UNSIGN_32BIT( t, v ) ( VT_SIGNED(t) ? VT_USIGN_32BIT(v) : (v) ) 
+
+/**
+ * @brief Conditional macro for 2 power-of-2 / shifting
+ */
+#define VT_POW2_2( t, v )             ( ( (t) == (v) ) ? 2 : 0 )
+
+/**
+ * @brief Conditional macro for 3 power-of-2 / shifting
+ */
+#define VT_POW2_3( t, v )             ( ( (t) == (v) ) ? 3 : 0 )
+
+/**
+ * @brief Conditional macro for 4 power-of-2 / shifting
+ */
+#define VT_POW2_4( t, v )             ( ( (t) == (v) ) ? 4 : 0 )
+
+/**
+ * @brief Calculate an optimal shift value
+ *
+ * This macro calculates a shift value—or a representative number of bits—based 
+ * on a given size or value `s`. It uses the base-2 logarithm (`log2(s)`) for cases 
+ * where `s` is less than or equal to `2`, and `log2(s) + 1` for values ​​greater 
+ * than `2`.
+ */
+#define VT_OPTIMAL_SHIFT( s )         ( (s<=2)?(log2(s)):(log2(s)+1) )
+
+/**
+ * @brief Conditional macro to represent a value
+ */
+#define VT_VALUE( v, t, d ) ( ( v == t ) ? d : 0 )
+
+/**
+ * @brief Macro to calculate the minimum value for a given data type
+ */
+#define VT_MIN( t ) ( \
+        VT_VALUE( t, VT_BYTE, 0x00 ) + \
+        VT_VALUE( t, VT_SBYTE, 0x80 ) + \
+        VT_VALUE( t, VT_WORD, 0x0000 ) + \
+        VT_VALUE( t, VT_SWORD, 0x8000 ) + \
+        VT_VALUE( t, VT_DWORD, 0x00000000 ) + \
+        VT_VALUE( t, VT_DWORD, 0x80000000 ) \
+    )
+
+/**
+ * @brief Macro to calculate the maximum value for a given data type
+ */
+#define VT_MAX( t ) ( \
+        VT_VALUE( t, VT_BYTE, 0xff ) + \
+        VT_VALUE( t, VT_SBYTE, 0x7f ) + \
+        VT_VALUE( t, VT_WORD, 0xffff ) + \
+        VT_VALUE( t, VT_SWORD, 0x7fff ) + \
+        VT_VALUE( t, VT_DWORD, 0xffffffff ) + \
+        VT_VALUE( t, VT_DWORD, 0x7fffffff ) \
+    )
+
+/**
+ * @brief Macro to understand if the data type can be directly assigned
+ */
+#define VT_DIRECT_ASSIGN( t ) ( \
+        ( t == VT_BUFFER ) + \
+        ( t == VT_IMAGE ) + \
+        ( t == VT_IMAGES ) + \
+        ( t == VT_TILESET ) + \
+        ( t == VT_SEQUENCE ) + \
+        ( t == VT_MOVIE ) + \
+        ( t == VT_MUSIC ) + \
+        ( t == VT_TILEMAP ) + \
+        ( t == VT_DOJOKA ) + \
+        ( t == VT_TYPE ) + \
+        ( t == VT_COMPILED_IMAGE ) + \
+        ( t == VT_COMPILED_IMAGES ) + \
+        ( t == VT_COMPILED_SEQUENCE ) + \
+        ( t == VT_SAMPLES ) \
+    )
+
+/**
+ * @brief Macro to calculate the milliseconds for each VBL tick
+ */
+#define MS_PER_TICK_FOR_VOS( vos ) \
+    ( \
+        ( vos == VOS_NONE ) * 20 + \
+        ( vos == VOS_PAL ) * 20 + \
+        ( vos == VOS_NTSC ) * 16 \
+    )
+
 #endif
