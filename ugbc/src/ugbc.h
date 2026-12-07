@@ -65,20 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef enum _Writing {
-
-    WRITING_REPLACE = 0,
-    WRITING_OR = 1,
-    WRITING_XOR = 2,
-    WRITING_AND = 3,
-    WRITING_IGNORE = 4,
-
-    WRITING_PAPER = 1,
-    WRITING_PEN = 2,
-    WRITING_NORMAL = 3
-
-} Writing;
-
 typedef struct _LoadedFile {
 
     char * fileName;
