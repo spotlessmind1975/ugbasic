@@ -4771,27 +4771,27 @@ int cpu_register_decode( Environment * _environment, char * _register ) {
             result = REGISTER_L;
         } else if ( strcmp( _register, "F" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
             }
             // result = REGISTER_F;
         } else if ( strcmp( _register, "I" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
             }
             // result = REGISTER_I;
         } else if ( strcmp( _register, "R" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
             }
             // result = REGISTER_R;
         } else if ( strcmp( _register, "SP" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
             }
             // result = REGISTER_SP;
         } else if ( strcmp( _register, "PC" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
             }
             // result = REGISTER_PC;
         } else if ( strcmp( _register, "IX" ) == 0 ) {
@@ -4800,7 +4800,7 @@ int cpu_register_decode( Environment * _environment, char * _register ) {
             result = REGISTER_IY;
         } else if ( strcmp( _register, "AF" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
             }
             // result = REGISTER_AF;
         } else if ( strcmp( _register, "BC" ) == 0 ) {

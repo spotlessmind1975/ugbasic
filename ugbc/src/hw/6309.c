@@ -3802,14 +3802,16 @@ int cpu_register_decode( Environment * _environment, char * _register ) {
             result = REGISTER_B;
         } else if ( strcmp( _register, "CC" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
+            } else {
+                result = REGISTER_CC;
             }
-            result = REGISTER_CC;
         } else if ( strcmp( _register, "DP" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
+            } else {
+                result = REGISTER_DP;
             }
-            result = REGISTER_DP;
         } else if ( strcmp( _register, "X" ) == 0 ) {
             result = REGISTER_X;
         } else if ( strcmp( _register, "Y" ) == 0 ) {
@@ -3820,9 +3822,10 @@ int cpu_register_decode( Environment * _environment, char * _register ) {
             result = REGISTER_S;
         } else if ( strcmp( _register, "PC" ) == 0 ) {
             if ( !_environment->emptyProcedure ) {
-                CRITICAL_UNSETTABLE_CPU_REGISTER( _register );
+                result = -1;
+            } else {
+                result = REGISTER_PC;
             }
-            result = REGISTER_PC;
         } else if ( strcmp( _register, "D" ) == 0 ) {
             result = REGISTER_D;
         } else {
