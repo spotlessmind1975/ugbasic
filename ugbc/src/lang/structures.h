@@ -720,4 +720,22 @@ typedef struct _Label {
 
 } Label;
 
+
+/**
+ * @brief Structure of a floating data type
+ */
+typedef struct _FloatType {
+
+    /**
+    * Precision
+    */
+    FloatTypePrecision precision;
+
+    /**
+    * Trigonometric angle metric
+    */
+    FloatTypeAngle angle;
+
+} FloatType;
+
 #endif

@@ -905,4 +905,38 @@ typedef enum _ConstantType {
 
 } ConstantType;
 
+/**
+ * @brief Type of floating point precision
+ */
+typedef enum _FloatTypePrecision {
+
+    /**
+     * Fast representation (up to 24 bit)
+     */
+    FT_FAST = 0,
+
+    /**
+     * Single precision representation (up to 32 bit)
+     */
+    FT_SINGLE = 1
+
+} FloatTypePrecision;
+
+/**
+ * @brief Type of trigonometric angle metric
+ */
+typedef enum _FloatTypeAngle {
+
+    /**
+     * Radiants
+     */
+    FT_RADIAN = 0,
+
+    /**
+     * Degrees
+     */
+    FT_DEGREE = 1
+
+} FloatTypeAngle;
+
 #endif

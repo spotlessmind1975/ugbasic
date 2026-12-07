@@ -65,26 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef enum _FloatTypePrecision {
-
-    FT_FAST = 0,        // fast = 24 bit
-    FT_SINGLE = 1       // single = 32 bit
-
-} FloatTypePrecision;
-
-typedef enum _FloatTypeAngle {
-
-    FT_RADIAN = 0,        // radiants
-    FT_DEGREE = 1          // degrees
-
-} FloatTypeAngle;
-
-typedef struct _FloatType {
-
-    FloatTypePrecision precision;
-    FloatTypeAngle angle;
-
-} FloatType;
 
 typedef struct _OffsettingVariable {
 
