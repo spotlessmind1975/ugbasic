@@ -195,13 +195,66 @@ int test_file_storage_basic( ) {
     assert( environment->currentFileStorage->content == NULL );
     assert( environment->currentFileStorage->next == NULL );
 
+    remove(fileName);
+    
 }
 
+int test_file_storage_target_name( ) {
+
+    char * fileName = tmpnam( NULL );
+    FILE * fh = fopen( fileName, "wb" );
+    fwrite( "TEST", 4, 1, fh );
+    fclose( fh );
+
+    Environment * environment = test_initialize_environment();
+    begin_storage( environment, "TEST", NULL );
+    file_storage( environment, fileName, "pippero.txt", FSF_BINARY, VT_STRING /* simply ignored */ );
+    end_storage( environment );
+    assert( environment->currentFileStorage != NULL );
+    assert( environment->currentFileStorage->id != 0 );
+    assert( strcmp( environment->currentFileStorage->sourceName, fileName ) == 0 );
+    assert( strcmp( environment->currentFileStorage->targetName, "pippero.txt" ) == 0 );
+    assert( environment->currentFileStorage->size == 4 );
+    assert( environment->currentFileStorage->variable == NULL );
+    assert( environment->currentFileStorage->content == NULL );
+    assert( environment->currentFileStorage->next == NULL );
+
+    remove(fileName);
+
+}
+
+int test_file_storage_csv( ) {
+
+    char content[5] = { 1, 2, 3, 4, 5 };
+
+    char * fileName = tmpnam( NULL );
+    FILE * fh = fopen( fileName, "wb" );
+    fwrite( "1,2,3,4,5", 9, 1, fh );
+    fclose( fh );
+
+    Environment * environment = test_initialize_environment();
+    begin_storage( environment, "TEST", NULL );
+    file_storage( environment, fileName, "pippero.txt", FSF_CSV, VT_BYTE );
+    end_storage( environment );
+    assert( environment->currentFileStorage != NULL );
+    assert( environment->currentFileStorage->id != 0 );
+    assert( strcmp( environment->currentFileStorage->sourceName, fileName ) == 0 );
+    assert( strcmp( environment->currentFileStorage->targetName, "pippero.txt" ) == 0 );
+    assert( environment->currentFileStorage->size == 5 );
+    assert( environment->currentFileStorage->variable == NULL );
+    assert( memcmp( environment->currentFileStorage->content, content, 5 ) == 0 );
+    assert( environment->currentFileStorage->next == NULL );
+
+    remove(fileName);
+
+}
 
 int suite_file_storage( ) {
 
     test_file_storage_default( );
     test_file_storage_basic( );
+    test_file_storage_target_name( );
+    test_file_storage_csv( );
 
 }
 
