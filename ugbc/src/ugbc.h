@@ -65,17 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-typedef enum _MusicType {
-
-    MUSIC_TYPE_AUTO = 0,
-    MUSIC_TYPE_IAF = 1,
-    MUSIC_TYPE_MID = 2,
-    MUSIC_TYPE_PSG = 4,
-    MUSIC_TYPE_SJ2 = 5 // 2 voice squarewave
-
-} MusicType;
-
 typedef enum _FileStorageFormat {
 
     FSF_BINARY = 0,
@@ -5814,7 +5803,7 @@ Variable *              music_load_to_variable( Environment * _environment, char
 Variable *              music_storage( Environment * _environment, char * _filename, char * _alias, int _bank_expansion );
 Variable *              samples_load( Environment * _environment, char * _filename, char * _alias, int _bank_expansion );
 Variable *              samples_load_to_variable( Environment * _environment, char * _filename, char * _alias, int _bank_expansion );
-void                    music_var( Environment * _environment, char * _music, int _loop, int _music_type );
+void                    music_var( Environment * _environment, char * _music, int _loop, MusicType _music_type );
 void                    music_pause( Environment * _environment );
 void                    music_resume( Environment * _environment );
 void                    music_stop( Environment * _environment );

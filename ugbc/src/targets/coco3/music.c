@@ -102,7 +102,7 @@
 
 @target coco3
 </usermanual> */
-void music_var( Environment * _environment, char * _music, int _loop, int _music_type ) {
+void music_var( Environment * _environment, char * _music, int _loop, MusicType _music_type ) {
 
 }
 

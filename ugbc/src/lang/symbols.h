@@ -134,4 +134,40 @@ typedef enum _Compression {
 
 } Compression;
 
+/**
+ * @brief Type of music tracks
+ *
+ * The enumeration type identifies the music formats supported by ugBASIC for loading 
+ * and playing audio tracks.
+ */
+typedef enum _MusicType {
+
+    /**
+     * Automatic detection of the music format based on the resource's content or 
+     * file extension.
+     */
+    MUSIC_TYPE_AUTO = 0,
+
+    /**
+     * Isomorphic Audio Format
+     */
+    MUSIC_TYPE_IAF = 1,
+
+    /**
+     * Standard MIDI music format
+     */
+    MUSIC_TYPE_MID = 2,
+
+    /**
+     * Programmable Sound Generator format
+     */
+    MUSIC_TYPE_PSG = 4,
+
+    /**
+     * SJ2 - 2 voice squarewave
+     */
+    MUSIC_TYPE_SJ2 = 5
+
+} MusicType;
+
 #endif
