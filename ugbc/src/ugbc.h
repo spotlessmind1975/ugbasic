@@ -65,18 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-#define MAX_CONSOLES                    4
-#define MAX_ARRAY_DIMENSIONS            256
-#define MAX_PARAMETERS                  256
-#define MAX_PALETTE                     256
-#define MAX_TILESETS                    256
-#define MAX_NESTED_ARRAYS               16
-#define MAX_PROCEDURES                  4096
-#define MAX_RESIDENT_SHAREDS            128
-#define PROTOTHREAD_DEFAULT_COUNT       16
-#define MAX_BUFFERED_OUTPUT             16
-#define MAX_FRAMES_PER_STRIP            32
-#define MAX_MOVIE_FILENAMES             256
 
 #define VT_BW_1BIT( t, v )              ( ( (t) == (v) ) ? 1 : 0 )
 #define VT_BW_8BIT( t, v )              ( ( (t) == (v) ) ? 8 : 0 )

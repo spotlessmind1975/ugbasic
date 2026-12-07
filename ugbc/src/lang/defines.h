@@ -93,4 +93,52 @@
 */
 #define MAX_TEMPORARY_STORAGE           (1024U)
 
+/**
+* @brief Maximum number of consoles
+*
+* It pecifies the maximum number of independent consoles that can be defined, and it
+* serves as a symbolic, centralized limit. It is used to size arrays, state tables, 
+* contexts, or structures dedicated to each console managed by the program or compiler.
+* This represents a potential upper limit (maximum capacity) rather than the number 
+* of consoles currently active at any given moment. Enclosing the value in parentheses 
+* and using an unsigned suffix (`U`) helps prevent operator precedence issues and avoids 
+* potential conflicts when comparing signed and unsigned types. Using the same macro 
+* for static allocations, iteration loops, and bounds checking eliminates "magic numbers" 
+* scattered throughout the code and allows the limit to be updated in a single location.
+* Finally, since the constant defines only the theoretical maximum capacity, it is 
+* paired—at runtime or during processing—with a counter that tracks the number of 
+* consoles actually instantiated or enabled.
+*/
+#define MAX_CONSOLES                    (4U)
+
+/**
+* @brief Maximum number of dimensions for each array
+*
+* This constant specifies the maximum number of array dimensions establishes 
+* a symbolic, centralized limit. This limit is used for sizing index tables, 
+* defining bounds for each axis, calculating strides/multipliers, or structuring 
+* the metadata for multidimensional arrays within the compiler or runtime environment.
+* The value represents the upper limit on the number of indices supported for a single 
+* array—distinct from the actual size (extent) along each individual index.
+* Enclosing the value in parentheses and defining it as an unsigned constant helps 
+* avoid operator precedence issues in expressions and ensures the limit is compatible 
+* with the types typically used for dimension counts.
+* Using the same macro when validating declarations, allocating arrays for 
+* bounds/extents, or writing loops to calculate offsets prevents the use of 
+* "magic numbers" scattered throughout the codebase.
+*/
+#define MAX_ARRAY_DIMENSIONS            256
+
+#define MAX_PARAMETERS                  256
+#define MAX_PALETTE                     256
+#define MAX_TILESETS                    256
+#define MAX_NESTED_ARRAYS               16
+#define MAX_PROCEDURES                  4096
+#define MAX_RESIDENT_SHAREDS            128
+#define PROTOTHREAD_DEFAULT_COUNT       16
+#define MAX_BUFFERED_OUTPUT             16
+#define MAX_FRAMES_PER_STRIP            32
+#define MAX_MOVIE_FILENAMES             256
+
+
 #endif
