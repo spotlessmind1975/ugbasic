@@ -65,32 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-
-typedef struct _Field {
-
-    char * name;
-
-    VariableType type;
-
-    int offset;
-
-    struct _Field * next;
-
-} Field;
-
-typedef struct _Type {
-
-    char * name;
-
-    int size;
-
-    struct _Field * first;
-
-    struct _Type * next;
-
-} Type;
-
 typedef struct _Procedure {
 
     /** Name of the procedure (in the program) */

@@ -1369,4 +1369,82 @@ typedef struct _Variable {
 
 } Variable;
 
+/**
+ * @brief Structure of a single field for user defined type
+ *
+ * This structure represents an individual field belonging to a user-defined 
+ * composite type (`TYPE`) in ugBASIC. It stores the field's symbolic name, 
+ * its associated type, its offset from the beginning of the structure, and a 
+ * `next` pointer linking it to the subsequent field in a linked list.
+ */
+typedef struct _Field {
+
+    /**
+     * Stores the textual identifier of the field as declared in the ugBASIC `TYPE`. 
+     * It is used for reference resolution (e.g., `instance.field`) and for uniqueness 
+     * checks within the definition.
+     */
+    char * name;
+
+    /**
+     * Indicates the type of the field (such as `VT_*` codes for scalar/elementary types, 
+     * or a reference to another type), which allows for the determination of size, 
+     * signedness, and compatibility within expressions.
+     */
+    VariableType type;
+
+    /**
+     * Represents the distance (in bytes or addressing units) from the start of the 
+     * `TYPE` structure to the field's position; this is essential for calculating 
+     * actual memory addresses during read or write operations.
+     */
+    int offset;
+
+    /**
+     * Connects the current field descriptor to the next field in the linked list 
+     * (set to `NULL` for the final field), enabling the entire `TYPE` definition 
+     * to be traversed in order.
+     */
+    struct _Field * next;
+
+} Field;
+
+/**
+ * @brief Structure of a user defined type
+ *
+ * This structure describes a user-defined data structure (`TYPE`) in ugBASIC. It 
+ * stores the type's name, its total size, a pointer to the first field (`Field`) 
+ * in a singly linked list, and a link (`next`) to the subsequent `TYPE` definition 
+ * within the list of user-defined types.
+ */
+typedef struct _Type {
+
+    /**
+     * Stores the symbolic name assigned to the `TYPE` within an ugBASIC program; this 
+     * is used to identify the type during declarations, variable usage, access to 
+     * nested fields, and semantic checks.
+     */
+    char * name;
+
+    /**
+     * Indicates the total footprint (in bytes or addressing units) occupied by an 
+     * instance of the `TYPE`. This is required for allocating memory—or space within 
+     * a specific area/bank—and for calculating offsets or array strides.
+     */
+    int size;
+
+    /**
+     * Points to the head of the singly linked list of `Field` structures that compose 
+     * the `TYPE`, allowing for iteration through all fields via `field->next`.
+     */
+    struct _Field * first;
+
+    /**
+     * Links the current definition to the next `Type` structure in the list of 
+     * user-defined types (set to `NULL` for the final element).
+     */
+    struct _Type * next;
+
+} Type;
+
 #endif
