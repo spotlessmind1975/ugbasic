@@ -65,20 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-
-typedef enum _AudioDeviceName {
-
-    ADN_SN76489 = 1,
-    ADN_POKEY = 2,
-    ADN_SID = 3,
-    ADN_DAC1 = 4,
-    ADN_AY8910 = 5,
-    ADN_TED = 6,
-    ADN_VIC1 = 6
-
-} AudioDeviceName;
-
 typedef enum _FujiNetDefine {
 
     FN_HDBDOS = 1,

@@ -478,4 +478,64 @@ typedef enum _HardwareOptionName {
 
 } HardwareOptionName;
 
+/**
+ * @brief Type of audio device
+ *
+ * This enumeration maps keywords that identify audio components or hardware.
+ */
+
+typedef enum _AudioDeviceName {
+
+    /**
+     * Identifies the Texas Instruments SN76489 sound chip, useful for 
+     * configuring parameters related to sound synthesis or the PSG 
+     * (Programmable Sound Generator) audio chip.
+     */
+    ADN_SN76489 = 1,
+
+    /**
+     * Identifies the POKEY (Pot Keyboard Integrated Circuit), Atari's 
+     * classic 1979 sound and I/O chip—designed by Doug Neubauer—that 
+     * powered audio on Atari 8-bit computers, the Atari 5200, select 
+     * Atari 7800 cartridges, and numerous 1980s arcade cabin.
+     */
+    ADN_POKEY = 2,
+
+    /**
+     * The SID (Sound Interface Device) chip, designed by Bob Yannes for 
+     * MOS Technology in the early 1980s, is the built-in sound synthesizer 
+     * for the Commodore 64 (as well as other Commodore models such as the 
+     * C128, CBM-II, and MAX Machine).
+     */
+    ADN_SID = 3,
+
+    /**
+     * One bit audio DAC on Coco computers.
+     */
+    ADN_DAC1 = 4,
+
+    /**
+     * The General Instrument AY-3-8910 (often abbreviated as AY8910) is a 
+     * 3-voice PSG (Programmable Sound Generator) audio chip designed in 1978, 
+     * which became one of the primary sound sources for arcade video games and 
+     * home computers in the 1980s.
+     */
+    ADN_AY8910 = 5,
+
+    /**
+     * The MOS Technology TED chip (Text Editing Device, designated 7360/8360) 
+     * included a very simple 2-channel sound generator designed for the 
+     * budget-friendly Commodore 16 and Plus/4 computers.
+     */
+    ADN_TED = 6,
+
+    /**
+     * The MOS VIC chip (Video Interface Chip — models 6560 NTSC and 6561 PAL), 
+     * found in the Commodore VIC-20, handles both graphics and a basic 4-channel 
+     * audio section.
+     */
+    ADN_VIC1 = 6
+
+} AudioDeviceName;
+
 #endif
