@@ -317,25 +317,57 @@ typedef enum _OutputFileType {
 typedef enum _PeepHoleOptimizationKind {
 
     /**
-     * Applies local substitution or simplification rules to short, adjacent sequences of generated instructions, reducing redundancies or suboptimal code.
+     * Applies local substitution or simplification rules to short, adjacent sequences 
+     * of generated instructions, reducing redundancies or suboptimal code.
      */
     PEEPHOLE = 1, 
 
     /**
-     * Identifies and eliminates variables that are no longer read or used, freeing up memory space, registers, or other dedicated storage areas.
+     * Identifies and eliminates variables that are no longer read or used, 
+     * freeing up memory space, registers, or other dedicated storage areas.
      */
     DEADVARS = 2, 
 
     /**
-     * Performs an initial variable relocation pass, repositioning variables to improve their allocation or memory layout.
+     * Performs an initial variable relocation pass, repositioning variables to 
+     * improve their allocation or memory layout.
      */
     RELOCATION1 = 3, 
 
     /**
-     * Performs a second variable relocation pass, useful for refining the placement of variables following modifications or deletions that occurred during previous steps.
+     * Performs a second variable relocation pass, useful for refining the placement 
+     * of variables following modifications or deletions that occurred during previous 
+     * steps.
      */
     RELOCATION2 = 4
 
 } PeepHoleOptimizationKind;
+
+/**
+ * @brief Type of animations
+ *
+ * This enumeration defines the playback modes for an animation, distinguishing 
+ * between single execution, back-and-forth oscillation, and cyclic repetition.
+ */
+typedef enum _AnimationType {
+
+    /**
+     * Plays the frames once from start to finish and stops at the final state.
+     */
+    AT_SIMPLE = 0, 
+
+    /**
+     * Plays the animation to the end, then reverses direction to return toward 
+     * the beginning (repeating this oscillation).
+     */
+    AT_BOUNCE = 1, 
+
+    /**
+     * Restarts from the beginning upon reaching the final frame, maintaining a 
+     * continuous progression in the same direction.
+     */
+    AT_LOOP = 2
+
+} AnimationType;
 
 #endif

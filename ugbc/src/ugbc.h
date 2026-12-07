@@ -66,12 +66,6 @@
 #include "lang/structures.h"
 
 
-typedef enum _AnimationType {
-    AT_SIMPLE = 0, 
-    AT_BOUNCE = 1, 
-    AT_LOOP = 2
-} AnimationType;
-
 /* expanable string */
 struct _POBuffer {
     char *str; /* actual string */
