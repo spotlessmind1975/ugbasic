@@ -1647,4 +1647,21 @@ typedef struct _Loop {
 
 } Loop;
 
+/**
+ * @brief Structure of a single pattern.
+ */
+typedef struct _Pattern {
+
+    /**
+     * Pattern to match (with wildcards).
+     */
+    char * pattern;
+
+    /** 
+     * Next pattern.
+     */
+    struct _Pattern * next;
+
+} Pattern;
+
 #endif

@@ -65,16 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-typedef struct _Pattern {
-
-    char * pattern;
-
-    /** Next pattern */
-    struct _Pattern * next;
-
-} Pattern;
-
 typedef enum _Writing {
 
     WRITING_REPLACE = 0,
