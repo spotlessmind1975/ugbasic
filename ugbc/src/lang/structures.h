@@ -688,4 +688,36 @@ typedef struct _Constant {
 
 } Constant;
 
+/**
+ * @brief Structure of jumping label
+ * 
+ * This structure represents a single jump label defined within an ugBASIC program. 
+ * It stores both the textual/alphanumeric identifier and the numeric identifier in 
+ * a linked list, facilitating the management and resolution of jumps during the 
+ * compilation process.
+ */
+typedef struct _Label {
+
+    /** 
+     * Stores the symbolic name of the label when it is defined or referenced via 
+     * an alphanumeric identifier (or `NULL` if the label is purely numeric). 
+     */
+    char * name;
+
+    /** 
+     * Stores the numeric value of the label for jumps based on numbers (in the style of 
+     * classic BASIC; contains a sentinel or invalid value if the label is strictly 
+     * nominal). 
+     */
+    int number;
+
+    /** 
+     * Links the current node to the next one in the linked list of labels (`NULL` for 
+     * the final element), enabling the registration, lookup, and verification of all 
+     * labels throughout the program. 
+     */
+    struct _Label * next;
+
+} Label;
+
 #endif

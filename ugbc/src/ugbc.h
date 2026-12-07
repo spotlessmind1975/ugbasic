@@ -65,23 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-
-/**
- * @brief Structure of a single label
- */
-typedef struct _Label {
-
-    /** Name of the label (if not numeric) */
-    char * name;
-
-    /** Line number (if numeric) */
-    int number;
-
-    /** Link to the next constant (NULL if this is the last one) */
-    struct _Label * next;
-
-} Label;
-
 typedef enum _FloatTypePrecision {
 
     FT_FAST = 0,        // fast = 24 bit
