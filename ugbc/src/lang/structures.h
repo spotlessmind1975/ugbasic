@@ -930,4 +930,443 @@ typedef struct _AtlasDescriptor {
 
 } AtlasDescriptor;
 
+/**
+ * @brief Reference to internal representation of an array
+ */
+typedef struct _ArrayReference {
+
+    /**
+     * Temporary storage for array access
+     */
+    int arrayIndexes;
+
+    /**
+     * Temporary storage for array access
+     */
+    char * arrayIndexesEach[MAX_ARRAY_DIMENSIONS];
+
+    /**
+     * Temporary storage for array access (using constants)
+     */
+    int arrayIndexesDirectEach[MAX_ARRAY_DIMENSIONS];
+
+} ArrayReference;
+
+/**
+ * @brief Structure of a strip
+ *
+ * This structure defines the traversal order of frames extracted from an 
+ * `AtlasDescriptor`, effectively transforming a grid/atlas into a virtual SEQUENCE
+ * within ugBASIC. This allows for the reordering, selection, or reuse of frames 
+ * without the need to duplicate bitmap data.
+ */
+typedef struct _Strip {
+
+    /**
+     * Uniquely identifies each `Strip` within an atlas or program, allowing the desired 
+     * virtual sequence to be referenced or associated.
+     */
+    int     id;
+
+    /**
+     * The single frames per strip.
+     */
+    int     frames[MAX_FRAMES_PER_STRIP];
+
+    /**
+     * Specifies how many frames make up the `Strip`, defining the length of the virtual 
+     * sequence and serving as a safe boundary for indexing and loops.
+     */
+    int     count;
+
+    /**
+     * Links the current instance to the next `Strip` structure in a linked list (`NULL` 
+     * for the final element), enabling the definition of multiple virtual sequences 
+     * (e.g., walking, jumping, attacking) derived from the same atlas. 
+     */
+    struct _Strip * next;
+
+} Strip;
+
+/**
+ * @brief Structure of a single variable
+ *
+ * This structure contains all the information required to manage a variable 
+ * within ugBASIC. It therefore includes both the strictly necessary information 
+ * and related data.
+ */
+typedef struct _Variable {
+
+    /** 
+     * Name of the variable (in the program) 
+     */
+    char * name;
+
+    /** 
+     * Real name (used for source generation) 
+     */
+    char * realName;
+
+    /** 
+     * Only for temporary vars: the meaning for this variable 
+     */
+    char * meaningName;
+
+    /** 
+     * Variable type 
+     */
+    VariableType type;
+
+    /** 
+     * Precision type (if float) 
+     */
+    FloatTypePrecision precision;
+
+    /** 
+     * This flag mark if this variable is temporary or not 
+     */
+    int temporary;
+
+    /** 
+     * This flag mark if this variable is used (1) or not (0); 
+     * it is valid only for temporary one. 
+     */
+    int used;
+
+    /** 
+     * This flag mark if this variable is locked (1) or not (0); 
+     * it is valid only for temporary one and avoid to free
+     * variables that are still used. 
+     */
+    int locked;
+
+    /** 
+     * This flag mark if this variable is imported by external ASM
+     */
+    int imported;
+
+    /** 
+     * This flag mark if this variable has been assigned.
+     * If it is temporary MUST not be outputed as value.
+     */
+    int assigned;
+
+    /** 
+     * The last value of the variable, as given by last assignment.
+     */
+    int value;
+
+    /** 
+     * The first assigned value of the variable, as given by last (re)definition.
+     */
+    int initialValue;
+
+    /** 
+     * If this variable has been initialized by a numeric value,
+     * this flag will be setted.
+     */
+    int initializedByConstant;
+
+    /** 
+     * The pointer to the constant string.
+     */
+    StaticString * valueString;
+
+    /** 
+     * The static floating's value, as given by last (re)definition.
+     */
+    double valueFloating;
+
+    /**
+     * Position of the bit inside the byte.
+     */
+    int bitPosition;
+
+    /**
+     * Position of the byte inside the (generic) bitstream.
+     */
+    int bitByte;
+
+    /** 
+     * The static buffer's value, as given by last (re)definition.
+     */
+    unsigned char * valueBuffer;
+
+    /** 
+     * Original coordinate variable referred to this one
+     * when ORIGIN is in effect.
+     */
+    struct _Variable * origin;
+
+    /** 
+     * Reflected variable.
+     */
+    unsigned char * reflected;
+
+    /** 
+     * The size of the (naive/compressed) static buffer (in bytes).
+     */
+    int size;
+
+    /** 
+     * The size of the (uncompressed) static buffer (in bytes).
+     */
+    int uncompressedSize;
+
+    /** 
+     * The type of compressor.
+     */
+    Compression compression;
+
+    /** 
+     * The absolute address of this variable (if any).
+     */
+    int absoluteAddress;
+
+    /** 
+     * Is a printable buffer?
+     */
+    int printable;
+
+    /** 
+     * Pointer to the bank where this variable belongs to.
+     */
+    Bank * bank;
+
+    /** 
+     * Pointer to the memory area where this variable belongs to.
+     */
+    MemoryArea * memoryArea;
+
+    /** 
+     * If the variable is an ARRAY,
+     * this is the number of dimensions.
+     */
+    int arrayDimensions;
+
+    /** 
+     * If the variable is an ARRAY,
+     * this is the size of each dimension.
+     */
+    int arrayDimensionsEach[MAX_ARRAY_DIMENSIONS];
+
+    /** 
+     * If the variable is an ARRAY,
+     * this is the values to be used to initialize it.
+     */
+    Constant * arrayInitialization;
+
+    /** 
+     * If the variable is an ARRAY,
+     * this is the relative variable type.
+     */
+    VariableType arrayType;
+
+    /** 
+     * If the variable is an ARRAY of FLOAT,
+     * this is the relative precision.
+     */
+    FloatTypePrecision arrayPrecision;
+
+    /** 
+     * ???
+     */
+    int threaded;
+
+    /** 
+     * If the variable is an ATLAS or SEQUENCE,
+     * this is the size of the frame.
+     */
+    int frameSize;
+
+    /** 
+     * If the variable is an ATLAS or SEQUENCE,
+     * this is the count of frames.
+     */
+    int frameCount;
+
+    /** 
+     * Is statically initialized?
+     */
+    int staticalInit;
+
+    /** 
+     * If the variable is an IMAGE, ATLAS or SEQUENCE,
+     * this is the original data of the bitmap. 
+     */
+    char * originalBitmap;
+
+    /** 
+     * If the variable is an IMAGE, ATLAS or SEQUENCE,
+     * this is the original width of the bitmap. 
+     */
+    int originalWidth;
+
+    /** 
+     * If the variable is an IMAGE, ATLAS or SEQUENCE,
+     * this is the original height of the bitmap. 
+     */
+    int originalHeight;
+
+    /** 
+     * If the variable is an IMAGE, ATLAS or SEQUENCE,
+     * this is the original depth of the bitmap. 
+     */
+    int originalDepth;
+
+    /** 
+     * If the variable is an IMAGE, ATLAS or SEQUENCE,
+     * this is the original number of colors of the bitmap. 
+     */
+    int originalColors;
+
+    /**
+     * If the variable is a TILEMAP, this is the width of the map.
+     */
+    int mapWidth;
+
+    /**
+     * If the variable is a TILEMAP, this is the height of the map.
+     */
+    int mapHeight;
+
+    /**
+     * If the variable is a TILEMAP, this is the number of layers.
+     */
+    int mapLayers;
+
+    /**
+     * If the variable is an ATLAS / SEQUENCE, this is the width of the frame.
+     */
+    int frameWidth;
+
+    /**
+     * If the variable is an ATLAS / SEQUENCE, this is the height of the frame.
+     */
+    int frameHeight;
+
+    /**
+     * If variable is an TILEMAP, this is the first GID.
+     */
+    int firstGid;
+    
+    /** 
+     * Original bitmap palette (if IMAGE/ATLAS/SEQUENCE).
+     */
+    RGBi originalPalette[MAX_PALETTE];
+
+    /** 
+     * Bank to be used to store the content of this variable.
+     */
+    int bankAssigned;
+
+    /** 
+     * Resident shared assigned to this variable.
+     */
+    int residentAssigned;
+
+    /** 
+     * Unique ID assigned to this variable (if banked).
+     */
+    int variableUniqueId;
+
+    /** 
+     * Is this variable object of a BANK READ / BANK WRITE? 
+     */
+    int bankReadOrWrite;
+    
+    /** 
+     * If ATLAS, this is the original tsx' tileset attached (if used) 
+     */
+    TsxTileset * originalTileset;
+
+    /** 
+     * If the variable is of type TILEMAP, this is the tileset (ATLAS).
+     */
+    struct _Variable * tileset;
+
+    /** 
+     * If the variable is of type TILEMAP, this is the original 
+     * tmx's tileset attached (if used).
+     */
+    TmxMap * originalTilemap;
+
+    /** 
+     * This flag mark if this variable is read only (1) or not (0); 
+     * read only variables could be stored into non writable memory.
+     */
+    int readonly;
+
+    /**
+     * This flag mark if a variable must be seen as a "memory placeholder"
+     * for a data stored into the mass storage.
+     */
+    int onStorage;
+
+    /**
+     * Linked offsetting for each frame
+     */
+    Offsetting * offsettingFrames;
+
+    /**
+     * Linked offsetting for each sequence
+     */
+    Offsetting * offsettingSequences;
+
+    /**
+     * If this variable is a MUSIC, this is the reference of
+     * any SID file that could be loaded into.
+     */
+    SIDFILE * sidFile;
+
+    /**
+     * If this variable is an ATLAS, this is the reference
+     * of the first Strip, in order to make a virtual SEQUENCE.
+     */
+    Strip   *   strips;
+
+    /**
+     * If this variable is a COMPILED IMAGE, ATLAS or SEQUENCE,
+     * this is the number of compiled frames.
+     */
+    int memoryOffsetCount;
+
+    /**
+     * If this variable is a COMPILED IMAGE, ATLAS or SEQUENCE,
+     * this array will contain the offset for each (compiled) frame.
+     */
+    int memoryOffset[ 256 ];
+
+    /**
+     * If this variable is of type SAMPLES, this is the
+     * original sampling frequency.
+     */
+    int frequency;
+
+    /**
+     * Has this image been used by any PUT IMAGE
+     * o similar instructions?
+     */
+    int usedImage;
+
+    /**
+     * If this variable is an IMAGE, ATLAS or SEQUENCE,
+     * this is the offset for the color component of the
+     * image, in terms of native format image.
+     */
+    int offsetColor;
+
+    /**
+     * If this variable if of type TYPE, this is the
+     * reference to the TYPE definition.
+     */
+    struct _Type * typeType;
+
+    /** 
+     * Link to the next variable (NULL if this is the last one).
+     */
+    struct _Variable * next;
+
+} Variable;
+
 #endif
