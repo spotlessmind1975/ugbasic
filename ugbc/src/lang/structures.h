@@ -216,7 +216,7 @@ typedef struct _Storage {
 } Storage;
 
 /**
- * @brief Structure of a single storage
+ * @brief Structure of a single string storage for peephole optimization
  *
  * This structure represents a dynamic or preallocated text buffer used by 
  * peephole optimization routines to construct, manipulate, or rewrite 
@@ -248,5 +248,41 @@ struct _POBuffer {
 };
 
 typedef struct _POBuffer *POBuffer;
+
+/**
+ * @brief Structure of a single variable for peephole optimization
+ *
+ * This structure serves as a descriptor for a variable tracked by peephole 
+ * optimization routines (such as those for unused variable analysis or 
+ * relocation). It is organized as a node in a singly linked list, allowing 
+ * for easy traversal of all variables known within the current context.
+ */
+struct _POVariable {
+
+    /**
+     * Points to the string that identifies the variable within the scope 
+     * being analyzed by the peephole routines.
+     */
+    char *name;
+
+    /**
+     * Tracks how many times the variable is read during the execution or 
+     * the sequence of instructions being examined.
+     */
+    int nb_read;
+
+    /**
+     * Tracks how many times the variable's value is assigned or modified.
+     */
+    int nb_write;
+
+    /**
+     * *Links the current node to the next element in the singly linked list 
+     * (or is set to `NULL` if it is the last node).
+     */
+    struct _POVariable * next;
+};
+
+typedef struct _POVariable POVariable;
 
 #endif

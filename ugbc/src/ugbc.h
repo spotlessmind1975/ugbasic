@@ -65,14 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-struct _POVariable {
-    char *name; /* actual string */
-    int nb_read;
-    int nb_write;
-    struct _POVariable * next;
-};
-
-typedef struct _POVariable POVariable;
 
 /**
  * @brief Gamma correction type (for some palettes)
