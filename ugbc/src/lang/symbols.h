@@ -788,4 +788,57 @@ typedef enum _VariableType {
 
 } VariableType;
 
+/**
+ * @brief Type of font to be used
+ * 
+ * This enumeration defines the various schemes or character sets available for 
+ * fonts in ugBASIC, allowing for the selection or identification of the mapping 
+ * type and glyphs based on specific graphical, memory, or target-platform compatibility
+ * requirements.
+ */
+typedef enum _FontSchema {
+
+    /**
+     * Refers to a font that is already included or directly available, requiring 
+     * no additional loading or configuration.
+     */
+    FONT_SCHEMA_EMBEDDED = 0,
+
+    /**
+     * Represents the default standard font available for the given context 
+     * or target platform.
+     */
+    FONT_SCHEMA_STANDARD = 1,
+
+    /**
+     * Includes uppercase letters and semi-graphic characters (similar to the scheme 
+     * used by the Commodore family), useful for user interfaces or block/quadrant-based 
+     * graphics.
+     */
+    FONT_SCHEMA_SEMIGRAPHIC = 2,
+
+    /**
+     * Provides an extended set that includes both uppercase and lowercase characters.
+     */
+    FONT_SCHEMA_COMPLETE = 3,
+
+    /**
+     * Restricts the font to alphabetic characters only, reducing memory footprint 
+     * when numbers, punctuation, or symbols are not required.
+     */
+    FONT_SCHEMA_ALPHA = 4,
+
+    /**
+     * Contains exclusively characters from the ASCII set, ensuring compatibility with 
+     * standard text and corresponding symbols.
+     */
+    FONT_SCHEMA_ASCII = 5,
+
+    /**
+     * Default font schema.
+     */
+    FONT_DEFAULT_SCHEMA = FONT_SCHEMA_EMBEDDED
+
+} FontSchema;
+
 #endif
