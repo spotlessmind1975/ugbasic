@@ -3276,8 +3276,8 @@ typedef struct _Environment {
 
 } Environment;
 
-#define UNIQUE_ID            ((struct _Environment *)_environment)->uniqueId++
-#define UNIQUE_RESOURCE_ID   ((struct _Environment *)_environment)->uniqueResourceId++
+#define UNIQUE_ID            ++((struct _Environment *)_environment)->uniqueId
+#define UNIQUE_RESOURCE_ID   ++((struct _Environment *)_environment)->uniqueResourceId
 #define MAKE_LABEL  char label[32]; sprintf( label, "_label%d", UNIQUE_ID);
 
 int yylinenoget ( );
