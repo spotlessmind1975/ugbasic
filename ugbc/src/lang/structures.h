@@ -329,4 +329,129 @@ typedef struct _StaticString {
 
 } StaticString;
 
+/**
+ * @brief Structure for a single hardware configuration parameter
+ *
+ * This structure represents a single hardware configuration parameter 
+ * within a singly linked list. It allows each parameter to be associated 
+ * with either a numerical and a textual representation, and enables 
+ * traversal of the entire list of configured parameters.
+ */
+typedef struct _OptionParameterValue {
+
+    /**
+     * Identifies which hardware parameter is being configured (a key associated with the device or target).
+     */
+    HardwareParameterName          parameter;
+
+    /**
+     * Stores the value as an integer; useful for flags, addresses, encoded modes, 
+     * or numerical thresholds used directly by the compiler or the generated code.
+     */
+    int                            value;
+
+    /**
+     * Stores the value as a string; useful for textual options, labels, or for preserving 
+     * the original form as read from the configuration.
+     */
+    char *                         valueName;
+
+    /** 
+     * Links the current element to the next node in the singly linked list (or is set 
+     * to `NULL` if it is the last element in the list). 
+     */
+    struct _OptionParameterValue * next;
+
+} OptionParameterValue;
+
+/**
+ * @brief Structure for a valued configuration parameter
+ *
+ * This structure represents a single (and evaluated) hardware configuration parameter.
+ */
+typedef struct _OptionParameterValued {
+
+    /**
+     * Integer value for this parameter.
+     */
+    int value;
+
+    /**
+     * Is this parameter assigned statically?
+     */
+    int statically;
+
+    /**
+     * Is this parameter assigned dinamically?
+     */
+    int dynamically;
+
+} OptionParameterValued;
+
+/**
+ * @brief Configuration parameters for Game Master Cartridge
+ *
+ * This structure keep the configuration for Game Master Cartridge.
+ */
+typedef struct _ConfigureGMCParameters {
+
+    /**
+     * Slot to be used to communicate with Game Master Cartridge
+     */
+    OptionParameterValued   slot;
+ 
+} ConfigureGMCParameters;
+
+/**
+ * @brief Configuration parameters for Texas Instruments SN76489
+ *
+ * This structure keep the configuration for Texas Instruments SN76489.
+ */
+typedef struct _ConfigureSN76489Parameters {
+
+    /**
+     * Address to be used to communicate with Texas Instruments SN76489
+     */
+    OptionParameterValued   address;
+ 
+} ConfigureSN76489Parameters;
+
+/**
+ * @brief Configuration parameters for ColecoVision
+ *
+ * This structure keep the configuration for ColecoVision
+ */
+typedef struct _ConfigureColecoParameters {
+
+    /**
+     * Must we show the initial screen on ColecoVision?
+     */
+    OptionParameterValued   cartridge;
+ 
+} ConfigureColecoParameters;
+
+/**
+ * @brief Configuration parameters for various hardware
+ *
+ * This structure keep overall configurations
+ */
+typedef struct _ConfigureParameters {
+
+    /**
+     * Configuration parameters for Game Master Cartridge
+     */
+    ConfigureGMCParameters      gmc;
+
+    /**
+     * Configuration parameters for Texas Instruments SN76489
+     */
+    ConfigureSN76489Parameters  sn76489;
+
+    /**
+     * Configuration parameters for ColecoVision
+     */
+    ConfigureColecoParameters   coleco;
+
+} ConfigureParameters;
+
 #endif

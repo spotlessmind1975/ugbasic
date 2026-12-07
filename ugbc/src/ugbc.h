@@ -65,67 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-typedef enum _FujiNetDefine {
-
-    FN_HDBDOS = 1,
-    FN_BECKER = 2,
-    FN_SERIAL = 3,
-    FN_SIO = 4
-
-} FujiNetDefine;
-
-/**
- * @brief Structure of a single (option) setting
- */
-typedef struct _OptionParameterValue {
-
-    HardwareParameterName          parameter;
-
-    int                            value;
-
-    char *                         valueName;
-
-    /** Link to the next option (NULL if this is the last one) */
-    struct _OptionParameterValue * next;
-
-} OptionParameterValue;
-
-typedef struct _OptionParameterValued {
-
-    int value;
-    int statically;
-    int dynamically;
-
-} OptionParameterValued;
-
-typedef struct _ConfigureGMCParameters {
-
-    OptionParameterValued   slot;
- 
-} ConfigureGMCParameters;
-
-typedef struct _ConfigureSN76489Parameters {
-
-    OptionParameterValued   address;
- 
-} ConfigureSN76489Parameters;
-
-typedef struct _ConfigureColecoParameters {
-
-    OptionParameterValued   cartridge;
- 
-} ConfigureColecoParameters;
-
-typedef struct _ConfigureParameters {
-
-    ConfigureGMCParameters      gmc;
-
-    ConfigureSN76489Parameters  sn76489;
-
-    ConfigureColecoParameters   coleco;
-
-} ConfigureParameters;
-
 /**
  * @brief Structure to store color components (red, green and blue)
  * 

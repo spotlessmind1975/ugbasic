@@ -538,4 +538,40 @@ typedef enum _AudioDeviceName {
 
 } AudioDeviceName;
 
+/**
+ * @brief Type of FUJINET integration
+ *
+ * This enumeration represent the integration level or channel used to communicate 
+ * with FujiNet hardware, allowing for a choice between operating system routines, 
+ * direct port/interface access, or serial bus abstraction.
+ */
+
+    /**
+     * Delegates communication to HDB-DOS operating system routines, simplifying 
+     * integration in cases where the operating system already exposes services for 
+     * the unit/interface.
+     */
+    FN_HDBDOS = 1,
+
+    /**
+     * Provides direct access to the Becker port (when present)—typically used in 
+     * emulated environments or with compatible interfaces—to facilitate low-latency 
+     * data exchange.
+     */
+    FN_BECKER = 2,
+
+    /**
+     * Communicates directly with the RS-232 serial port (if available on the target), 
+     * bypassing higher-level abstraction layers.
+     */
+    FN_SERIAL = 3,
+
+    /**
+     * Utilizes the Atari's abstract SIO serial interface, leveraging the platform's 
+     * standard serial bus to route commands and data to FujiNet.
+     */
+    FN_SIO = 4
+
+} FujiNetDefine;
+
 #endif
