@@ -614,4 +614,78 @@ typedef struct _MemoryArea {
 
 } MemoryArea;
 
+/**
+ * @brief Structure of a single constant
+ *
+ * This structure describes a single constant defined within an ugBASIC program. 
+ * It stores the constant's identifiers, type, import and emission status, any 
+ * relative dependency, and its value—represented in various supported formats—within 
+ * a linked list.
+ */
+typedef struct _Constant {
+
+    /**
+     * The logical or symbolic name used to refer to the constant within 
+     * the ugBASIC source code.
+     */
+    char * name;
+
+    /** 
+     * The actual name or symbol used during code emission (e.g., to avoid 
+     * name collisions, apply prefixes, or comply with the conventions of 
+     * the assembler/target). 
+     */
+    char * realName;
+
+    /**
+     * Identifies the category of the constant via `ConstantType` (`CT_INTEGER`, 
+     * `CT_STRING`, `CT_FLOAT`), which determines which value field is the 
+     * primary one.
+     */
+    ConstantType    type;
+
+    /** 
+     * Indicates whether the constant originates from existing sources or 
+     * definitions, rather than having been created from scratch. 
+     */
+    int imported;
+
+    /** 
+     * Stores the initial value when the constant is of the integer type (`CT_INTEGER`).
+     */
+    int value;
+
+    /** 
+     * A `StaticString` structure that holds the textual content when the constant 
+     * is a string (`CT_STRING`).
+     */
+    StaticString * valueString;
+
+    /** 
+     * Stores the decimal numeric value when the constant is of the floating-point 
+     * type (`CT_FLOAT`).
+     */
+    double valueFloating;
+
+    /**
+     * Tracks whether the constant has already been written to the generated output, 
+     * preventing duplicate emissions or unnecessary cycles. 
+     */
+    int emitted;
+
+    /**
+     * Contains the name of another constant upon which this constant’s value is based; 
+     * this is useful for determining the order of evaluation or resolving relative 
+     * expressions. 
+     */
+    char * relative;
+
+    /** 
+     * Links the current element to the next node in the linked list of constants 
+     * (`NULL` for the final element). 
+     */
+    struct _Constant * next;
+
+} Constant;
+
 #endif

@@ -65,47 +65,6 @@
 #include "lang/symbols.h"
 #include "lang/structures.h"
 
-/**
- * @brief Structure of a single constant
- */
-typedef struct _Constant {
-
-    /** Name of the constant (in the program) */
-    char * name;
-
-    /** Real name (used for source generation) */
-    char * realName;
-
-    ConstantType    type;
-
-    /** 
-     * This flag mark if this variable is imported by external ASM
-     */
-    int imported;
-
-    /** 
-     * The initial (numeric) value of the variable, as given by last (re)definition.
-     */
-    int value;
-
-    /** 
-     * The pointer to the constant string.
-     */
-    StaticString * valueString;
-
-    /** 
-     * The initial (floating) value of the variable, as given by last (re)definition.
-     */
-    double valueFloating;
-
-    int emitted;
-
-    char * relative;
-
-    /** Link to the next constant (NULL if this is the last one) */
-    struct _Constant * next;
-
-} Constant;
 
 /**
  * @brief Structure of a single label
