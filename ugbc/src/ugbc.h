@@ -67,30 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-typedef struct _CpuOptimization {
-
-    int cpu_math_mul2_const_8bit_generated[8];
-    int cpu_math_mul2_const_16bit_generated[16];
-    int cpu_math_mul_nbit_to_nbit[32];
-    int cpu_math_div_nbit_to_nbit[32];
-    int cpu_math_div_nbit_to_nbit_const[32];
-
-} CpuOptimization;
-
-typedef struct _BankAccessOptimization {
-
-    int read1;
-    int read2;
-    int read4;
-    int readn;
-
-    int write1;
-    int write2;
-    int write4;
-    int writen;
-
-} BankAccessOptimization;
-
 typedef struct _Macro {
 
     char * name;

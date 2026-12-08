@@ -2020,4 +2020,88 @@ typedef struct _AudioConfig {
 
 } AudioConfig;
 
+/**
+ * @brief Structure to store local optimizations
+ */
+typedef struct _CpuOptimization {
+
+    /**
+     * Track which optimized versions of the routine for calculating the 
+     * product by multiples of two have been generated (8 bit version).
+     */
+    int cpu_math_mul2_const_8bit_generated[8];
+
+    /**
+     * Track which optimized versions of the routine for calculating the 
+     * product by multiples of two have been generated (16 bit version).
+     */
+    int cpu_math_mul2_const_16bit_generated[16];
+
+    /**
+     * Track which optimized versions of the routine for calculating the 
+     * product have been generated (n bit version).
+     */
+    int cpu_math_mul_nbit_to_nbit[32];
+
+    /**
+     * Track which optimized versions of the routine for calculating the 
+     * division have been generated (n bit version).
+     */
+    int cpu_math_div_nbit_to_nbit[32];
+
+    /**
+     * Track which optimized versions of the routine for calculating the 
+     * division with a constant have been generated (n bit version).
+     */
+    int cpu_math_div_nbit_to_nbit_const[32];
+
+} CpuOptimization;
+
+/**
+ * @brief Structure to store bank access optimizations
+ */
+typedef struct _BankAccessOptimization {
+
+    /**
+     * Has the routine to retrieve 1 byte from a memory bank been generated?
+     */
+    int read1;
+
+    /**
+     * Has the routine to retrieve 2 bytes from a memory bank been generated?
+     */
+    int read2;
+
+    /**
+     * Has the routine to retrieve 4 bytes from a memory bank been generated?
+     */
+    int read4;
+
+    /**
+     * Has the routine to retrieve N bytes from a memory bank been generated?
+     */
+    int readn;
+
+    /**
+     * Has the routine to store 1 byte to a memory bank been generated?
+     */
+    int write1;
+
+    /**
+     * Has the routine to store 2 bytes to a memory bank been generated?
+     */
+    int write2;
+
+    /**
+     * Has the routine to store 4 bytes to a memory bank been generated?
+     */
+    int write4;
+
+    /**
+     * Has the routine to store N bytes to a memory bank been generated?
+     */
+    int writen;
+
+} BankAccessOptimization;
+
 #endif
