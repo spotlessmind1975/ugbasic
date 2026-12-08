@@ -1600,4 +1600,409 @@
 #define stats_embedded(s) \
     printf("%s:\t%d\t%s\t\n", #s, _environment->embeddedStats.s, _environment->embedded.s ? "embedded" : "inline" );
 
+/**
+ * Macro used to check if (exclusive) output file type is compatible-
+ */
+#define BUILD_CHECK_FILETYPE(_environment, _filetype) \
+    if ( _environment->outputFileType != _filetype ) { \
+        CRITICAL_UNSUPPORTED_OUTPUT_FILE_TYPE( OUTPUT_FILE_TYPE_AS_STRING[_filetype] ); \
+    }
+
+/**
+ * Macro used to remove a file safely.
+ */
+#define BUILD_SAFE_REMOVE(_environment, filename) \
+    system_remove_safe( _environment, filename );
+
+/**
+ * Macro used to move a file safely.
+ */
+#define BUILD_SAFE_MOVE( _environment, source, destination ) \
+    system_move_safe( _environment, source, destination )
+
+/**
+ * Macro used to retrieve the correct filename for the CC65 assembler.
+ */
+#define BUILD_TOOLCHAIN_CC65_GET_EXECUTABLE( _environment, executableName ) \
+    if ( _environment->compilerFileName ) { \
+        sprintf( executableName, "%s", _environment->compilerFileName ); \
+    } else if( access( "cc65\\bin\\cl65.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "cc65\\bin\\cl65.exe" ); \
+    } else if( access( "modules\\cc65\\bin\\cl65.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "cc65\\bin\\cl65.exe" ); \
+    } else if( access( "..\\modules\\cc65\\bin\\cl65.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\cc65\\bin\\cl65.exe" ); \
+    } else if( access( "cc65/bin/cl65", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "cc65/bin/cl65" ); \
+    } else if( access( "modules//cc65/bin/cl65", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/cc65/bin/cl65" ); \
+    } else if( access( "../modules//cc65/bin/cl65", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/cc65/bin/cl65" ); \
+    } else { \
+        sprintf(executableName, "%s", "cl65" ); \
+    }
+
+/**
+ * Macro used to retrieve the option to generate a listing of assembled file.
+ */
+#define BUILD_TOOLCHAIN_CC65_GET_LISTING_FILE( _environment, listingFileName ) \
+    memset( listingFileName, 0, MAX_TEMPORARY_STORAGE ); \
+    if ( _environment->listingFileName ) { \
+        sprintf( listingFileName, "-l \"%s\"", _environment->listingFileName ); \
+    } else { \
+        strcopy( listingFileName, "" ); \
+    }
+
+/**
+ * Macro used to assemble the generated assembly using CC65 assembler.
+ */
+#define BUILD_TOOLCHAIN_CC65_EXEC( _environment, target, executableName, listingFileName, additionalParameters ) \
+    sprintf( commandLine, "\"%s\" %s -o \"%s\" %s -t %s -C \"%s\" \"%s\"", \
+        executableName, \
+        listingFileName, \
+        _environment->exeFileName, \
+        additionalParameters, \
+        target, \
+        _environment->configurationFileName, \
+        _environment->asmFileName ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more info, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+    };
+
+/**
+ * Macro used to retrieve the correct filename for the Z80ASM assembler.
+ */
+#define BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_Z80ASM( _environment, executableName ) \
+    if ( _environment->compilerFileName ) { \
+        sprintf( executableName, "%s", _environment->compilerFileName ); \
+    } else if( access( "modules\\z88dk\\src\\z80asm\\z88dk-z80asm.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\z88dk\\src\\z80asm\\z88dk-z80asm.exe" ); \
+    } else if( access( "..\\modules\\z88dk\\src\\z80asm\\z88dk-z80asm.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\z88dk\\src\\z80asm\\z88dk-z80asm.exe" ); \
+    } else if( access( "modules/z88dk/src/z80asm/z88dk-z80asm", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/z88dk/src/z80asm/z88dk-z80asm" ); \
+    } else if( access( "../modules/z88dk/src/z80asm/z88dk-z80asm", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/z88dk/src/z80asm/z88dk-z80asm" ); \
+    } else { \
+        sprintf(executableName, "%s", "z88dk-z80asm" ); \
+    }
+
+/**
+ * Macro used to retrieve the option to generate a listing of assembled file.
+ */    
+#define BUILD_TOOLCHAIN_Z88DK_GET_LISTING_FILE( _environment, listingFileName ) \
+    (void) listingFileName; \
+    if ( _environment->listingFileName ) { \
+        sprintf( listingFileName, "-l -m -s -g" ); /* -m -s -g */ \
+    } else { \
+        strcopy( listingFileName, "-m -s -g" ); \
+    }
+
+/**
+ * Macro used to assemble the generated assembly using Z80ASM assembler.
+ */    
+#define BUILD_TOOLCHAIN_Z88DK_EXEC( _environment, target, executableName, listingFileName, cpu ) \
+    sprintf( commandLine, "\"%s\" -m=%s %s -D__%s__ -b \"%s\"", \
+        executableName, \
+        cpu, \
+        listingFileName, \
+        target, \
+        _environment->asmFileName ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more info, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+        return; \
+    }; \
+    if ( _environment->listingFileName ) { \
+        char * p = strdup( _environment->asmFileName ); \
+        char * q = strchr( p, '.' ); \
+        if ( q ) { \
+            strcopy( q, ".lis" ); \
+        } \
+        BUILD_SAFE_MOVE( _environment, p, _environment->listingFileName ); \
+    }
+
+/**
+ * Macro used to retrieve the correct filename for the APPMAKE utility.
+ */    
+#define BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_APPMAKE( _environment, executableName ) \
+    if ( _environment->appMakerFileName ) { \
+        sprintf( executableName, "%s", _environment->appMakerFileName ); \
+    } else if( access( "modules\\z88dk\\src\\appmake\\z88dk-appmake.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\z88dk\\src\\appmake\\z88dk-appmake.exe" ); \
+    } else if( access( "..\\modules\\z88dk\\src\\appmake\\z88dk-appmake.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\z88dk\\src\\appmake\\z88dk-appmake.exe" ); \
+    } else if( access( "modules/z88dk/src/appmake/z88dk-appmake", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/z88dk/src/appmake/z88dk-appmake" ); \
+    } else if( access( "../modules/z88dk/src/appmake/z88dk-appmake", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/z88dk/src/appmake/z88dk-appmake" ); \
+    } else { \
+        sprintf(executableName, "%s", "z88dk-appmake" ); \
+    }
+
+/**
+ * Macro used to retrieve the correct filename for the ASM6809 assembler.
+ */
+#define BUILD_TOOLCHAIN_ASM6809_GET_EXECUTABLE( _environment, executableName ) \
+    if ( _environment->compilerFileName ) { \
+        sprintf(executableName, "%s", _environment->compilerFileName ); \
+    } else if( access( "modules\\asm6809\\src\\asm6809.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\asm6809\\src\\asm6809.exe" ); \
+    } else if( access( "..\\modules\\asm6809\\src\\asm6809.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\asm6809\\src\\asm6809.exe" ); \
+    } else if( access( "modules/asm6809/src/asm6809", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/asm6809/src/asm6809" ); \
+    } else if( access( "../modules/asm6809/src/asm6809", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/asm6809/src/asm6809" ); \
+    } else if( access( "asm6809\\bin\\asm6809.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "asm6809\\bin\\asm6809.exe" ); \
+    } else { \
+        sprintf(executableName, "%s", "asm6809" ); \
+    }
+
+/**
+ * Macro used to retrieve the option to generate a listing of assembled file.
+ */      
+#define BUILD_TOOLCHAIN_ASM6809_GET_LISTING_FILE( _environment, listingFileName ) \
+    memset( listingFileName, 0, MAX_TEMPORARY_STORAGE ); \
+    if ( _environment->listingFileName ) { \
+        sprintf( listingFileName, "-l \"%s\"", _environment->listingFileName ); \
+    } else { \
+        strcopy( listingFileName, "" ); \
+    }
+
+/**
+ * Macro used to assemble the generated assembly using ASM6809 assembler.
+ */     
+#define BUILD_TOOLCHAIN_ASM6809EXEC( _environment, flag, startingAddress, executableName, listingFileName ) \
+    sprintf( commandLine, "\"%s\" %s -o \"%s\" %s -e %d \"%s\"", \
+        executableName, \
+        listingFileName, \
+        _environment->exeFileName,  \
+        flag, \
+        startingAddress, \
+        _environment->asmFileName ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more informations, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+    };
+
+/**
+ * Macro used to retrieve the correct filename for the DECB utility.
+ */
+#define BUILD_TOOLCHAIN_DECB_GET_EXECUTABLE( _environment, executableName ) \
+    if ( _environment->decbFileName ) { \
+        sprintf(executableName, "%s", _environment->decbFileName ); \
+    } else if( access( "modules\\toolshed\\build\\unix\\decb\\decb.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\toolshed\\build\\unix\\decb\\decb.exe" ); \
+    } else if( access( "modules/toolshed/build/unix/decb/decb", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/toolshed/build/unix/decb/decb" ); \
+    } else if( access( "..\\modules\\toolshed\\build\\unix\\decb\\decb.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\toolshed\\build\\unix\\decb\\decb.exe" ); \
+    } else if( access( "../modules/toolshed/build/unix/decb/decb", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/toolshed/build/unix/decb/decb" ); \
+    } else { \
+        sprintf(executableName, "%s", "decb" ); \
+    }
+
+/**
+ * Macro used to build up a disk using DECB utility.
+ */         
+#define BUILD_TOOLCHAIN_DECB( _environment, executableName, binaryFileName ) \
+    sprintf( commandLine, "\"%s\" dskini \"%s\"", \
+        executableName, \
+        _environment->exeFileName ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more informations, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+    }; \
+    sprintf( commandLine, "\"%s\" copy -2 \"%s\" \"%s,%s\"", \
+        executableName, \
+        binaryFileName,  \
+        _environment->exeFileName, \
+        strtoupper( basename( binaryFileName ) ) ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more informations, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+    };
+
+#define BUILD_TOOLCHAIN_DIR2ATR_GET_EXECUTABLE( _environment, executableName ) { \
+    if ( _environment->dir2atrFileName ) { \
+        sprintf(executableName, "%s", _environment->dir2atrFileName ); \
+    } else if( access( "..\\modules\\atarisio\\tools\\dir2atr.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\atarisio\\tools\\dir2atr.exe" ); \
+    } else if( access( "../modules/atarisio/tools/dir2atr", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/atarisio/tools/dir2atr" ); \
+    } else if( access( "modules\\atarisio\\tools\\dir2atr.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\atarisio\\tools\\dir2atr.exe" ); \
+    } else if( access( "modules/atarisio/tools/dir2atr", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/atarisio/tools/dir2atr" ); \
+    } else { \
+        sprintf(executableName, "%s", "dir2atr" ); \
+    } \
+}
+
+/**
+ * Macro used to retrieve the correct filename for the DSKTOOLS utility.
+ */
+#define BUILD_TOOLCHAIN_DSKTOOLS_GET_EXECUTABLE( _environment, executableName ) { \
+    if ( _environment->dsktoolsFileName ) { \
+        sprintf(executableName, "%s", _environment->dsktoolsFileName ); \
+    } else if( access( "..\\modules\\dsktools\\bin\\cptodsk.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\ugbasic\\modules\\dsktools\\bin\\cptodsk.exe" ); \
+    } else if( access( "../modules/dsktools/bin/cptodsk", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/dsktools/bin/cptodsk" ); \
+    } else if( access( "modules\\dsktools\\bin\\cptodsk.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\dsktools\\bin\\cptodsk.exe" ); \
+    } else if( access( "modules/dsktools/bin/cptodsk", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/dsktools/bin/cptodsk" ); \
+    } else { \
+        sprintf(executableName, "%s", "cptodsk" ); \
+    } \
+}
+
+/**
+ * Macro used to retrieve the correct filename for the DIR2ATR utility.
+ */
+#define BUILD_TOOLCHAIN_DIR2ATR( _environment, executableName, bootCodePath, contentPath, atrFileName, pipes ) \
+    { \
+        int pathSeparatorChanged = 0; \
+        if ( contentPath[strlen(contentPath)-1] == PATH_SEPARATOR ) { \
+            contentPath[strlen(contentPath)-1] = 0; \
+            pathSeparatorChanged = 1; \
+        } \
+        sprintf( commandLine, "\"%s\" -S -p -B \"%s\" \"%s\" \"%s\" %s", \
+            executableName, \
+            bootCodePath, \
+            atrFileName, \
+            contentPath, \
+            pipes \
+            ); \
+        if ( system_call( _environment,  commandLine ) ) { \
+            printf("The compilation of assembly program failed.\n\n"); \
+            printf("Please check if %s is correctly installed.\n\n", executableName); \
+            printf("For more informations, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+        }; \
+        if ( pathSeparatorChanged ) { \
+            contentPath[strlen(contentPath)] = PATH_SEPARATOR; \
+        } \
+    }
+
+/**
+ * Macro used to retrieve the correct filename for the AS61860 assembler.
+ */
+#define BUILD_TOOLCHAIN_ASXV5PXX_GET_EXECUTABLE_AS61860( _environment, executableName ) \
+    if ( _environment->compilerFileName ) { \
+        sprintf( executableName, "%s", _environment->compilerFileName ); \
+    } else if( access( "modules\\asxv5pxx\\asxmak\\linux\\exe\\as61860.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\asxv5pxx\\asxmak\\linux\\exe\\as61860.exe" ); \
+    } else if( access( "..\\modules\\asxv5pxx\\asxmak\\linux\\exe\\as61860.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\asxv5pxx\\asxmak\\linux\\exe\\as61860.exe" ); \
+    } else if( access( "modules/asxv5pxx/asxmak/linux/exe/as61860", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/asxv5pxx/asxmak/linux/exe/as61860" ); \
+    } else if( access( "../modules/asxv5pxx/asxmak/linux/exe/as61860", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/asxv5pxx/asxmak/linux/exe/as61860" ); \
+    } else { \
+        sprintf(executableName, "%s", "as61860" ); \
+    }
+
+/**
+ * Macro used to assemble the generated assembly for the AS61860 assembler.
+ */
+#define BUILD_TOOLCHAIN_ASXV5PXX_EXEC( _environment, target, executableName ) \
+    sprintf( commandLine, "\"%s\" -gloaxsff \"%s\"", \
+        executableName, \
+        _environment->asmFileName ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more info, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+        return; \
+    }; \
+    if ( _environment->listingFileName ) { \
+        char * p = strdup( _environment->asmFileName ); \
+        char * q = strchr( p, '.' ); \
+        if ( q ) { \
+            strcopy( q, ".lst" ); \
+        } \
+        BUILD_SAFE_MOVE( _environment, p, _environment->listingFileName ); \
+    }
+
+/**
+ * Macro used to retrieve the correct filename for the ASLINK utility.
+ */
+#define BUILD_TOOLCHAIN_ASXV5PXX_GET_EXECUTABLE_ASLINK( _environment, executableName ) \
+    if ( _environment->asLinkerFileName ) { \
+        sprintf( executableName, "%s", _environment->asLinkerFileName ); \
+    } else if( access( "modules\\asxv5pxx\\asxmak\\linux\\exe\\aslink.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\asxv5pxx\\asxmak\\linux\\exe\\aslink.exe" ); \
+    } else if( access( "..\\modules\\asxv5pxx\\asxmak\\linux\\exe\\aslink.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\asxv5pxx\\asxmak\\linux\\exe\\aslink.exe" ); \
+    } else if( access( "modules/asxv5pxx/asxmak/linux/exe/aslink", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/asxv5pxx/asxmak/linux/exe/aslink" ); \
+    } else if( access( "../modules/asxv5pxx/asxmak/linux/exe/aslink", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/asxv5pxx/asxmak/linux/exe/aslink" ); \
+    } else { \
+        sprintf(executableName, "%s", "aslink" ); \
+    }
+
+/**
+ * Macro used to retrieve the correct filename for the NASM assembler.
+ */
+#define BUILD_TOOLCHAIN_NASM_GET_EXECUTABLE( _environment, executableName ) \
+    if ( _environment->compilerFileName ) { \
+        sprintf( executableName, "%s", _environment->compilerFileName ); \
+    } else if( access( "modules\\nasm\\nasm.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules\\nasm\\nasm.exe" ); \
+    } else if( access( "..\\modules\\nasm\\nasm.exe", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "..\\modules\\nasm\\nasm.exe" ); \
+    } else if( access( "modules/nasm/nasm", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "modules/nasm/nasm" ); \
+    } else if( access( "../modules/nasm/nasm", F_OK ) == 0 ) { \
+        sprintf(executableName, "%s", "../modules/nasm/nasm" ); \
+    } else { \
+        sprintf(executableName, "%s", "nasm" ); \
+    }
+
+/**
+ * Macro used to retrieve the correct filename for the generated list file for NASM.
+ */
+#define BUILD_TOOLCHAIN_NASM_GET_LISTING_FILE( _environment, listingFileName ) \
+    memset( listingFileName, 0, MAX_TEMPORARY_STORAGE ); \
+    if ( _environment->listingFileName ) { \
+        sprintf( listingFileName, "-l \"%s\"", _environment->listingFileName ); \
+    } else { \
+        strcopy( listingFileName, "" ); \
+    }
+
+/**
+ * Macro used to assemble the generated assembly for the NASM assembler.
+ */
+#define BUILD_TOOLCHAIN_NASM_EXEC( _environment, target, executableName, listingFileName, cpu ) \
+    sprintf( commandLine, "\"%s\" -f bin \"%s\" -o \"%s\" %s", \
+        executableName, \
+        _environment->asmFileName, \
+        _environment->exeFileName, \
+        listingFileName ); \
+    if ( system_call( _environment,  commandLine ) ) { \
+        printf("The compilation of assembly program failed.\n\n"); \
+        printf("Please check if %s is correctly installed.\n\n", executableName); \
+        printf("For more info, please visit: https://ugbasic.iwashere.eu/install.\n\n"); \
+        return; \
+    }; \
+    if ( _environment->listingFileName ) { \
+        char * p = strdup( _environment->asmFileName ); \
+        char * q = strchr( p, '.' ); \
+        if ( q ) { \
+            strcopy( q, ".lis" ); \
+        } \
+        BUILD_SAFE_MOVE( _environment, p, _environment->listingFileName ); \
+    }
+
 #endif
