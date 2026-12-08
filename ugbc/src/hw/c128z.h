@@ -118,8 +118,6 @@
 #define INPUT_DEFAULT_RATE          16
 #define INPUT_DEFAULT_DELAY         64
 
-#define SCREEN_CAPABILITIES         ( ( 1<<BITMAP_NATIVE ) )
-
 #define JOYSTICK_CONFIG_DEFAULT_SYNC       0
 
 #define JOY_COUNT           0

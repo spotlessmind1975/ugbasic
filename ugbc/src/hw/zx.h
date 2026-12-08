@@ -188,8 +188,6 @@
 #define INPUT_DEFAULT_SIZE          32
 #define INPUT_DEFAULT_CURSOR        0x5f
 
-#define SCREEN_CAPABILITIES         ( ( 1<<BITMAP_NATIVE ) )
-
 #define DEFAULT_PAINT_BUCKET_SIZE   512
 
 #define BANK_COUNT          1

@@ -33,8 +33,6 @@
 
 #include "../ugbc.h"
 
-#define SCREEN_CAPABILITIES         ( ( 1<<TILEMAP_NATIVE ) | ( 1<<BITMAP_NATIVE ) )
-
 #define DEFAULT_PAINT_BUCKET_SIZE   512
 
 #define BANK_COUNT          0 /* by command line */

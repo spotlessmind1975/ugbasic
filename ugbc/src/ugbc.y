@@ -3890,10 +3890,7 @@ exponential_less:
         cpu_move_16bit( _environment, "FREE_STRING", var->realName );
         $$ = var->name;
     } | 
-    SCREEN { $$ = variable_by_constant( _environment, VT_BYTE, SCREEN_CAPABILITIES)->name; } | 
     CAN SCREEN direct_integer { $$ = screen_can( _environment, $3 )->name; } | 
-    TILEMAP { $$ = variable_by_constant( _environment, VT_BYTE, TILEMAP_NATIVE)->name; } | 
-    BITMAP { $$ = variable_by_constant( _environment, VT_BYTE, BITMAP_NATIVE)->name; } | 
     POINT OP optional_x OP_COMMA optional_y CP { $$ = point( _environment, $3, $5 )->name; } |
     MAX OP expr OP_COMMA expr CP { $$ = maximum( _environment, $3, $5 )->name; } |
     MIN OP expr OP_COMMA expr CP { $$ = minimum( _environment, $3, $5 )->name; } |

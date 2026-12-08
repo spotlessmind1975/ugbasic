@@ -149,8 +149,6 @@
 #define INPUT_DEFAULT_SIZE          32
 #define INPUT_DEFAULT_CURSOR        0x60
 
-#define SCREEN_CAPABILITIES         ( ( 1<<TILEMAP_NATIVE ) | ( 1<<BITMAP_NATIVE ) )
-
 #define JOY_COUNT           2
 
 #define JOY_UP              0

@@ -72,9 +72,6 @@
 
 extern int yyposno;
 
-#define TILEMAP_NATIVE      0
-#define BITMAP_NATIVE       1
-
 #define PROTOTHREAD_STATUS_WAITING		0
 #define PROTOTHREAD_STATUS_RUNNING		1
 #define PROTOTHREAD_STATUS_YIELDED		2

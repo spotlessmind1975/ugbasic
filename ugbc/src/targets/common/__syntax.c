@@ -975,40 +975,6 @@ impostato diversamente. Il comando invoca implicitamente una garbage collection.
 </usermanual> */
 
 /* <usermanual>
-@keyword SCREEN (constant)
-
-@english
-Retrieves a bitmask with screen characteristics, such as whether or 
-not TILE or BITMAP mode is available.
-
-^ BIT POSITION ^ SYMBOL  ^ MEANING            ^
-| 0            | TILEMAP | Is tilemap native? |
-| 1            | BITMAP  | Is bitmap native?  |
-
-This can be verified with a simple bitwise comparison.
-
-@italian
-Recupera una maschera di bit con le caratteristiche dello schermo, quali la 
-disponibilità o meno della modalità TILE o BITMAP.
-
-^ POSIZIONE BIT ^ SIMBOLO  ^ SIGNIFICATO                 ^
-| 0             | TILEMAP  | Supporto al tilemap nativo? |
-| 1             | BITMAP   | Supporto al bitmap nativo?  |
-
-Si può verificare con un semplice confronto bit a bit.
-
-@syntax ... = SCREEN
-
-@example IF SCREEN IS TILEMAP THEN: PRINT "tilemap is native!": ENDIF
-
-@usedInExample screens_bitmap_01.bas
-
-@target all
-
-@deprecated
-</usermanual> */
-
-/* <usermanual>
 @keyword TILEMAP (constant)
 
 @english
@@ -3257,59 +3223,6 @@ sprite hardware.
 @seeAlso SPRITE EXPAND VERTICAL (command)
 @seeAlso SPRITE MONOCOLOR (command)
 @seeAlso SPRITE MULTICOLOR (command)
-</usermanual> */
-
-/* <usermanual>
-@keyword BITMAP (constant)
-
-@english
-
-The ''BITMAP'' constant represents the position (in terms of bits) that tracks 
-whether the graphics chipset is capable of rendering graphics in "bitmap" mode, 
-i.e. whether it is possible to address individual pixels on the screen. 
-
-This constant can be used to query the ''SCREEN'' constant, in an attempt to 
-understand whether the functionality is available or not.
-
-@italian
-
-La costante ''BITMAP'' rappresenta la posizione (in termini di bit) che traccia 
-se il chipset grafico è in grado di rapprentare grafica nella modalità "bitmap", 
-cioè se è possibile indirizzare singolarmente i singoli pixel sullo schermo. 
-
-Questa costante può essere utilizzata per interrogare la costante ''SCREEN'', 
-nel tentativo di comprendere se la funzionalità è disponibile o meno.
-
-@syntax = BITMAP
-
-@example IF BIT BITMAP OF SCREEN THEN: PRINT "bitmap is available!": ENDIF
-
-@target all
-@seeAlso SCREEN (constant)
-
-@deprecated
-</usermanual> */
-
-/* <usermanual>
-@keyword SCREEN (constant)
-
-@english
-
-The ''SCREEN'' constant represents the capabilities of video chipset.
-
-@italian
-
-La costante ''SCREEN'' rappresenta le capacità del chipset video.
-
-@syntax = SCREEN
-
-@example IF BIT BITMAP OF SCREEN THEN: PRINT "bitmap is available!": ENDIF
-
-@target all
-@seeAlso BITMAP (constant)
-
-@deprecated
-
 </usermanual> */
 
 /* <usermanual>
