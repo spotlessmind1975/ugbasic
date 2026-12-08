@@ -2198,4 +2198,76 @@ typedef struct _EmbedResult {
 
 } EmbedResult;
 
+/**
+ * @brief Descriptor of a single tile.
+ */
+typedef struct _TileDescriptor {
+
+    /**
+     * Magnitude of white area(s).
+     */
+    int whiteArea;
+
+    /**
+     * Number of horizontal edges (for each row)
+     */
+    int horizontalEdges[8];
+
+    /**
+     * Number of vertical edges (for each column)
+     */
+    int verticalEdges[8];
+
+} TileDescriptor;
+
+/**
+ * @brief Data of a single tile.
+ */
+typedef struct _TileData {
+
+    /**
+     * Data (8 bytes x 8 pixels)
+     */
+    char data[8];
+
+} TileData;
+
+/**
+ * @brief Descriptors of tiles
+ */
+typedef struct _TileDescriptors {
+
+    /**
+     * Index of the first tile defined.
+     */
+    int                 first;
+
+    /**
+     * Index of the first tile available.
+     */
+    int                 firstFree;
+
+    /**
+     * Index of the last tile available.
+     */
+    int                 lastFree;
+
+    /**
+     * Number of tiles defined.
+     */
+    int                 count;
+
+    /**
+     * Descriptors of tiles.
+     */
+    TileDescriptor *    descriptor[512];
+
+    /**
+     * Data of tiles.
+     */
+    TileData            data[512];
+
+} TileDescriptors;
+
+
 #endif

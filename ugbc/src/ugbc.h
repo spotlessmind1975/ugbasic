@@ -67,33 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-
-typedef struct _TileDescriptor {
-
-    int whiteArea;
-    int horizontalEdges[8];
-    int verticalEdges[8];
-
-} TileDescriptor;
-
-typedef struct _TileData {
-
-    char data[8];
-
-} TileData;
-
-typedef struct _TileDescriptors {
-
-    int                 first;
-    int                 firstFree;
-    int                 lastFree;
-    int                 count;
-
-    TileDescriptor *    descriptor[512];
-    TileData            data[512];
-
-} TileDescriptors;
-
 typedef int (*RgbConverterFunction)(int, int, int);
 
 extern int yycolno;
