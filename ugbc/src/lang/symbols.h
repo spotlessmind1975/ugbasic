@@ -1222,7 +1222,7 @@ typedef enum _ProtothreadStatus {
 } ProtothreadStatus;
 
 /**
- * @brief Direction of flipping / rolling / over
+ * @brief Flags for image(s) loading
  */
 typedef enum _FlagImage {
 
@@ -1272,5 +1272,47 @@ typedef enum _FlagImage {
     FLAG_WITH_PALETTE = 512
 
 } FlagImage;
+
+/**
+ * @brief Flag(s) for sprite definition
+ */
+typedef enum _FlagSprite {
+
+    /**
+     * Enable multicolor.
+     */
+    SPRITE_FLAG_MULTICOLOR = 0x8000,
+
+    /**
+     * Enable monocolor.
+     */
+    SPRITE_FLAG_MONOCOLOR = 0x4000,
+
+    /**
+     * Enable vertical expansion.
+     */
+    SPRITE_FLAG_EXPAND_VERTICAL = 0x2000,
+
+    /**
+     * Disable vertical expansion.
+     */
+    SPRITE_FLAG_COMPRESS_VERTICAL = 0x1000,
+
+    /**
+     * Enable horizontal expansion.
+     */
+    SPRITE_FLAG_EXPAND_HORIZONTAL = 0x0800,
+
+    /**
+     * Disable horizontal expansion.
+     */
+    SPRITE_FLAG_COMPRESS_HORIZONTAL = 0x0400,
+
+    /**
+     * Set transparency color for the sprite.
+     */
+    SPRITE_FLAG_TRANSPARENCY_COLOR = 0x0200
+
+} FlagSprite;
 
 #endif
