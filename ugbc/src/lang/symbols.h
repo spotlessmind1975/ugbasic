@@ -1118,4 +1118,53 @@ typedef enum _CopperOperation {
  */
 typedef unsigned char MemoryBlock;
 
+/**
+ * @brief Type of control key.
+ *
+ * This enumeration defines the control keys (modifiers) that a program can detect while 
+ * running on various target platforms. Although the language provides a consistent set of 
+ * symbolic constants, actual detection depends on the underlying hardware and system: ugBASIC 
+ * will not detect a key if the target platform does not support it or does not expose it.
+ * Every home computer, console, or system supported by ugBASIC has its own unique keyboard 
+ * layout and handling mechanism. A valid `ControlKey` value may remain inactive on platforms 
+ * that lack the corresponding key or its associated scan line. Certain modifiers (such 
+ * as `SHIFT_CAPSLOCK` or `SHIFT_CONTROL`) may have implementation-specific nuances depending on
+ * the target—for example, requiring software-based state tracking or the physical pressing of 
+ * an associated key.
+ */
+typedef enum _ControlKey {
+
+    /**
+     * Left SHIFT (detected only if supported by the target's keyboard matrix or driver).
+     */
+    SHIFT_LEFT = 1,
+
+    /**
+     * Right SHIFT (on some machines or configurations, this may not be distinguishable or may not exist).
+     */
+    SHIFT_RIGHT = 2,
+
+    /**
+     * CONTROL (left or right, covers both sides; on some targets, the CTRL key is only detected 
+     * in combination with other keys or when a key is pressed).
+     */
+    SHIFT_CAPSLOCK = 4,
+
+    /**
+     * CAPS LOCK (on some targets, detection is handled entirely at the software level).
+     */
+    SHIFT_CONTROL = 8,
+
+    /**
+     * Left ALT (depends on the physical availability and mapping of the key on the target).
+     */
+    SHIFT_LEFT_ALT = 16,
+
+    /**
+     * Right ALT (depends on the physical availability and mapping of the key on the target).
+     */
+    SHIFT_RIGHT_ALT = 32
+
+} ControlKey;
+
 #endif

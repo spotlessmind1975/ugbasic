@@ -72,16 +72,6 @@
 
 extern int yyposno;
 
-#define WW_PEN              1
-#define WW_PAPER            2
-
-#define SHIFT_LEFT          1
-#define SHIFT_RIGHT         2
-#define SHIFT_CAPSLOCK      4
-#define SHIFT_CONTROL       8
-#define SHIFT_LEFT_ALT      16
-#define SHIFT_RIGHT_ALT     32
-
 #define TILEMAP_NATIVE      0
 #define BITMAP_NATIVE       1
 
