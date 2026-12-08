@@ -67,19 +67,8 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-extern int yycolno;
 extern int yyposno;
 
-typedef struct _Blit {
-
-    char * name;
-    char * realName;
-    int freeRegisters;
-    int usedMemory;
-    int sourceCount;
-    char * sources[MAX_TEMPORARY_STORAGE];
-
-} Blit;
 
 typedef struct _DataDataSegment {
     

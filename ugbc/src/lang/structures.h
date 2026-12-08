@@ -2269,5 +2269,41 @@ typedef struct _TileDescriptors {
 
 } TileDescriptors;
 
+/**
+ * @brief Structure of a blit definition
+ */
+typedef struct _Blit {
+
+    /**
+     * Name of the BLIT (as seen from BASIC source).
+     */
+    char * name;
+
+    /**
+     * Name of the BLIT (as seen on generated code).
+     */
+    char * realName;
+
+    /**
+     * Actual free registers.
+     */
+    int freeRegisters;
+
+    /**
+     * Actual used memory.
+     */
+    int usedMemory;
+
+    /**
+     * Number of sources.
+     */
+    int sourceCount;
+
+    /**
+     * Sources of blits.
+     */
+    char * sources[MAX_TEMPORARY_STORAGE];
+
+} Blit;
 
 #endif

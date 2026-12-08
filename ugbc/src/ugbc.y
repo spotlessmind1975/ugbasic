@@ -38,8 +38,10 @@
  ************ BISON CONFIGURATION (PARSER GENERATOR)
  *****************************************************************************/
 
-/*!
-   This variable keeps track of the current byte position when reading the input file.
+/**
+    @brief Current byte position
+   
+    This variable keeps track of the current byte position when reading the input file.
  */
 int yyposno;
 
