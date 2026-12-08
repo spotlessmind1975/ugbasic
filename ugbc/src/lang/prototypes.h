@@ -30,27 +30,18 @@
  * implicite. Consultare la Licenza per il testo specifico che regola le
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
+
 extern int yyposno;
 
-typedef struct _Environment Environment;
-
-int yylinenoget ( );
-
-int yyerror( Environment * _ignored, const char * _message );
-int yywarning( Environment * _ignored, const char * _message );
+void show_usage_and_exit( int _argc, char *_argv[] );
 
 int assemblyLineIsAComment( char * _buffer );
 const char* strstrcase( const char* _x, const char* _y );
 const char *strrstr(const char *haystack, const char *needle);
 char * strreplace( const char * _orig, const char * _rep, const char * _with);
 
-int buffered_fputs( Environment * _environment, const char * _string, FILE * _stream);
-void buffered_fprintf( Environment * _environment, FILE * _stream, const char * _format, ...);
-size_t buffered_fwrite( Environment * _environment, void * _data, size_t _size, size_t _count, FILE * _stream);
-void buffered_push_output( Environment * _environment );
-void buffered_output( Environment * _environment, FILE * _stream );
-void buffered_prepend_output( Environment * _environment );
-void buffered_pop_output( Environment * _environment );
+
+
 int embedparse (void *);
 int embed_scan_string (const char *);
 char * strtoupper( char * _string );

@@ -31,13 +31,26 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-void show_usage_and_exit( int _argc, char *_argv[] );
+
 Environment * environment_create( void );
 void environment_setup_embedded( Environment *_environment );
 void environment_setup_default( Environment * _environment );
 void environment_parse_command_line( Environment * _environment, int _argc, char * _argv[] );
 void environment_setup_10liner( Environment * _environment );
 void environment_setup_retrohack( Environment * _environment );
+
+int yylinenoget ( );
+
+int yyerror( Environment * _ignored, const char * _message );
+int yywarning( Environment * _ignored, const char * _message );
+int buffered_fputs( Environment * _environment, const char * _string, FILE * _stream);
+void buffered_fprintf( Environment * _environment, FILE * _stream, const char * _format, ...);
+size_t buffered_fwrite( Environment * _environment, void * _data, size_t _size, size_t _count, FILE * _stream);
+void buffered_push_output( Environment * _environment );
+void buffered_output( Environment * _environment, FILE * _stream );
+void buffered_prepend_output( Environment * _environment );
+void buffered_pop_output( Environment * _environment );
+
 void begin_compilation( Environment * _environment );
 void target_initialization( Environment *_environment );
 void shell_injection( Environment * _environment );
