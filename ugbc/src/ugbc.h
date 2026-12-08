@@ -72,12 +72,6 @@
 
 extern int yyposno;
 
-#define FLAG_FLIP_X         1
-#define FLAG_FLIP_Y         2
-#define FLAG_ROLL_X         4
-#define FLAG_OVERLAYED      8
-#define FLAG_ROLL_Y         16
-
 #define SPRITE_FLAG_MULTICOLOR          0x8000
 #define SPRITE_FLAG_MONOCOLOR           0x4000
 #define SPRITE_FLAG_EXPAND_VERTICAL     0x2000
@@ -85,12 +79,6 @@ extern int yyposno;
 #define SPRITE_FLAG_EXPAND_HORIZONTAL   0x0800
 #define SPRITE_FLAG_COMPRESS_HORIZONTAL 0x0400
 #define SPRITE_FLAG_TRANSPARENCY_COLOR  0x0200
-
-#define FLAG_TRANSPARENCY   32
-// #define FLAG_DOUBLE_Y       64  // available flag
-#define FLAG_EXACT          128
-#define FLAG_COMPRESSED     256
-#define FLAG_WITH_PALETTE   512
 
 #define IMF_INSTRUMENT_EXPLOSION        			0x00
 #define IMF_INSTRUMENT_ACOUSTIC_GRAND_PIANO			0x01

@@ -1221,4 +1221,56 @@ typedef enum _ProtothreadStatus {
 
 } ProtothreadStatus;
 
+/**
+ * @brief Direction of flipping / rolling / over
+ */
+typedef enum _FlagImage {
+
+    /**
+     * Flip horizontally.
+     */
+    FLAG_FLIP_X = 1,
+
+    /**
+     * Flip vertically.
+     */
+    FLAG_FLIP_Y = 2,
+
+    /**
+     * Roll horizontally.
+     */
+    FLAG_ROLL_X = 4,
+
+    /**
+     * Overlay for transparent images.
+     */
+    FLAG_OVERLAYED = 8,
+
+    /**
+     * Roll vertically.
+     */
+    FLAG_ROLL_Y = 16,
+
+    /**
+     * Transparent image.
+     */
+    FLAG_TRANSPARENCY = 32,
+
+    /**
+     * Exact palette extraction.
+     */
+    FLAG_EXACT = 128,
+
+    /**
+     * Compressed image (using MSC1/RLE).
+     */
+    FLAG_COMPRESSED = 256,
+
+    /**
+     * Load / paint the image using original palette.
+     */
+    FLAG_WITH_PALETTE = 512
+
+} FlagImage;
+
 #endif
