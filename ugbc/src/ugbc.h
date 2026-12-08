@@ -70,13 +70,6 @@
 #include "lang/errors.h"
 #include "lang/warnings.h"
 
-#define DOJO_CMD_PING                                0x00
-#define DOJO_CMD_CREATE_PORT                         0x01
-#define DOJO_CMD_OPEN_PORT                           0x02
-#define DOJO_CMD_SELECT_PORT                         0x03
-#define DOJO_CMD_PUT_MESSAGE                         0x04
-#define DOJO_CMD_PEEK_MESSAGE                        0x05
-#define DOJO_CMD_GET_MESSAGE                         0x06
 
 #define BUILD_CHECK_FILETYPE(_environment, _filetype) \
     if ( _environment->outputFileType != _filetype ) { \

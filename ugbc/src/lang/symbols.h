@@ -1491,4 +1491,19 @@ typedef enum _OctaveType {
 
 } OctaveType;
 
+/**
+ * @brief Types of DOJO commands
+ */
+typedef enum _DojoCommandType {
+
+    DOJO_CMD_PING         = 0x00,
+    DOJO_CMD_CREATE_PORT  = 0x01,
+    DOJO_CMD_OPEN_PORT    = 0x02,
+    DOJO_CMD_SELECT_PORT  = 0x03,
+    DOJO_CMD_PUT_MESSAGE  = 0x04,
+    DOJO_CMD_PEEK_MESSAGE = 0x05,
+    DOJO_CMD_GET_MESSAGE  = 0x06
+
+} DojoCommandType;
+
 #endif
