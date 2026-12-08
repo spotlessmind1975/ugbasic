@@ -1202,6 +1202,7 @@ src-generated/ugbc.embed.tab.c: bison src/ugbc.embed.lex src/ugbc.embed.y
 # ----------------------------------------------------------------------------
 
 CSOURCES := $(wildcard src/*.c)
+CSOURCES += $(wildcard src/lang/*.c)
 CSOURCES += $(wildcard src/libs/*.c)
 CSOURCES += $(wildcard src/outputs/*.c)
 CSOURCES += $(wildcard src/targets/common/*.c)
