@@ -60,6 +60,7 @@
  * DECLARATIONS AND DEFINITIONS SECTION 
  ****************************************************************************/
 
+#include "lang/prototypes.h"
 #include "lang/defines.h"
 #include "lang/macros.h"
 #include "lang/symbols.h"
@@ -71,147 +72,9 @@
 
 extern int yyposno;
 
-int yylinenoget ( );
-int yyerror( Environment * _ignored, const char * _message );
-int yywarning( Environment * _ignored, const char * _message );
 
 
 
-int assemblyLineIsAComment( char * _buffer );
-const char* strstrcase( const char* _x, const char* _y );
-const char *strrstr(const char *haystack, const char *needle);
-char * strreplace( const char * _orig, const char * _rep, const char * _with);
-
-typedef unsigned char MemoryBlock;
-
-typedef struct _Environment Environment;
-
-int buffered_fputs( Environment * _environment, const char * _string, FILE * _stream);
-void buffered_fprintf( Environment * _environment, FILE * _stream, const char * _format, ...);
-size_t buffered_fwrite( Environment * _environment, void * _data, size_t _size, size_t _count, FILE * _stream);
-void buffered_push_output( Environment * _environment );
-void buffered_output( Environment * _environment, FILE * _stream );
-void buffered_prepend_output( Environment * _environment );
-void buffered_pop_output( Environment * _environment );
-
-#define outline0n(n,s,r)     \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fputs(((Environment *)_environment), s,((Environment *)_environment)->asmFile); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
-
-#define outline1n(n,s,a,r)   \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
-
-#define outline2n(n,s,a,b,r)   \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
-
-#define outline3n(n,s,a,b,c,r)   \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
-
-#define outline4n(n,s,a,b,c,d,r)   \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c, d); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
-
-#define outline5n(n,s,a,b,c,d,e,r)   \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c, d, e); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
-
-#define outline6n(n,s,a,b,c,d,e,f,r)   \
-    { \
-        int outsi; \
-        for(outsi=0; outsi<n; ++outsi) \
-            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
-        if ( ((Environment *)_environment)->emptyProcedure ) { \
-            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
-        } \
-        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c, d, e, f); \
-        if ( r ) { \
-            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
-            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
-            } \
-        } \
-    }
 
 
 #define cfgline0n(n,s,r)     \

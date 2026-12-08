@@ -690,4 +690,144 @@
         yywarning(_environment, message ); \
     }
 
+/** 
+ * @brief Macro to output a (tabbed) line with no parameters and an optional new line.
+ */
+#define outline0n(n,s,r)     \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fputs(((Environment *)_environment), s,((Environment *)_environment)->asmFile); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with one parameter and an optional new line.
+ */
+#define outline1n(n,s,a,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with two parameters and an optional new line.
+ */
+#define outline2n(n,s,a,b,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with three parameters and an optional new line.
+ */
+#define outline3n(n,s,a,b,c,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with four parameters and an optional new line.
+ */
+#define outline4n(n,s,a,b,c,d,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c, d); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with five parameters and an optional new line.
+ */
+#define outline5n(n,s,a,b,c,d,e,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c, d, e); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with six parameters and an optional new line.
+ */
+#define outline6n(n,s,a,b,c,d,e,f,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            buffered_fputs(((Environment *)_environment), "\t", ((Environment *)_environment)->asmFile); \
+        if ( ((Environment *)_environment)->emptyProcedure ) { \
+            buffered_fputs(((Environment *)_environment), "\t; (excluded by ON target) : ", ((Environment *)_environment)->asmFile); \
+        } \
+        buffered_fprintf(((Environment *)_environment), ((Environment *)_environment)->asmFile, s, a, b, c, d, e, f); \
+        if ( r ) { \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+            if ( ! ((Environment *)_environment)->emptyProcedure ) { \
+                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+            } \
+        } \
+    }
+
 #endif

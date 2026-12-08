@@ -1113,4 +1113,9 @@ typedef enum _CopperOperation {
 
 } CopperOperation;
 
+/**
+ * @brief Data type for generic byte oriented memory block.
+ */
+typedef unsigned char MemoryBlock;
+
 #endif
