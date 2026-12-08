@@ -137,5 +137,23 @@ int system_remove_safe( Environment * _environment, char * _filename );
 
 int show_troubleshooting_and_exit( Environment * _environment, int _argc, char * _argv[] );
 
+//----------------------------------------------------------------------------
+// Array
+//----------------------------------------------------------------------------
+
+void parser_array_init( Environment * _environment );
+void parser_array_init_by( Environment * _environment, ArrayReference * _array_reference );
+void parser_array_index_symbolic( Environment * _environment, char * _index );
+void parser_array_index_numeric( Environment * _environment, int _index );
+void parser_array_cleanup( Environment * _environment );
+ArrayReference * parser_array_retrieve( Environment * _environment );
+
+//----------------------------------------------------------------------------
+// Other
+//----------------------------------------------------------------------------
+
+Variable * parser_adapted_numeric( Environment * _environment, int _number );
+Variable * parser_casted_numeric( Environment * _environment, VariableType _type, int _number );
+Variable * variable_by_constant( Environment * _environment, VariableType _type, int _value );
 
 #endif
