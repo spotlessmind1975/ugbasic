@@ -2306,4 +2306,88 @@ typedef struct _Blit {
 
 } Blit;
 
+/**
+ * @brief Structure of a single DATA segment
+ */
+typedef struct _DataDataSegment {
+    
+    /**
+     * Type of variables for this DATA segment.
+     */
+    VariableType type;
+
+    /**
+     * If type = VT_FLOAT, this is the relative precision.
+     */
+    FloatTypePrecision precision;
+
+    /**
+     * Absolute address of this segment (relative calculation).
+     */
+    int absoluteAddress;
+
+    /**
+     * Effective data.
+     */
+    char * data;
+
+    /**
+     * Size of data.
+     */
+    int size;
+
+    /**
+     * Link to the next DATA segment.
+     */
+    struct _DataDataSegment * next;
+
+} DataDataSegment;
+
+/**
+ * @brief Structure of DATA segments collection
+ */
+typedef struct _DataSegment {
+    
+    /**
+     * Type of variables for this DATA segment collection.
+     */
+    VariableType type;
+
+    /**
+     * Is numeric?
+     */
+    int isNumeric;
+
+    /**
+     * Name of DATA segment (used for RESTORE)
+     */
+    char * name;
+
+    /**
+     * Real name of DATA segment (used on data generation)
+     */
+    char * realName;
+
+    /**
+     * Line number for DATA segment (used for RESTORE)
+     */
+    int lineNumber;
+
+    /**
+     * Absolute address of this segment collection (relative calculation).
+     */
+    int absoluteAddress;
+
+    /**
+     * Pointer to first DATA segment.
+     */
+    DataDataSegment * data;
+
+    /**
+     * Link to the next DATA segment collection.
+     */
+    struct _DataSegment * next;
+
+} DataSegment;
+
 #endif

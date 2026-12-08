@@ -70,35 +70,6 @@
 extern int yyposno;
 
 
-typedef struct _DataDataSegment {
-    
-    VariableType type;
-    FloatTypePrecision precision;
-    int absoluteAddress;
-    char * data;
-    int size;
-
-    struct _DataDataSegment * next;
-
-} DataDataSegment;
-
-typedef struct _DataSegment {
-    
-    VariableType type;
-
-    int isNumeric;
-
-    char * name;
-    char * realName;
-    int lineNumber;
-    int absoluteAddress;
-
-    DataDataSegment * data;
-
-    struct _DataSegment * next;
-
-} DataSegment;
-
 typedef struct _Console {
 
     int id;
