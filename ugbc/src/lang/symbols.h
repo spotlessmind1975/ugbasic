@@ -1167,4 +1167,58 @@ typedef enum _ControlKey {
 
 } ControlKey;
 
+/**
+ * @brief Status of a thread
+ *
+ * This enumeration tracks the possible lifecycle states of a thread. 
+ * In ugBASIC, cooperative concurrency on resource-constrained platforms 
+ * is based on protothreads, which allow for lightweight concurrent execution 
+ * without allocating a dedicated stack for each thread. A new thread begins 
+ * in the `PROTOTHREAD_STATUS_WAITING` state and transitions to 
+ * `PROTOTHREAD_STATUS_RUNNING` when it is scheduled. During execution, it 
+ * may yield control—entering the `PROTOTHREAD_STATUS_YIELDED` state—or become 
+ * blocked in the `PROTOTHREAD_STATUS_PAUSED` state until the expected external 
+ * event occurs. Upon the natural completion of its task, it assumes the 
+ * `PROTOTHREAD_STATUS_ENDED` state; if a fatal error occurs, it transitions 
+ * to `PROTOTHREAD_STATUS_EXITED`.
+ */
+typedef enum _ProtothreadStatus {
+
+    /**
+     * Waiting to start - the thread has just been created and has not 
+     * yet begun execution.
+     */
+    PROTOTHREAD_STATUS_WAITING = 0,
+
+    /**
+     * Executing - the thread is active and is currently executing 
+     * its instructions.
+     */
+    PROTOTHREAD_STATUS_RUNNING = 1,
+
+    /**
+     * Temporarily suspended - the thread has yielded control and 
+     * is waiting to resume execution.
+     */
+    PROTOTHREAD_STATUS_YIELDED = 2,
+
+    /** 
+     * Terminated due to error - execution has stopped abnormally 
+     * due to an error.
+     */
+    PROTOTHREAD_STATUS_EXITED = 3,
+
+    /**
+     * Terminated normally - the thread has completed its execution path.
+     */
+    PROTOTHREAD_STATUS_ENDED = 4,
+
+    /**
+     * Suspended due to an external event - the thread is halted, 
+     * waiting for an external event to occur.
+     */
+    PROTOTHREAD_STATUS_PAUSED = 5
+
+} ProtothreadStatus;
+
 #endif

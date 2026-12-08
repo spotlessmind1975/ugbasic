@@ -72,13 +72,6 @@
 
 extern int yyposno;
 
-#define PROTOTHREAD_STATUS_WAITING		0
-#define PROTOTHREAD_STATUS_RUNNING		1
-#define PROTOTHREAD_STATUS_YIELDED		2
-#define PROTOTHREAD_STATUS_EXITED		3
-#define PROTOTHREAD_STATUS_ENDED		4
-#define PROTOTHREAD_STATUS_PAUSED		5
-
 #define FLAG_FLIP_X         1
 #define FLAG_FLIP_Y         2
 #define FLAG_ROLL_X         4
