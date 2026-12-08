@@ -67,31 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-typedef struct _Macro {
-
-    char * name;
-    char * parameters[MAX_TEMPORARY_STORAGE];
-    int parameterCount;
-    char * lines[MAX_TEMPORARY_STORAGE];
-    int lineCount;
-    struct _Macro * next;
-    
-} Macro;
-
-typedef struct _EmbedResult {
-
-    char * line;
-    int current;
-    int excluded[MAX_NESTED_ARRAYS];
-    int conditional;
-    Macro * macro;
-    Macro * currentMacro;
-    char * values[MAX_TEMPORARY_STORAGE];
-    int valueCount;
-    char * lines[MAX_TEMPORARY_STORAGE];
-    int lineCount;
-
-} EmbedResult;
 
 typedef struct _TileDescriptor {
 

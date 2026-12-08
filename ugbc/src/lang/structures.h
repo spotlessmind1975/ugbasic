@@ -2104,4 +2104,98 @@ typedef struct _BankAccessOptimization {
 
 } BankAccessOptimization;
 
+/**
+ * @brief Structure to store macro definitions for embedded language
+ */
+typedef struct _Macro {
+
+    /**
+     * Name of the macro.
+     */
+    char * name;
+
+    /**
+     * Name of parameters.
+     */
+    char * parameters[MAX_TEMPORARY_STORAGE];
+
+    /**
+     * Count of parameters.
+     */
+    int parameterCount;
+
+    /**
+     * Content of the macro.
+     */
+    char * lines[MAX_TEMPORARY_STORAGE];
+
+    /**
+     * Number of lines of the content macro.
+     */
+    int lineCount;
+
+    /**
+     * Link to the next macro.
+     */
+    struct _Macro * next;
+    
+} Macro;
+
+/**
+ * @brief Structure to store result of execution of embedded language
+ */
+typedef struct _EmbedResult {
+
+    /**
+     * Line examinated.
+     */
+    char * line;
+
+    /**
+     * Current line number.
+     */
+    int current;
+
+    /**
+     * Is this code excluded?
+     */
+    int excluded[MAX_NESTED_ARRAYS];
+
+    /**
+     * Is under condition?
+     */
+    int conditional;
+
+    /**
+     * List of defined macros.
+     */
+    Macro * macro;
+
+    /**
+     * Current macro under definition.
+     */
+    Macro * currentMacro;
+
+    /**
+     * Values (for macro calling).
+     */
+    char * values[MAX_TEMPORARY_STORAGE];
+
+    /**
+     * Number of values (for macro calling).
+     */
+    int valueCount;
+
+    /**
+     * Lines of code (for macro)
+     */
+    char * lines[MAX_TEMPORARY_STORAGE];
+
+    /**
+     * Numer of lines (for macro calling)
+     */
+    int lineCount;
+
+} EmbedResult;
+
 #endif
