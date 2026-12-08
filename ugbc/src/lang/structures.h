@@ -1765,4 +1765,91 @@ typedef struct _DString {
 
 } DString;
 
+/**
+ * @brief Configuration of protothreading (multithreading)
+ */
+typedef struct _ProtothreadConfig {
+
+    /**
+     * Maximum number of simultaneous threads.
+     */
+    int count;
+
+} ProtothreadConfig;
+
+/**
+ * @brief Configuration of keyboard
+ */
+typedef struct _KeyboardConfig {
+
+    /**
+     * Character expected and treated as a separator when requesting multiple values 
+     * ​​using the <b>INPUT</b> command.
+     */
+    char separator;
+
+    /**
+     * Keyboard buffer size.
+     */
+    int size;
+
+    /**
+     * Character used as a cursor.
+     */
+    char cursor;
+
+    /**
+     * Rate of repetition (in terms of ticks).
+     */
+    char rate;
+
+    /**
+     * Latency on repetition (in terms of ticks).
+     */
+    char latency;
+
+    /**
+     * Release time (in terms of ticks).
+     */
+    char release;
+
+    /**
+     * Delay time (in terms of ticks).
+     */
+    char delay;
+
+    /**
+     * Is keyboard reading sync?
+     */
+    char sync;
+
+} KeyboardConfig;
+
+/**
+ * @brief Configuration of joystick
+ */
+typedef struct _JoystickConfig {
+
+    /**
+     * Number of retries in reading.
+     */
+    int retries;
+
+    /**
+     * Must we use the TSB encoding of directions?
+     */
+    int values;
+
+    /**
+     * Is joystick reading sync?
+     */
+    int sync;
+
+    /**
+     * Is joystick not emulated?
+     */
+    int notEmulated;
+
+} JoystickConfig;
+
 #endif

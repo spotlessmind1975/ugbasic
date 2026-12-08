@@ -67,34 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-typedef struct _ProtothreadConfig {
-
-    int count;
-
-} ProtothreadConfig;
-
-typedef struct _KeyboardConfig {
-
-    char separator;
-    int size;
-    char cursor;
-    char rate;
-    char latency;
-    char release;
-    char delay;
-    char sync;
-
-} KeyboardConfig;
-
-typedef struct _JoystickConfig {
-
-    int retries;
-    int values;
-    int sync;
-    int notEmulated;
-
-} JoystickConfig;
-
 typedef struct _VestigialConfig {
 
     char screenModeUnique;
