@@ -40,6 +40,7 @@
     int suite_option_dialect( );
     int suite_option_video_output( );
     int suite_file_storage( );
+    int suite_utils( );
     
 #endif
 

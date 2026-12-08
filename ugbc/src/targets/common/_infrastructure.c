@@ -14380,26 +14380,6 @@ RGBi * palette_merge( RGBi * _palette1, int _palette1_size, RGBi * _palette2, in
 
 }
 
-/* returns true if the buffer matches a comment or and empty line */
-int assembly_line_is_a_comment( char * _buffer ) {
-    if ( ! *_buffer ) {
-        return 1;
-    }
-    if ( *_buffer == '\r' || *_buffer == '\n' ) {
-        return 1;
-    }
-    while( * _buffer ) {
-        if ( *_buffer == ' ' || *_buffer == '\t' ) { 
-            ++_buffer;
-        } else if ( *_buffer == ';' ) {
-            return 1;
-        } else {
-            return 0;
-        }
-    }
-    return 0;
-}
-
 char * strtoupper( char * _string ) {
 
     char * target = strdup( _string );
@@ -15961,31 +15941,6 @@ int procedure_exists( Environment * _environment, char * _name ) {
 
 }
 
-// Function to implement `strstr()` function
-const char* strstrcase( const char* _x, const char* _y ) {
-    int equal = 0;
-    while (*_x != '\0' && !equal) {
-        if ((*_x == *_y) ) {
-
-            int done = 0;
-            const char *cX = _x, *cY = _y;
-
-            while (*cX && *cY && !done) {
-                if (tolower(*cX) != tolower(*cY)) {
-                    done = 1;
-                } else {
-                    cX++;
-                    cY++;
-                }
-            }
-            
-            equal = (*cY == '\0');
-        }
-        _x++;
-    }
- 
-    return (*_x == '\0') ? NULL : _x;
-}
 
 const char *strrstr(const char *haystack, const char *needle)
 {

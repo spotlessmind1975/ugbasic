@@ -30,7 +30,7 @@
 
 #include "../ugbc.h"
 
- /**
+/**
  @brief Show usage and exit
  
  When using a CLI (Command Line Interface), you must pass a series of parameters (the 
