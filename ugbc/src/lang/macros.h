@@ -587,4 +587,90 @@
     }
 #endif
 
+/**
+ * @brief Macro to generate a CRITICAL message during build without parameters.
+ */
+#define CRITICALB( s ) \
+    fprintf(stderr, "CRITICAL ERROR during building of %s:\n\t%s\n", ((struct _Environment *)_environment)->sourceFileName, s ); \
+    target_cleanup( ((struct _Environment *)_environment) ); \
+    exit( EXIT_FAILURE );
+
+/**
+ * @brief Macro to generate a CRITICAL message during build with a string parameter.
+ */
+#define CRITICALB2( s, v ) \
+    fprintf(stderr, "CRITICAL ERROR during building of %s:\n\t%s (%s)\n", ((struct _Environment *)_environment)->sourceFileName, s, v ); \
+    target_cleanup( ((struct _Environment *)_environment) ); \
+    exit( EXIT_FAILURE );
+
+/**
+ * @brief Macro to generate a CRITICAL message during build with an integer parameter.
+ */
+#define CRITICALB2i( s, v ) \
+    fprintf(stderr, "CRITICAL ERROR during building of %s:\n\t%s (%d)\n", ((struct _Environment *)_environment)->sourceFileName, s, v ); \
+    target_cleanup( ((struct _Environment *)_environment) ); \
+    exit( EXIT_FAILURE );
+
+/**
+ * @brief Macro to generate a CRITICAL message during build with two string parameter.
+ */
+#define CRITICALB3( s, v1, v2 ) \
+    fprintf(stderr, "CRITICAL ERROR during building of %s:\n\t%s (%s, %s)\n", ((struct _Environment *)_environment)->sourceFileName, s, v1, v2 ); \
+    target_cleanup( ((struct _Environment *)_environment) ); \
+    exit( EXIT_FAILURE );
+
+/**
+ * @brief Macro to generate a CRITICAL message during build with two integer parameter.
+ */
+#define CRITICALB3i( s, v1, v2 ) \
+    fprintf(stderr, "CRITICAL ERROR during building of %s:\n\t%s (%s, %d)\n", ((struct _Environment *)_environment)->sourceFileName, s, v1, v2 ); \
+    target_cleanup( ((struct _Environment *)_environment) ); \
+    exit( EXIT_FAILURE );
+
+/**
+ * @brief Macro to generate a CRITICAL message during build with one string and two integer parameter.
+ */
+#define CRITICALB4si( s, v, d1, d2 ) \
+    fprintf(stderr, "CRITICAL ERROR during building of %s:\n\t%s (%s, %d, %d)\n", ((struct _Environment *)_environment)->sourceFileName, s, v, d1, d2 ); \
+    target_cleanup( ((struct _Environment *)_environment) ); \
+    exit( EXIT_FAILURE );
+
+/**
+ * @brief Macro to generate a WARNING message without parameters.
+ */
+#define WARNING( s ) \
+    if ( ((struct _Environment *)_environment)->warningsEnabled) { \
+            yywarning(_environment, s ); \
+    }
+
+/**
+ * @brief Macro to generate a WARNING message with one string parameter.
+ */
+#define WARNING2( s, v ) \
+    if ( ((struct _Environment *)_environment)->warningsEnabled) { \
+        char message[MAX_TEMPORARY_STORAGE]; \
+        sprintf(message, "%s %s", s, v); \
+        yywarning(_environment, message ); \
+    }
+
+/**
+ * @brief Macro to generate a WARNING message with one integer parameter.
+ */
+#define WARNING2i( s, v ) \
+    if ( ((struct _Environment *)_environment)->warningsEnabled) { \
+        char message[MAX_TEMPORARY_STORAGE]; \
+        sprintf(message, "%s %i", s, v); \
+        yywarning(_environment, message ); \
+    }
+
+/**
+ * @brief Macro to generate a WARNING message with two string parameters.
+ */
+#define WARNING3( s, v1, v2 ) \
+    if ( ((struct _Environment *)_environment)->warningsEnabled) { \
+        char message[MAX_TEMPORARY_STORAGE]; \
+        sprintf(message, "%s %s %s", s, v1, v2); \
+        yywarning(_environment, message ); \
+    }
+
 #endif
