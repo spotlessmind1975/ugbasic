@@ -30,6 +30,7 @@
  * implicite. Consultare la Licenza per il testo specifico che regola le
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
+extern int yyposno;
 
 typedef struct _Environment Environment;
 
