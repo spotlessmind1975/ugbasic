@@ -34,10 +34,9 @@
 extern int yyposno;
 
 void show_usage_and_exit( int _argc, char *_argv[] );
-
 int assembly_line_is_a_comment( const char * _line );
 
-const char* strstrcase( const char* _x, const char* _y );
+const char* strstrcase( const char* _haystack, const char* _needle );
 const char *strrstr(const char *haystack, const char *needle);
 char * strreplace( const char * _orig, const char * _rep, const char * _with);
 
