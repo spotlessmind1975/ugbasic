@@ -486,6 +486,11 @@
         CRITICAL_DIVISION_BY_ZERO(); \
     }
 
+/**
+ * @brief Macro to compose a "full note" starting from note and octave
+ */
+#define IMF_NOTE( o, n ) \
+    ( ( o ) * IMF_NOTE_COUNT + ( n ) )
 
 #if defined(_DEBUG)
 

@@ -53,5 +53,8 @@ void buffered_prepend_output( Environment * _environment );
 void buffered_pop_output( Environment * _environment );
 int embedparse (void *);
 int embed_scan_string (const char *);
+char * strtoupper( char * _string );
+char * basename( char * _path );
+char * strcopy( char * _dest, char * _source );
 
 #endif

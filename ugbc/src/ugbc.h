@@ -70,34 +70,6 @@
 #include "lang/errors.h"
 #include "lang/warnings.h"
 
-
-#define IMF_NOTE_C                                   0x00
-#define IMF_NOTE_CH                                  0x01
-#define IMF_NOTE_D                                   0x02
-#define IMF_NOTE_DH                                  0x03
-#define IMF_NOTE_E                                   0x04
-#define IMF_NOTE_F                                   0x05
-#define IMF_NOTE_FH                                  0x06
-#define IMF_NOTE_G                                   0x07
-#define IMF_NOTE_GH                                  0x08
-#define IMF_NOTE_A                                   0x09
-#define IMF_NOTE_AH                                  0x0A
-#define IMF_NOTE_B                                   0x0B
-#define IMF_NOTE_COUNT                               0x0C
-
-#define IMF_OCTAVE_0                                 0x00
-#define IMF_OCTAVE_1                                 0x01
-#define IMF_OCTAVE_2                                 0x02
-#define IMF_OCTAVE_3                                 0x03
-#define IMF_OCTAVE_4                                 0x04
-#define IMF_OCTAVE_5                                 0x05
-#define IMF_OCTAVE_6                                 0x06
-#define IMF_OCTAVE_7                                 0x07
-#define IMF_OCTAVE_8                                 0x08
-#define IMF_OCTAVE_9                                 0x09
-
-#define IMF_NOTE( o, n )                                ( ( o ) * IMF_NOTE_COUNT + ( n ) )
-
 #define DOJO_CMD_PING                                0x00
 #define DOJO_CMD_CREATE_PORT                         0x01
 #define DOJO_CMD_OPEN_PORT                           0x02
@@ -105,11 +77,6 @@
 #define DOJO_CMD_PUT_MESSAGE                         0x04
 #define DOJO_CMD_PEEK_MESSAGE                        0x05
 #define DOJO_CMD_GET_MESSAGE                         0x06
-
-
-char * strtoupper( char * _string );
-char * basename( char * _path );
-char * strcopy( char * _dest, char * _source );
 
 #define BUILD_CHECK_FILETYPE(_environment, _filetype) \
     if ( _environment->outputFileType != _filetype ) { \

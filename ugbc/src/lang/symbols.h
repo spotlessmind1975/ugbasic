@@ -1452,4 +1452,43 @@ typedef enum _InstrumentType {
 
 } InstrumentType;
 
+/**
+ * @brief Types of notes
+ */
+typedef enum _NoteType {
+
+    IMF_NOTE_C      = 0x00,
+    IMF_NOTE_CH     = 0x01,
+    IMF_NOTE_D      = 0x02,
+    IMF_NOTE_DH     = 0x03,
+    IMF_NOTE_E      = 0x04,
+    IMF_NOTE_F      = 0x05,
+    IMF_NOTE_FH     = 0x06,
+    IMF_NOTE_G      = 0x07,
+    IMF_NOTE_GH     = 0x08,
+    IMF_NOTE_A      = 0x09,
+    IMF_NOTE_AH     = 0x0A,
+    IMF_NOTE_B      = 0x0B,
+    IMF_NOTE_COUNT  = 0x0C
+
+} NoteType;
+
+/**
+ * @brief Types of octave
+ */
+typedef enum _OctaveType {
+
+    IMF_OCTAVE_0    = 0x00,
+    IMF_OCTAVE_1    = 0x01,
+    IMF_OCTAVE_2    = 0x02,
+    IMF_OCTAVE_3    = 0x03,
+    IMF_OCTAVE_4    = 0x04,
+    IMF_OCTAVE_5    = 0x05,
+    IMF_OCTAVE_6    = 0x06,
+    IMF_OCTAVE_7    = 0x07,
+    IMF_OCTAVE_8    = 0x08,
+    IMF_OCTAVE_9    = 0x09
+
+} OctaveType;
+
 #endif
