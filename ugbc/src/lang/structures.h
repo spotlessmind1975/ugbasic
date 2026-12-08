@@ -82,7 +82,7 @@ typedef struct _Bank {
     int baseAddress;
 
     /** 
-     *  This field contains the actual buffer of bytes written to the bank. */
+     *   the actual buffer of bytes written to the bank. */
     char * data;
 
     /** 
@@ -722,7 +722,7 @@ typedef struct _Label {
 
 
 /**
- * @brief Structure of a floating data type
+ * @brief Configuration of floating data type
  */
 typedef struct _FloatType {
 
@@ -2519,5 +2519,1516 @@ typedef struct _NumberConfig {
     int maxDigits;
 
 } NumberConfig;
+
+/**
+ * @brief Structure of compilation environment
+ * 
+ * This structure represents the entire compilation context for an ugBASIC source file 
+ * throughout the processes of syntax tree traversal, symbol resolution, resource 
+ * management, and code emission. Rather than relying on scattered global variables,
+ * the compiler consolidates hundreds of state fields into a single `Environment` 
+ * instance, which is then passed as the first parameter to internal functions.
+ * Each field reflects the current state at a specific point during analysis or 
+ * code generation (visible symbols, constants, labels, variables, user-defined 
+ * types, memory areas, graphical resources, active options, counters, or status 
+ * flags). Passing an `Environment *` as the first argument 
+ * makes it explicit which functions read or modify the compilation state, and 
+ * ensures a consistent signature for compiler routines. By encapsulating the 
+ * state within an `Environment` instance—rather than using static global 
+ * variables—multiple compilations can be performed sequentially with isolated 
+ * states. This allows for clean restarts or handling within multiple/reentrant 
+ * contexts (such as nested compilations, file inclusions/sub-compilations, or 
+ * concurrent tests) without cross-contamination.
+ */
+typedef struct _Environment {
+
+    /**
+     * The name of the ugBASIC source file being compiled
+     * (extension: *.bas ).
+     */
+    char * sourceFileName;
+
+    /**
+     * The name of the assembly file generated
+     * (extension: *.asm ).
+     */
+    char * asmFileName;
+
+    /**
+     * The name of the executable file generated.
+     * (extension: it depends on target and output format ).
+     */
+    char * exeFileName;
+
+    /**
+     * The name of the linker file generated
+     * (extension: *.cfg, valid only for 6502 based targets ).
+     */
+    char * configurationFileName;
+
+    /**
+     * The name of the debugger file generated
+     * (extension: *.lb2, valid only for 6502 based targets ).
+     */
+    char * debuggerLabelsFileName;
+
+    /**
+     * The name of the listing file generated
+     * (extension: *.lst ).
+     */
+    char * listingFileName;
+
+    /**
+     * The name of the profile file generated
+     * (extension: *.profile ).
+     */
+    char * profileFileName;
+
+    /**
+     * The name of the executer (for profiling).
+     */
+    char * executerFileName;
+
+    /**
+     * The name of the ugBASIC compiler.
+     */
+    char * compilerFileName;
+
+    /**
+     * The name of Windows' shell (cmd.exe),
+     * unused under Linux.
+     */
+    char * cmdFileName;
+
+    /**
+     * The name of the app maker program.
+     */
+    char * appMakerFileName;
+
+    /**
+     * The name of the decb program.
+     */
+    char * decbFileName;
+
+    /**
+     * The name of the dir2atr program.
+     */
+    char * dir2atrFileName;
+
+    /**
+     * The name of the dsktools program.
+     */
+    char * dsktoolsFileName;
+
+    /**
+     * The name of the aslinker program.
+     */
+    char * asLinkerFileName;
+
+    /**
+     * The name of the additional information file generated
+     * (extension: *.info ).
+     */
+    char * additionalInfoFileName;
+
+    /**
+     * The name of the aslinker program.
+     */
+    char * temporaryPath;
+
+    /**
+     * 
+     */
+    int analysis;
+
+    /**
+     * Maximum number of cycles for peep hole optimizations (0 = disable)
+     */
+    int peepholeOptimizationLimit;
+
+    /**
+     * Maximum number of cycles for profiling.
+     */
+    int profileCycles;
+
+    /**
+     * Enable the visualization of warnings during compilation.
+     */
+    int warningsEnabled;
+
+    /**
+     * Enable the installation of chain tool.
+     */
+    int installChainTool;
+
+    /**
+     * List of embedded methods
+     */
+    Embedded embedded;
+
+    /**
+     * Stats about usage of embedded methods
+     */
+    Embedded embeddedStats;
+
+    /**
+     * Configuration of float type.
+     */
+    FloatType floatType;
+
+    /**
+     * Configuration of dynamic strings.
+     */
+    DString dstring;
+
+    /**
+     * Configuration of NUMBER data type.
+     */
+    NumberConfig numberConfig;
+
+    /**
+     * Configuration of font.
+     */
+    FontConfig fontConfig;
+
+    /**
+     * Configuration of audio output.
+     */
+    AudioConfig audioConfig;
+
+    /**
+     * Configuration of multiplexed sprites.
+     */
+    MultiplexingSpriteConfig multiplexingSpriteConfig;
+
+    /**
+     * Configuration of protothreading.
+     */
+    ProtothreadConfig protothreadConfig;
+
+    /**
+     * Configuration of keyboard.
+     */
+    KeyboardConfig keyboardConfig;
+
+    /**
+     * Configuration of joytick.
+     */
+    JoystickConfig joystickConfig;
+
+    /**
+     * Configuration of special behaviours.
+     */
+    VestigialConfig vestigialConfig;
+
+    /**
+     * Last result of embedded parser.
+     */
+    EmbedResult embedResult;
+
+    /**
+     * Type of output. 
+     */
+    OutputFileType outputFileType;
+
+    /*
+     * Must variables be explicitly defined?
+     */
+    int optionExplicit;
+
+    /*
+     * Does program end with a return to the operating system?
+     */
+    int finalReturn;
+
+    /*
+     * Has graphical operation to be clipped?
+     */
+    int optionClip;
+
+    /*
+     * Has read operation to be safe?
+     */
+    int optionReadSafe;
+
+    /**
+     * List of blit definitions.
+     */
+    Blit blit;
+
+    /**
+     * Precalculated blit (AND).
+     */
+    char * blitAND;
+
+    /**
+     * Precalculated blit (OR).
+     */
+    char * blitOR;
+
+    /**
+     * Precalculated blit (NOT).
+     */
+    char * blitNOT;
+     
+    /**
+     * Current line parsed.
+     */
+    char * parsedLine;
+
+    /**
+     * Last unique identification number 
+     * (used for temporary variables and labels)
+     */
+    int uniqueId;
+
+    /**
+     * Last unique identification number 
+     * (used for image and file resources)
+     */
+    int uniqueResourceId;
+
+    /**
+     * List of available screen modes using the current video chipset.
+     */
+    ScreenMode * screenModes;
+
+    /**
+     * List of defined storages.
+     */
+    Storage * storage;
+
+    /**
+     * Pointer to the current storage
+     */
+    Storage * currentStorage;
+
+    /**
+     * Pointer to the current file storage.
+     */
+    FileStorage * currentFileStorage;
+
+    /**
+     * List of user defined types.
+     */
+    Type * types;
+
+    /**
+     * Pointer to the current user defined type.
+     */
+    Type * currentType;
+
+    /**
+     * List of defined labels.
+     */
+    Label * labels;
+
+    /**
+     * List of referred labels.
+     */
+    Label * referredLabels;
+
+    /*
+     * List of stored labels
+     */
+    Label * storedLabels;
+
+    /**
+     * Is DATA used?
+     */
+    int dataNeeded;
+
+    /**
+     * Is LINE used?
+     */
+    int lineNeeded;
+
+    /**
+     * Is RLE compression enabled?
+     */
+    int enableRle;
+    
+    /**
+     * Effective address of SPRITE graphical data.
+     */
+    int mspriteMsbokAddress;
+
+    /**
+     * Current SL at compile time.
+     */
+    int currentSl;
+    
+    /**
+     * List of dataSegments.
+     */
+    DataSegment * dataSegment;
+
+    /**
+     * Is RESTORE with dynamic expression used?
+     */
+    int restoreDynamic;
+
+    /**
+     * Is READ used?
+     */
+    int readDataUsed;
+
+    /**
+     * Last defined label (if alphabetical)
+     */
+    char * lastDefinedLabel;
+
+    /**
+     * Last defined label (if numeric)
+     */
+    int lastDefinedLabelNumeric;
+
+    /**
+     * Is last label numeric?
+     */
+    int lastDefinedLabelIsNumeric;
+
+    /**
+     * List of temporary (and not reusable) variables.
+     */
+    Variable * tempResidentVariables;
+
+    /**
+     * Current procedure (for temporary variables),
+     * 0 = main program
+     */
+    int currentProcedure;
+    
+    /**
+     * List of temporary (and reusable) variables (per procedure).
+     */
+    Variable * tempVariables[MAX_PROCEDURES];
+
+    /**
+     * List of constants defined in the program.
+     */
+    Constant * constants;
+
+    /**
+     * List of (global) variables defined in the program.
+     */
+    Variable * variables;
+
+    /**
+     * List of procedures defined in the program.
+     */
+    Procedure * procedures;
+
+    /**
+     * List of (local) variables, defined in the procedure.
+     */
+    Variable * procedureVariables;
+
+    /**
+     * List of patterns for GLOBAL / SHARED variables
+     */
+    Pattern * globalVariablePatterns;
+
+    /**
+     * List of loaded files
+     */
+    LoadedFile * loadedFiles;
+
+    /**
+     * List of strings
+     */
+    StaticString * strings;
+
+    /**
+     * Has a BEGIN GAME LOOP...END GAME LOOP instruction ?
+     */
+    int hasGameLoop;
+
+    /**
+     * Has a RUN PARALLEL instruction?
+     */
+    int runParallel;
+
+    /**
+     * Has a CGOTO instruction?
+     */
+    int hasCGoto;
+
+    /**
+     * Does the program need a BITMASK/BITMASKN temporary variable?
+     */
+    int bitmaskNeeded;
+
+    /**
+     * List of (currently opened) conditionals.
+     */
+    Conditional * conditionals;
+
+    /**
+     * List of (currently opened) loops.
+     */
+    Loop * loops;
+
+    /**
+     * Memory areas available for the specific platform
+     */
+    MemoryArea * memoryAreas;
+
+   /**
+    * Disable direct assignment to memory area.
+    */
+    int disableMemoryAreas;
+    
+    /**
+     * Current graphical mode
+     */
+    int currentMode;
+
+    /**
+     * Current bitwidth for current mode
+     */
+    int currentModeBW;
+
+    /**
+     * Current tile / bitmap mode
+     */
+    int currentTileMode;
+
+    /**
+     * Current RGB converter
+     */
+    RgbConverterFunction currentRgbConverterFunction;
+
+    /**
+     * Has ugBASIC to check boundaries?
+     */
+    int checkBoundary;
+    
+    /**
+     * Temporary storage for array definition
+     */
+    int arrayDimensions;
+
+    /**
+     * Temporary storage for array definition
+     */
+    int arrayDimensionsEach[MAX_ARRAY_DIMENSIONS];
+
+    /**
+     * Actual index of nested array access
+     */
+    int arrayNestedIndex;
+
+    /**
+     * Temporary storage for array access
+     */
+    int arrayIndexes[MAX_NESTED_ARRAYS];
+
+    /**
+     * Temporary storage for array access
+     */
+    char * arrayIndexesEach[MAX_NESTED_ARRAYS][MAX_ARRAY_DIMENSIONS];
+
+    /**
+     * Temporary storage for array access (using constants)
+     */
+    int arrayIndexesDirectEach[MAX_NESTED_ARRAYS][MAX_ARRAY_DIMENSIONS];
+
+    /**
+     * Temporary storage for current array
+     */
+    Variable * currentArray;
+
+    /**
+     * Temporary storage for current sprite
+     */
+    char * currentSprite;
+
+    /**
+     * Temporary storage for current sprite number
+     */
+    int currentSpriteNumber;
+
+    /**
+     * Temporary storage for lower limit
+     */
+    char * lowerLimit;
+
+    /**
+     * Temporary storage for upper limit
+     */
+    char * upperLimit;
+
+    /**
+     * Has ugBASIC to CLAMP boundaries when using ADD with limits?
+     */
+    int clamp;
+
+    /**
+     * Current procedure
+     */
+    char * procedureName;
+
+    /**
+     * Temporary storage for address
+     */
+    int address;
+
+    /**
+     * Temporary storage for parameters definition
+     */
+    int parameters;
+
+    /**
+     * Temporary storage for parameters definition
+     */
+    char * parametersEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) asmio
+     */
+    int parametersAsmioEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for parameters definition
+     */
+    VariableType parametersTypeEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) direct value
+     */
+    int parametersValueEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) return definition
+     */
+    int returns;
+
+    /**
+     * Temporary storage for (cpu) return
+     */
+    char * returnsEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) asmio return
+     */
+    int returnsAsmioEach[MAX_PARAMETERS];
+
+    /**
+     * Temporary storage for (cpu) asmio definition
+     */
+    VariableType returnsTypeEach[MAX_PARAMETERS];
+
+    /**
+     * Is the current procedure PARALLEL?
+     */
+    int protothread;
+
+    /**
+     * Has the program at least one parallel procedure?
+     */
+    int anyProtothread;
+
+    /**
+     * Reached protothread yield step for current PARALLEL procedure.
+     */
+    int protothreadStep;
+    
+    /**
+     * Is protothreading forbidden?
+     */
+    int protothreadForbid;
+
+    /**
+     * Current data type for DATA element.
+     */
+    VariableType dataDataType;
+
+    /**
+     * Screen width in pixels (statically determined)
+     */
+    int screenWidth;
+
+    /**
+     * Screen height in pixels (statically determined)
+     */
+    int screenHeight;
+
+    /**
+     * Screen shades (statically determined)
+     */
+    int screenShades;
+
+    /**
+     * Screen colors (statically determined)
+     */
+    int screenColors;
+
+    /**
+     * Number of tiles accessible.
+     */
+    int screenTiles;
+
+    /**
+     * Screen width in characters (statically determined)
+     */
+    int screenTilesWidth;
+
+    /**
+     * Screen height in characters (statically determined)
+     */
+    int screenTilesHeight;
+
+    /**
+     * Console width in characters (statically determined)
+     */
+    int consoleTilesWidth;
+
+    /**
+     * Console height in characters (statically determined)
+     */
+    int consoleTilesHeight;
+
+    /**
+     * Font width in pixels (statically determined)
+     */
+    int fontWidth;
+
+    /**
+     * Font height in pixels (statically determined)
+     */
+    int fontHeight;
+
+    /*
+     * Active console.
+     */
+    Console activeConsole;
+
+    /*
+     * Set of consoles.
+     * Additional for internal usage of ugBASIC
+     */
+    Console consoles[MAX_CONSOLES];
+
+    /**
+     * Deployed modules.
+     */
+    Deployed deployed;
+
+    /**
+     * Are stats for embedded modules enabled?
+     */
+
+    int embeddedStatsEnabled;
+
+    /**
+     * Is the PROCEDURE empty, i.e. not for current target?
+     */
+    int emptyProcedure;
+
+    /**
+     * List of offset table to generate.
+     */
+    Offsetting * offsetting;
+
+    /**
+     * Current descriptors for tiles.
+     */
+    TileDescriptors * descriptors;
+
+    /**
+     * Actual number of tilesets defined
+     */
+    int tilesetCount;
+
+    /**
+     * Data of each tileset
+     */
+    TileDescriptors * tilesets[MAX_TILESETS];
+
+    /**
+     * Is BANKED LOAD by default?
+     */
+    int bankedLoadDefault;
+    
+    /**
+     * Default type for variables.
+     */
+    VariableType defaultVariableType;
+
+    /**
+     * Is CALL considered as GOTO?
+     */
+    int optionCallAsGoto;
+
+    /**
+     * Is EXEC considered as GOSUB?
+     */
+    int optionExecAsGosub;
+
+    /**
+     * Is CENTER followed by a new line?
+     */
+    int centerWithoutNewLine;
+    
+    /**
+     * Is color implicit scheme enabled?
+     */
+    int colorImplicit;
+
+    /**
+     * On video chipset with multiple, alternative,
+     * palettes, this is the selected palette.
+     */
+    int paletteSelected;
+
+    /**
+     * Current palette index.
+     */
+    int paletteIndex;
+
+    /**
+     * Is the program compiled for 10-liner competition?
+     */
+    int tenLinerRulesEnforced;
+
+    /**
+     * Is running in sandbox?
+     */
+    int sandbox;
+
+    /**
+     * Is double buffering enabled?
+     */
+    int doubleBufferEnabled;
+
+    /*
+     * Gamma correction to be used.
+     */
+    GammaCorrection gammaCorrection;
+
+    /*
+     * List of available expansions memory banks.
+     */
+    Bank * expansionBanks;
+
+    /*
+     * Max size of a single block allocated
+     */
+    int maxExpansionBankSize[MAX_RESIDENT_SHAREDS];
+
+    /*
+     * Number of assembly lines produced until now.
+     */
+    int producedAssemblyLines;
+
+    /*
+     * Number of assembly lines produced until the previous step.
+     */
+    int previousProducedAssemblyLines;
+
+    /*
+     * Current source line analyzed by peephole optimizer.
+     */
+    int currentSourceLineAnalyzed;
+
+    /*
+     * Number of assembly lines removed for currentSourceLine.
+     */
+    int removedAssemblyLines;
+
+    /*
+     * Number of bytes produced for currentSourceLine
+     */
+    int bytesProduced;
+
+    /*
+     * Origin is used
+     */
+    int originUsed;
+
+    /*
+     * Origin's abscissa
+     */
+    int originX;
+
+    /*
+     * Origin's ordinate
+     */
+    int originY;
+
+    /*
+     * Origin axis ordinate
+     */
+    int originYDirection;
+
+    /*
+     * Resolution's used
+     */
+    int resolutionUsed;
+
+    /*
+     * Resolution's abscissa
+     */
+    int resolutionX;
+
+    /*
+     * Resolution's ordinate
+     */
+    int resolutionY;
+
+    /*
+     * Slice image starting X
+     */
+    char * sliceImageX;
+
+    /*
+     * Slice image starting y
+     */
+    char * sliceImageY;
+
+    /**
+     * Is default data type unsigned?
+     */
+    int defaultUnsignedType;
+
+    /**
+     * Is default data type narrow?
+     */
+    int defaultNarrowType;
+
+    /**
+     * Is image height free to be assigned?
+     */
+    int freeImageHeight;
+    
+    /**
+     * Is image width free to be assigned?
+     */
+    int freeImageWidth;
+
+    /*
+     * Assembly deferred code generated.
+     */
+    char *deferredEmbedded[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Assembly deferred code generated size.
+     */
+    int deferredEmbeddedSize[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Temporary storage for thread identifiers.
+     */
+    char * threadIdentifier[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Last used thread identifier.
+     */
+    int lastThreadIdentifierUsed;
+
+    /*
+     * Temporary storage for note definition.
+     */
+    char * soundNote[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Temporary storage for note definition.
+     */
+    int soundNoteValue[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Temporary storage for sound duration..
+     */
+    char * soundDuration[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Temporary storage for sound duration..
+     */
+    int soundDurationValue[MAX_TEMPORARY_STORAGE];
+
+    /*
+     * Last duration of note.
+     */
+    int lastSoundNoteDuration;
+
+    /*
+     * Is at least one note duration given as symbolic value?
+     */
+    int atLeastOneSoundNoteDurationSymbolic;
+
+    /*
+     * Starting address of frame buffer
+     */
+    int frameBufferStart;
+
+    /*
+     * Starting address of auxiliary frame buffer
+     */
+    int frameBufferStart2;
+
+    /**
+     * Is the INPUT inside a LINE INPUT command?
+     */
+    int lineInput;
+    
+    /**
+     * Is KEY PRESS SYNC?    
+     */
+    int keyPressDutyCycle;
+
+    /**
+     * Temporary storage for frame width.
+     */
+    int frameWidth;
+
+    /**
+     * Temporary storage for frame height.
+     */
+    int frameHeight;
+
+    /**
+     * Temporary storage for frame offset X.
+     */
+    int frameOffsetX;
+
+    /**
+     * Temporary storage for frame offset Y.
+     */
+    int frameOffsetY;
+
+    /**
+     * Temporary storage for frame origin X.
+     */
+    int frameOriginX;
+
+    /**
+     * Temporary storage for frame origin Y.
+     */
+    int frameOriginY;
+
+    /**
+     * Position of the next bit allocable.
+     */
+    int bitPosition;
+
+    /**
+     * Position of the next byte allocable.
+     */
+    int bitByte;
+
+    /**
+     * Is SYS on a SYSTEM CALL used?
+     */
+    int sysCallUsed;
+
+    /**
+     * Size of the paint bucket
+     */
+    int paintBucketSize;
+
+    /**
+     * Is compression forbidden?
+     */
+    int compressionForbidden;
+
+    /**
+     * Size of the resident RAM.
+     */
+    int ramSize;
+
+    /**
+     * Is output file showed during execution?
+     */
+    int outputGeneratedFiles;
+
+    /**
+     * List of hardware configuration parameters.
+     */
+    OptionParameterValue    * optionParameters;
+
+    /**
+     * List of configuration parameters.
+     */
+    ConfigureParameters     configureParameters;
+
+    /**
+     * Program's options.
+     */
+    Program program;
+
+    /**
+     * Current selected dialect.
+     */
+    Dialect dialect;
+
+    /**
+     * Has CLS been called once?
+     */
+    int clsCalledOnce;
+
+    /**
+     * Is CLS implemented using a slow (but more compatible) alghoritm?
+     */
+    int clsSlow;
+
+    /**
+     * Is full support for keyboard required?
+     */
+    int keyboardFullSupport;
+
+    /**
+     * Current value for X if not given.
+     */
+    char * optionalX;
+
+    /**
+     * Current value for Y if not given.
+     */
+    char * optionalY;
+
+    /**
+     * Is resident overlay detection enabled?
+     */
+    int residentDetectionEnabled;
+
+    /**
+     * Is automatic removal of comments enabled?
+     */
+    int removeComments;
+
+    /**
+     * Current animation type.
+     */
+    AnimationType animationType;
+
+    /**
+     * Current animation delay.
+     */
+    int animationDelay;
+
+    /**
+     * Current animation ease in frames.
+     */
+    int animationEaseInFrames;
+
+    /**
+     * Current animation ease in delay.
+     */
+    int animationEaseInDelay;
+
+    /**
+     * Current animation ease out frames.
+     */
+    int animationEaseOutFrames;
+
+    /**
+     * Current animation ease out delay.
+     */
+    int animationEaseOutDelay;
+
+    /**
+     * Current animation next with ease in.
+     */
+    int animationNextWithEaseIn;
+
+    /**
+     * Current animation wait vertical blank.
+     */
+    int animationWaitVbl;
+
+    /**
+     * Current animation preserve background.
+     */
+    int animationPreserveBackground;
+
+    /**
+     * Current animation reverse.
+     */
+    int animationReverse;
+
+    /**
+     * Current movement delay.
+     */
+    int movementDelay;
+
+    /**
+     * Current movement delta X.
+     */
+    int movementDeltaX;
+
+    /**
+     * Current movement delta Y.
+     */
+    int movementDeltaY;
+
+    /**
+     * Should MID replaced?
+     */
+    int midReplace;
+
+    /**
+     * Should LEFT replaced?
+     */
+    int leftReplace;
+
+    /**
+     * List of loaded SID files.
+     */
+    SIDFILE * sidFiles;
+
+    /**
+     * Address of SID relocation.
+     */
+    int sidRelocAddress;
+
+    /**
+     * Default value for PEN color.
+     */
+    int defaultPenColor;
+
+    /**
+     * Default value for PAPER color.
+     */
+    int defaultPaperColor;
+
+    /**
+     * Is GRAPHICS behaviour similar to ATARI BASIC?
+     */
+    int graphicsAtariBasicEnabled;
+
+    /**
+     * Is left margin behaviour similar to ATARI BASIC?
+     */
+    int lmarginAtariBasicEnabled;
+
+    /**
+     * Is vertical overlap required during scrolling?
+     */
+    int verticalOverlapRequired;
+
+    /**
+     * Is horizontal overlap required during scrolling?
+     */
+    int horizontalOverlapRequired;
+
+    /**
+     * Current scale X.
+     */
+    int scaleX;
+
+    /**
+     * Current scale Y.
+     */
+    int scaleY;
+
+    /**
+     * Current offset X.
+     */
+    int offsetX;
+
+    /**
+     * Current offset Y.
+     */
+    int offsetY;
+
+    /**
+     * Default array size, if missing.
+     */
+    int defaultArraySize;
+
+    /**
+     * Should DRAW command use TSB syntax?
+     */
+    int drawUsingTsbSyntax;
+
+    /**
+     * Should DOJO work directly over FujiNet?
+     */
+    int dojoOnFujiNet;
+
+    /**
+     * Should DOJO work directly over virtualized FujiNet?
+     */
+    int dojoOnVirtualizedFujiNet;
+
+    /**
+     * Is RANDOMIZE TIMER called at least once?
+     */
+    int randomizeTimerCalled;
+
+    /**
+     * Current DOJO channel name.
+     */
+    char * dojoChannelName;
+
+    /**
+     * Current DOJO object name..
+     */
+    char * dojoObjectName;
+
+    /**
+     * Current TRAVEL X.
+     */
+    char * travelX;
+
+    /**
+     * Current TRAVEL XF.
+     */
+    char * travelXF;
+
+    /**
+     * Current array reference for TRAVEL X.
+     */
+    ArrayReference * travelXAR;
+
+    /**
+     * Current TRAVEL Y.
+     */
+    char * travelY;
+
+    /**
+     * Current TRAVEL YF.
+     */
+    char * travelYF;
+
+    /**
+     * Current array reference for TRAVEL Y.
+     */
+    ArrayReference * travelYAR;
+
+    /**
+     * Is transparency used at least once?
+     */
+    int transparencyUsed;
+
+    /**
+     * Is transparency coarse required?
+     */
+    int transparencyCoarse;
+
+    /**
+     * Current expression.
+     */
+    char * currentExpression;
+
+    /**
+     * Current field name.
+     */
+    char * currentFieldName;
+
+    /**
+     * Current field of user defined type.
+     */
+    Field * currentField;
+
+    /**
+     * Current fields values.
+     */
+    Constant * currentFieldsValues;
+
+    /**
+     * CPU optimization configuration.
+     */
+    CpuOptimization cpuOptimization;
+
+    /**
+     * Bank access optimization configuration.
+     */
+    BankAccessOptimization bankAccessOptimization;
+
+    /**
+     * Should PUT IMAGE using IMAGEREF check for validity at each execution?
+     */
+    int putImageRefUnsafe;
+
+    /**
+     * Should PRINT avoid conflicts with IRQ?
+     */
+    int printSafe;
+
+    /**
+     * Should PRINT use the RAW version?
+     */
+    int printRaw;
+
+
+    /**
+     * Should PUT IMAGE avoid conflicts with IRQ?
+     */
+    int putImageSafe;
+
+    /**
+     * Should GET IMAGE avoid conflicts with IRQ?
+     */
+    int getImageSafe;
+
+    /**
+     * Last absolute address for a DATA section.
+     */
+    int dataLastAbsoluteAddress;
+
+    /**
+     * Are we inside a COPPER list definition?
+     */
+    int insideCopperList;
+
+    /**
+     * List of COPPER lists.
+     */
+    CopperList * copperList;
+
+    /**
+     * Variable used for FLASH command.
+     */
+    char * flashVars[128];
+
+    /**
+     * Index for FLASH command.
+     */
+    int flashVarsIndex;
+
+    /**
+     * Is CHAIN used?
+     */
+    int chainUsed;
+
+    /**
+     * Current max identification for STRIP.
+     */
+    int currentStripMaxId;
+
+    /**
+     * Current defined STRIP.
+     */
+    Strip   *   currentStrip;
+
+    /**
+     * Is GPRINT implemented with inline implementation?
+     */
+    int gprintInline;
+    
+    /**
+     * CPU stack size.
+     */
+    int stackSize;
+
+    /**
+     * Starting address for CPU stack
+     */
+    int stackStartAddress;
+
+    /**
+     * Is CONSOLE dynamic?
+     */
+    int dynamicConsole;
+
+    /**
+     * Is horizontal scrolling enabled?
+     */
+    int horizontalScrollOff;
+
+    /**
+     * Current number of frames for MOVIE data type.
+     */
+    int movieFilenamesCount;
+
+    /**
+     * Current file names for each frame for MOVIE data type.
+     */
+    char * movieFilenames[ MAX_MOVIE_FILENAMES ];
+
+    /**
+     * Size of MSC1 dictionary.
+     */
+    int msc1DictionarySize;
+    
+    /**
+     * Is TIMER used?
+     */
+    int timerUsed;
+    
+    /**
+     * Is EMPTY TILE used?
+     */
+    int emptyTileUsed;
+
+    /**
+     * Is PALETTE used?
+     */
+    int paletteNeeded;
+
+    /**
+     * Is customer IRQ used?
+     */
+    int customIrqNeeded;
+
+    /**
+     * Declared VIDEO OUTPUT standard.
+     */
+    VideoOutputStandard videoOutputStandard;
+
+    /**
+     * Is TICKS PER SECOND used?
+     */
+    int ticksPerSecondUsed;
+
+    /**
+     * Is CLEAR used?
+     */
+    int clearUsed;
+
+    /**
+     * Is WAIT VBL used?
+     */
+    int waitVblUsed;
+
+    /**
+     * Is CONSOLE used?
+     */
+    int consoleUsed;
+
+    /**
+     * Handle to the file opened to write the ASM source (*.asm).
+     */
+    FILE * asmFile;
+
+    /**
+     * Handle to the file opened to write the linker configuration file (*.cfg).
+     */
+    FILE * configurationFile;
+
+    /**
+     * Handle to the file opened to write the list of labels (*.lb2).
+     */
+    FILE * debuggerLabelsFile;
+
+    /**
+     * Handle to the file opened to write the assembly listing.
+     */
+    FILE * listingFile;
+
+    /**
+     * Handle to the file opened to write the number of assembly lines 
+     * for each ugBASIC line.
+     */
+    FILE * additionalInfoFile;
+
+    /**
+     * Current buffer used for output.
+     */
+    int currentBufferOutput;
+
+    /**
+     * Buffered output content
+     */
+    char * bufferOutput[MAX_BUFFERED_OUTPUT];
+
+    /**
+     * Buffered output size
+     */
+    int bufferOutputSize[MAX_BUFFERED_OUTPUT];
+
+} Environment;
 
 #endif
