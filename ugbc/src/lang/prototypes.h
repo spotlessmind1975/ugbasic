@@ -50,5 +50,7 @@ void buffered_push_output( Environment * _environment );
 void buffered_output( Environment * _environment, FILE * _stream );
 void buffered_prepend_output( Environment * _environment );
 void buffered_pop_output( Environment * _environment );
+int embedparse (void *);
+int embed_scan_string (const char *);
 
 #endif

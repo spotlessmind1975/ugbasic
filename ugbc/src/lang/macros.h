@@ -908,4 +908,390 @@
             fputs("\n", ((Environment *)_environment)->configurationFile); \
     }
 
+/** 
+ * @brief Macro to output an entire file directly.
+ */
+#define outfile0(f)     \
+    { \
+        FILE * fh = fopen( f, "rt" ); \
+        if ( fh ) { \
+            char line[MAX_TEMPORARY_STORAGE]; \
+            while( ! feof( fh ) ) { \
+                if ( fgets( line, MAX_TEMPORARY_STORAGE, fh ) ) { \
+                    buffered_fputs(((Environment *)_environment), line, ((Environment *)_environment)->asmFile); \
+                    ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( line ) ? 0 : 1; \
+                } \
+            } \
+            fclose( fh ); \
+            buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
+        } else { \
+            CRITICAL2("Unable to include ugbasic system file", f ); \
+        } \
+    } 
+
+/** 
+ * @brief Macro to output an embedded file directly.
+ */
+#define outembedded0(e)     \
+     { \
+        char * parsed = malloc( (8*e##_len) + 1 ); \
+        memset( parsed, 0, (8*e##_len) + 1 ); \
+        char * tmp = malloc( e##_len + 1 ); \
+        memset( tmp, 0, e##_len + 1 ); \
+        memcpy( tmp, e, e##_len ); \
+        char * line = strtok( tmp, "\x0a" ); \
+        while( line ) { \
+            _environment->embedResult.line = line; \
+            _environment->embedResult.conditional = 0; \
+            _environment->embedResult.lineCount = 0; \
+            embed_scan_string( line ); \
+            embedparse(_environment); \
+            if ( ! _environment->embedResult.conditional ) { \
+                int i; \
+                for( i=0; i<_environment->embedResult.current; ++i ) { \
+                    if ( _environment->embedResult.excluded[i] ) \
+                        break; \
+                } \
+                if ( i>= _environment->embedResult.current ) { \
+                    if ( _environment->embedResult.lineCount ) { \
+                        int j=0; \
+                        for( j=0; j<_environment->embedResult.lineCount; ++j ) { \
+                            strcat( parsed, _environment->embedResult.lines[j] ); \
+                            strcat( parsed, "\x0a" ); \
+                            ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( _environment->embedResult.lines[j] ) ? 0 : 1; \
+                        } \
+                    } else { \
+                        strcat( parsed, line ); \
+                        strcat( parsed, "\x0a" ); \
+                        ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( line ) ? 0 : 1; \
+                    } \
+                } \
+            } \
+            line = strtok( NULL, "\x0a" ); \
+        } \
+        if ( _environment->embedResult.current > 0 ) { \
+            CRITICAL_UNCLOSED_EMBEDDED_ESCAPE_SEQUENCE( #e ); \
+        } \
+        free( tmp ); \
+        if ( strlen( parsed ) ) { \
+            buffered_fwrite( ((Environment *)_environment), parsed, strlen( parsed )-1, 1, ((Environment *)_environment)->asmFile ); \
+            buffered_fputs( ((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile ); \
+        } \
+        free( parsed ); \
+    }
+
+/** 
+ * @brief Macro to defer the output of an embedded file.
+ */
+#define outembeddeddef0(e) \
+    { \
+        int deferredIndex = 0; \
+        \
+        for( deferredIndex = 0; deferredIndex < MAX_TEMPORARY_STORAGE; ++deferredIndex ) { \
+            if ( !_environment->deferredEmbedded[deferredIndex] ) { \
+                break; \
+            } \
+        } \
+        \
+        char * tmp = malloc( e##_len + 1 ); \
+        memset( tmp, 0, e##_len + 1 ); \
+        memcpy( tmp, e, e##_len ); \
+        \
+        _environment->deferredEmbedded[deferredIndex] = tmp; \
+        _environment->deferredEmbeddedSize[deferredIndex] = e##_len; \
+        \
+    }
+
+/** 
+ * @brief Macro to output a line without parameter on informational file.
+ */
+#define adiline0(s) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a line with one parameter on informational file.
+ */
+#define adiline1(s,a) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, a ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a line with two parameters on informational file.
+ */
+#define adiline2(s,a,b) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, a, b ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a line with three parameters on informational file.
+ */
+#define adiline3(s,a,b,c) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, a, b, c ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a line with four parameters on informational file.
+ */    
+#define adiline4(s,a,b,c,d) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, a, b, c, d ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a line with five parameters on informational file.
+ */    
+#define adiline5(s,a,b,c,d,e) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, a, b, c, d, e ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a line with six parameters on informational file.
+ */    
+#define adiline6(s,a,b,c,d,e,f) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, a, b, c, d, e, f ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a palette on informational file.
+ */
+#define adilinepalette(s,c,p) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, s, c ); \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, ":" ); \
+            int i = 0; \
+            for( i=0; i<c; ++i ) { \
+                fprintf( ((Environment *)_environment)->additionalInfoFile, "%2.2x%2.2x%2.2x%2.2x:%2.2x:%s :%2.2x:%2.2x:%2.2x:", \
+                    p[i].alpha, p[i].red, p[i].green, p[i].blue, p[i].index, (p[i].description)?p[i].description:"", p[i].hardwareIndex, p[i].used, p[i].count ); \
+            } \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output a "begin bitmap" on informational file.
+ */
+#define adilinebeginbitmap(s) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "%s:", s ); \
+    }
+
+/** 
+ * @brief Macro to output a pixel on informational file.
+ */
+#define adilinepixel(p) \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "%2.2x:", p ); \
+    }
+
+/** 
+ * @brief Macro to output an "end bitmap" and new line on informational file.
+ */
+#define adilineendbitmap() \
+    if ( ((Environment *)_environment)->additionalInfoFile ) { \
+            fprintf( ((Environment *)_environment)->additionalInfoFile, "\n" ); \
+    }
+
+/** 
+ * @brief Macro to output an heading line with zero parameters.
+ */
+#define outhead0(s)             outline0n(0, s, 1)
+
+/** 
+ * @brief Macro to output an heading line with one parameter.
+ */
+#define outhead1(s,a)           outline1n(0, s, a, 1)
+
+/** 
+ * @brief Macro to output an heading line with two parameters.
+ */
+#define outhead2(s,a,b)         outline2n(0, s, a, b, 1)
+
+/** 
+ * @brief Macro to output an heading line with three parameters.
+ */
+#define outhead3(s,a,b,c)       outline3n(0, s, a, b, c, 1)
+
+/** 
+ * @brief Macro to output an heading line with four parameters.
+ */
+#define outhead4(s,a,b,c,d)     outline4n(0, s, a, b, c, d, 1)
+
+/** 
+ * @brief Macro to output an heading line with five parameters.
+ */
+#define outhead5(s,a,b,c,d,e)   outline5n(0, s, a, b, c, d, e, 1)
+
+/** 
+ * @brief Macro to output a source line with zero parameters.
+ */
+#define outline0(s)             outline0n(1, s, 1)
+
+/** 
+ * @brief Macro to output a source line with one parameter.
+ */
+#define outline1(s,a)           outline1n(1, s, a, 1)
+
+/** 
+ * @brief Macro to output a source line with two parameters.
+ */
+#define outline2(s,a,b)         outline2n(1, s, a, b, 1)
+
+/** 
+ * @brief Macro to output a source line with three parameters.
+ */
+#define outline3(s,a,b,c)       outline3n(1, s, a, b, c, 1)
+
+/** 
+ * @brief Macro to output a source line with four parameters.
+ */
+#define outline4(s,a,b,c,d)     outline4n(1, s, a, b, c, d, 1)
+
+/** 
+ * @brief Macro to output a source line with five parameters.
+ */
+#define outline5(s,a,b,c,d,e)   outline5n(1, s, a, b, c, d, e, 1)
+
+/** 
+ * @brief Macro to output a source line with six parameters.
+ */
+#define outline6(s,a,b,c,d,e,f) outline6n(1, s, a, b, c, d, e, f, 1)
+
+/** 
+ * @brief Macro to output a non ending line with no parameters.
+ */
+#define out0(s)                 outline0n(0, s, 0)
+
+/** 
+ * @brief Macro to output a non ending line with one parameter.
+ */
+#define out1(s,a)               outline1n(0, s, a, 0)
+
+/** 
+ * @brief Macro to output a non ending line with two parameters.
+ */
+#define out2(s,a,b)             outline2n(0, s, a, b, 0)
+
+/** 
+ * @brief Macro to output a non ending line with three parameters.
+ */
+#define out3(s,a,b,c)           outline3n(0, s, a, b, c, 0)
+
+/** 
+ * @brief Macro to output a non ending line with four parameters.
+ */
+#define out4(s,a,b,c,d)         outline4n(0, s, a, b, c, d, 0)
+
+/** 
+ * @brief Macro to output a non ending line with five parameters.
+ */
+#define out5(s,a,b,c,d,e)       outline5n(0, s, a, b, c, d, e, 0)
+
+/** 
+ * @brief Macro to output a non ending line with six parameters.
+ */
+#define out6(s,a,b,c,d,e,f)     outline6n(0, s, a, b, c, d, e, f, 0)
+
+/** 
+ * @brief Macro to output a heading line on linker's configuration with no parameters.
+ */
+#define cfghead0(s)             cfgline0n(0, s, 1)
+
+/** 
+ * @brief Macro to output a heading line on linker's configuration with one parameter.
+ */
+#define cfghead1(s,a)           cfgline1n(0, s, a, 1)
+
+/** 
+ * @brief Macro to output a heading line on linker's configuration with two parameters.
+ */
+#define cfghead2(s,a,b)         cfgline2n(0, s, a, b, 1)
+
+/** 
+ * @brief Macro to output a heading line on linker's configuration with three parameters.
+ */
+#define cfghead3(s,a,b,c)       cfgline3n(0, s, a, b, c, 1)
+
+/** 
+ * @brief Macro to output a heading line on linker's configuration with four parameters.
+ */
+#define cfghead4(s,a,b,c,d)     cfgline4n(0, s, a, b, c, d, 1)
+
+/** 
+ * @brief Macro to output a heading line on linker's configuration with five parameters.
+ */
+#define cfghead5(s,a,b,c,d,e)   cfgline5n(0, s, a, b, c, d, e, 1)
+
+/** 
+ * @brief Macro to output a line on linker's configuration with zero parameters.
+ */
+#define cfgline0(s)             cfgline0n(1, s, 1)
+
+/** 
+ * @brief Macro to output a line on linker's configuration with one parameter.
+ */
+#define cfgline1(s,a)           cfgline1n(1, s, a, 1)
+
+/** 
+ * @brief Macro to output a line on linker's configuration with two parameters.
+ */
+#define cfgline2(s,a,b)         cfgline2n(1, s, a, b, 1)
+
+/** 
+ * @brief Macro to output a line on linker's configuration with three parameters.
+ */
+#define cfgline3(s,a,b,c)       cfgline3n(1, s, a, b, c, 1)
+
+/** 
+ * @brief Macro to output a line on linker's configuration with four parameters.
+ */
+#define cfgline4(s,a,b,c,d)     cfgline4n(1, s, a, b, c, d, 1)
+
+/** 
+ * @brief Macro to output a line on linker's configuration with five parameters.
+ */
+#define cfgline5(s,a,b,c,d,e)   cfgline5n(1, s, a, b, c, d, e 1)
+
+/** 
+ * @brief Macro to output a non ending line on linker's configuration with zero parameters.
+ */
+#define cfg0(s)                 cfgline0n(0, s, 0)
+
+/** 
+ * @brief Macro to output a non ending line on linker's configuration with one parameter.
+ */
+#define cfg1(s,a)               cfgline1n(0, s, a, 0)
+
+/** 
+ * @brief Macro to output a non ending line on linker's configuration with two parameters.
+ */
+#define cfg2(s,a,b)             cfgline2n(0, s, a, b, 0)
+
+/** 
+ * @brief Macro to output a non ending line on linker's configuration with three parameters.
+ */
+#define cfg3(s,a,b,c)           cfgline3n(0, s, a, b, c, 0)
+
+/** 
+ * @brief Macro to output a non ending line on linker's configuration with four parameters.
+ */
+#define cfg4(s,a,b,c,d)         cfgline4n(0, s, a, b, c, d, 0)
+
+/** 
+ * @brief Macro to output a non ending line on linker's configuration with five parameters.
+ */
+#define cfg5(s,a,b,c,d,e)       cfgline5n(0, s, a, b, c, d, e, 0)
+
 #endif
