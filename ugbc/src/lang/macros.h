@@ -437,4 +437,37 @@
         } \
     }
 
+/**
+ * @brief Macro to generate unique ID
+ *
+ * This macro generates a unique, sequential numeric identifier during compilation 
+ * and the internal execution. This macro is useful when creating names, labels, 
+ * temporary variables, or internal references that must not collide with one 
+ * another. Note that the value is incremented first and then used within the 
+ * expression, to avoid the generation of 0 value.
+ */
+#define UNIQUE_ID            \
+    ++((struct _Environment *)_environment)->uniqueId
+
+/**
+ * @brief Macro to generate unique ID for resources
+ *
+ * This macro generates a unique, sequential numeric identifier during compilation 
+ * and the internal execution. This macro is useful when creating names, labels, 
+ * temporary variables, or internal references that must not collide with one 
+ * another. Note that the value is incremented first and then used within the 
+ * expression, to avoid the generation of 0 value.
+ */
+#define UNIQUE_RESOURCE_ID   \
+    ++((struct _Environment *)_environment)->uniqueResourceId
+
+/**
+ * @brief Macro to generate label
+ *
+ * This macro generates a unique, sequential label.
+ */
+#define MAKE_LABEL  \
+    char label[32]; \
+    sprintf( label, "_label%d", UNIQUE_ID);
+
 #endif

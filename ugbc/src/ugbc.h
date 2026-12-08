@@ -63,15 +63,12 @@
 #include "lang/defines.h"
 #include "lang/macros.h"
 #include "lang/symbols.h"
-#include "lang/structures.h"
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
+#include "lang/structures.h"
 
 extern int yyposno;
 
-#define UNIQUE_ID            ++((struct _Environment *)_environment)->uniqueId
-#define UNIQUE_RESOURCE_ID   ++((struct _Environment *)_environment)->uniqueResourceId
-#define MAKE_LABEL  char label[32]; sprintf( label, "_label%d", UNIQUE_ID);
 
 int yylinenoget ( );
 int yyerror ( Environment * _ignored, const char * _message );
