@@ -183,4 +183,15 @@
 */
 #define MAX_MOVIE_FILENAMES             256
 
+#ifdef __BETA__
+    #define BETAVALUE 1
+#else
+
+    /**
+    * @brief Is BETA?
+    */
+
+    #define BETAVALUE 0
+#endif
+
 #endif

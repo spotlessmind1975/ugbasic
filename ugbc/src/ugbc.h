@@ -41,10 +41,6 @@
  * language, for which you should refer to the [USER MANUAL](https://retroprogramming.iwashere.eu/ugbasic:user).
  */
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -55,10 +51,6 @@
 #include "libs/tsx.h"
 #include "libs/tmx.h"
 #include "libs/sid_file.h"
-
-/****************************************************************************
- * DECLARATIONS AND DEFINITIONS SECTION 
- ****************************************************************************/
 
 #include "lang/prototypes.h"
 #include "lang/defines.h"
@@ -324,52 +316,7 @@
     #include "hw/zx.h"
 #endif
 
-#ifdef CPU_BIG_ENDIAN
-    #define ENDIANESSVALUE 1    /* big endian */
-    #define IMAGE_GET_WIDTH( buffer, offset, width ) \
-        if ( IMAGE_WIDTH_SIZE == 1 ) { \
-            width = buffer[offset+IMAGE_WIDTH_OFFSET]; \
-        } else { \
-            width = 256*buffer[offset+IMAGE_WIDTH_OFFSET] + buffer[offset+IMAGE_WIDTH_OFFSET+1]; \
-        }
-    #define IMAGE_GET_HEIGHT( buffer, offset, height ) \
-        if ( IMAGE_HEIGHT_SIZE == 1 ) { \
-            height = buffer[offset+IMAGE_HEIGHT_OFFSET]; \
-        } else { \
-            height = 256*buffer[offset+IMAGE_HEIGHT_OFFSET] + buffer[offset+IMAGE_HEIGHT_OFFSET+1]; \
-        }
-#else
-    #define ENDIANESSVALUE 0    /* little endian */
-    #define IMAGE_GET_WIDTH( buffer, offset, width ) \
-        if ( IMAGE_WIDTH_SIZE == 1 ) { \
-            width = buffer[offset+IMAGE_WIDTH_OFFSET]; \
-        } else { \
-            width = buffer[offset+IMAGE_WIDTH_OFFSET] + 256 * buffer[offset+IMAGE_WIDTH_OFFSET+1]; \
-        }
-    #define IMAGE_GET_HEIGHT( buffer, offset, height ) \
-        if ( IMAGE_HEIGHT_SIZE == 1 ) { \
-            height = buffer[offset+IMAGE_HEIGHT_OFFSET]; \
-        } else { \
-            height = buffer[offset+IMAGE_HEIGHT_OFFSET] + 256 * buffer[offset+IMAGE_HEIGHT_OFFSET+1]; \
-        }
-#endif
-
-#ifdef __BETA__
-    #define BETAVALUE 1
-#else
-    #define BETAVALUE 0
-#endif
-
-#if defined(_TEST)
-
-    Environment * test_source_file( char * _source );
-    Environment * test_initialize_environment( );
-    char * test_get_asm_file( Environment * _environment );
-
-    int suite_option_dialect( );
-    int suite_option_video_output( );
-    int suite_file_storage( );
-    
-#endif
+#include "lang/endianess.h"
+#include "lang/test.h"
 
 #endif
