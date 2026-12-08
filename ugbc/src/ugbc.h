@@ -67,8 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-typedef int (*RgbConverterFunction)(int, int, int);
-
 extern int yycolno;
 extern int yyposno;
 

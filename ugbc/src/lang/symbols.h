@@ -1028,4 +1028,16 @@ typedef enum _LoopType {
 
 } LoopType;
 
+/**
+ * @brief Prototype of RGB converter function
+ *
+ * This declaration defines a function pointer named `RgbConverterFunction` 
+ * that represents a function that takes three integers (red, green, blue) as 
+ * input and returns an integer (for example, a packed color value suitable 
+ * for a specific target or device). Using a function pointer allows 
+ * to decouple program's logic from the specific color format required by 
+ * the target hardware or renderer.
+ */
+typedef int (*RgbConverterFunction)( int, int, int );
+
 #endif
