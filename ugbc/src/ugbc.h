@@ -75,14 +75,7 @@ int yylinenoget ( );
 int yyerror( Environment * _ignored, const char * _message );
 int yywarning( Environment * _ignored, const char * _message );
 
-#define CHECK_POWEROF2_INVALID_MULTIPLACTOR2( value ) \
-    if ( log2(value) != (int)log2(value) ) { \
-        CRITICAL_INVALID_MULTIPLICATOR2(value); \
-    }
-#define CHECK_NOTZERO_DIVISION_BY_ZERO( value ) \
-    if ( value == 0 ) { \
-        CRITICAL_DIVISION_BY_ZERO(); \
-    }
+
 
 int assemblyLineIsAComment( char * _buffer );
 const char* strstrcase( const char* _x, const char* _y );

@@ -470,6 +470,23 @@
     char label[32]; \
     sprintf( label, "_label%d", UNIQUE_ID);
 
+/**
+ * @brief Macro to check if the value is a valid multiplicator
+ */
+#define CHECK_POWEROF2_INVALID_MULTIPLACTOR2( value ) \
+    if ( log2(value) != (int)log2(value) ) { \
+        CRITICAL_INVALID_MULTIPLICATOR2(value); \
+    }
+
+/**
+ * @brief Macro to check if the value is not zero.
+ */
+#define CHECK_NOTZERO_DIVISION_BY_ZERO( value ) \
+    if ( value == 0 ) { \
+        CRITICAL_DIVISION_BY_ZERO(); \
+    }
+
+
 #if defined(_DEBUG)
 
     /**
