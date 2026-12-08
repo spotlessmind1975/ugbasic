@@ -56,5 +56,8 @@ int embed_scan_string (const char *);
 char * strtoupper( char * _string );
 char * basename( char * _path );
 char * strcopy( char * _dest, char * _source );
+char * import_file_name( char * _import_path );
+int pattern_match( char * _pattern, char * _value );
+
 
 #endif
