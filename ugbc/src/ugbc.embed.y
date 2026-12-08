@@ -1012,7 +1012,7 @@ embed2:
             line = nextLine;
         }
         ((struct _Environment *)_environment)->embedResult.lines[((struct _Environment *)_environment)->embedResult.lineCount++] = line;
-        ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( line ) ? 0 : 1; \
+        ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( line ) ? 0 : 1; \
     }
     ((struct _Environment *)_environment)->embedResult.currentMacro = NULL;
     // printf( " lineCount = %d\n", ((struct _Environment *)_environment)->embedResult.lineCount );

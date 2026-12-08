@@ -710,7 +710,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -730,7 +730,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -750,7 +750,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -770,7 +770,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -790,7 +790,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -810,7 +810,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -830,7 +830,7 @@
         if ( r ) { \
             buffered_fputs(((Environment *)_environment), "\n", ((Environment *)_environment)->asmFile); \
             if ( ! ((Environment *)_environment)->emptyProcedure ) { \
-                ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( s ) ? 0 : 1; \
+                ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( s ) ? 0 : 1; \
             } \
         } \
     }
@@ -924,7 +924,7 @@
             while( ! feof( fh ) ) { \
                 if ( fgets( line, MAX_TEMPORARY_STORAGE, fh ) ) { \
                     buffered_fputs(((Environment *)_environment), line, ((Environment *)_environment)->asmFile); \
-                    ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( line ) ? 0 : 1; \
+                    ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( line ) ? 0 : 1; \
                 } \
             } \
             fclose( fh ); \
@@ -963,12 +963,12 @@
                         for( j=0; j<_environment->embedResult.lineCount; ++j ) { \
                             strcat( parsed, _environment->embedResult.lines[j] ); \
                             strcat( parsed, "\x0a" ); \
-                            ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( _environment->embedResult.lines[j] ) ? 0 : 1; \
+                            ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( _environment->embedResult.lines[j] ) ? 0 : 1; \
                         } \
                     } else { \
                         strcat( parsed, line ); \
                         strcat( parsed, "\x0a" ); \
-                        ((Environment *)_environment)->producedAssemblyLines += assemblyLineIsAComment( line ) ? 0 : 1; \
+                        ((Environment *)_environment)->producedAssemblyLines += assembly_line_is_a_comment( line ) ? 0 : 1; \
                     } \
                 } \
             } \

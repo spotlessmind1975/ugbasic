@@ -14381,7 +14381,7 @@ RGBi * palette_merge( RGBi * _palette1, int _palette1_size, RGBi * _palette2, in
 }
 
 /* returns true if the buffer matches a comment or and empty line */
-int assemblyLineIsAComment( char * _buffer ) {
+int assembly_line_is_a_comment( char * _buffer ) {
     if ( ! *_buffer ) {
         return 1;
     }
