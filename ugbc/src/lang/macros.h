@@ -470,4 +470,121 @@
     char label[32]; \
     sprintf( label, "_label%d", UNIQUE_ID);
 
+#if defined(_DEBUG)
+
+    /**
+     * @brief Macro to generate a CRITICAL message without parameters.
+     */
+    #define CRITICAL( s ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s FILE: %s LINE: %d", s, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+
+    /**
+     * @brief Macro to generate a CRITICAL message with one (string) parameter.
+     */
+    #define CRITICAL2( s, v ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s) FILE: %s LINE: %d", s, v, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+
+    /**
+     * @brief Macro to generate a CRITICAL message with one (integer) parameter.
+     */
+    #define CRITICAL2i( s, v ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%d) FILE: %s LINE: %d", s, v, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+
+    /**
+     * @brief Macro to generate a CRITICAL message with two (string) parameters.
+     */
+    #define CRITICAL3( s, v1, v2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s, %s) FILE: %s LINE: %d", s, v1, v2, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+
+    /**
+     * @brief Macro to generate a CRITICAL message with two parameters, one string and one integer.
+     */
+    #define CRITICAL3i( s, v1, v2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s, %d) FILE: %s LINE: %d", s, v1, v2, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+
+    /**
+     * @brief Macro to generate a CRITICAL message with two integer parameters.
+     */
+    #define CRITICAL3ii( s, v1, v2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%d, %d) FILE: %s LINE: %d", s, v1, v2, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+
+    /**
+     * @brief Macro to generate a CRITICAL message with three parameters, one string and two integer parameters.
+     */
+    #define CRITICAL4si( s, v, d1, d2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s, %d, %d) FILE: %s LINE: %d", s, v, d1, d2, __FILE__, __LINE__ ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    
+#else
+    #define CRITICAL( s ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s", s ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    #define CRITICAL2( s, v ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s)", s, v ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    #define CRITICAL2i( s, v ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%d)", s, v ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    #define CRITICAL3( s, v1, v2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s, %s)", s, v1, v2 ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    #define CRITICAL3i( s, v1, v2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s, %d)", s, v1, v2 ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    #define CRITICAL3ii( s, v1, v2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%d, %d)", s, v1, v2 ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+    #define CRITICAL4si( s, v, d1, d2 ) { \
+        char errorMessage[MAX_TEMPORARY_STORAGE*10]; \
+        sprintf(errorMessage, "%s (%s, %d, %d)", s, v, d1, d2 ); \
+        target_cleanup( ((struct _Environment *)_environment) ); \
+        yyerror ( NULL, errorMessage ); \
+    }
+#endif
+
 #endif
