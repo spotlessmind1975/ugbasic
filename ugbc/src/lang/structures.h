@@ -1852,4 +1852,126 @@ typedef struct _JoystickConfig {
 
 } JoystickConfig;
 
+/**
+ * @brief Configuration of specific behaviours
+ */
+typedef struct _VestigialConfig {
+
+    /**
+     * Is screen mode unique over all the BASIC program?
+     */
+    char screenModeUnique;
+
+    /**
+     * Is double buffer selected?
+     */
+    char doubleBufferSelected;
+    /**
+     * Is double buffer active?
+     */
+    char doubleBuffer;
+
+    /**
+     * Is the color palette preserved?
+     */
+    char palettePreserve;
+
+    /**
+     * Is CLS called implictly at startup?
+     */
+    char clsImplicit;
+
+    /**
+     * Is allowed to call BIOS routines, instead of internal one?
+     */
+    char biosAllowed;
+    
+    /*  */
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "ACME" game with ugBASIC >= 1.17.2 ?
+     */    
+    char rchack_acme_1172;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "5 Tides at the Purple Oyster Beach" game with ugBASIC >= 1.17.2 ?
+     */    
+    char rchack_ostra_1172;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Beyond the Door" game with ugBASIC >= 1.17.1 ?
+     */        
+    char rchack_btd_1171;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Cocon" game with ugBASIC >= 1.16.3 ?
+     */        
+    char rchack_cocon_1163;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Pick the star" game with ugBASIC >= 1.16.3 ?
+     */        
+    char rchack_pick_the_star_1163;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "4 gravity" game with ugBASIC >= 1.16.3 ?
+     */        
+    char rchack_4gravity_1163; // up to 1.16.3
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "4 gravity" game with ugBASIC >= 1.16.4 ?
+     */        
+    char rchack_4gravity_1164; // up to 1.16.4
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "4 gravity" game with ugBASIC >= 1.18.1 ?
+     */        
+    char rchack_4gravity_1181; // up to 1.18.1
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "falling balls" game with ugBASIC >= 1.16.3 ?
+     */        
+    char rchack_falling_balls_1163;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Creepy Carrots" game with ugBASIC >= 1.16.3 ?
+     */            
+    char rchack_ccarrots_1163;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Creepy Carrots" game with ugBASIC >= 1.18.1 ?
+     */            
+    char rchack_ccarrots_1181;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Hangword" game with ugBASIC >= 1.18.1 ?
+     */            
+    char rchack_hangword_1181;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Lader" game with ugBASIC >= 1.18.2 ?
+     */            
+    char rchack_lader_1182;
+
+    /**
+     * RETROCOMPATIBLE HACK
+     * Are we compiling "Open Pilantra" demo with ugBASIC >= 1.18.2 ?
+     */
+    char rchack_opil_1182;
+
+} VestigialConfig;
+
 #endif
