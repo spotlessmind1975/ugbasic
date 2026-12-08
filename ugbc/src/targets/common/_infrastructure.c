@@ -15942,22 +15942,6 @@ int procedure_exists( Environment * _environment, char * _name ) {
 }
 
 
-const char *strrstr(const char *haystack, const char *needle)
-{
-    if (*needle == '\0')
-        return (char *) haystack;
-
-    char *result = NULL;
-    for (;;) {
-        char *p = strstr(haystack, needle);
-        if (p == NULL)
-            break;
-        result = p;
-        haystack = p + 1;
-    }
-
-    return result;
-}
 
 void define_implicit_array_if_needed( Environment * _environment, char * _name ) {
     if ( !variable_exists( _environment, _name ) ) {
