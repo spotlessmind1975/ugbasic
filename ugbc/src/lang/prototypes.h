@@ -33,18 +33,19 @@
 
 extern int yyposno;
 
-void show_usage_and_exit( int _argc, char *_argv[] );
-int assembly_line_is_a_comment( const char * _line );
-const char* strstrcase( const char * _haystack, const char * _needle );
+void show_usage_and_exit(int _argc, char *_argv[]);
 
-const char *strrstr(const char * _haystack, const char * _needle);
-char * strreplace( const char * _orig, const char * _rep, const char * _with);
-int embedparse (void *);
-int embed_scan_string (const char *);
-char * strtoupper( char * _string );
-char * basename( char * _path );
-char * strcopy( char * _dest, char * _source );
-char * import_file_name( char * _import_path );
-int pattern_match( char * _pattern, char * _value );
+int assembly_line_is_a_comment(const char *_line);
+const char *strrstr(const char *_haystack, const char *_needle);
+const char *strstrcase(const char *_haystack, const char *_needle);
+
+char *strreplace(const char *_orig, const char *_rep, const char *_with);
+int embedparse(void *);
+int embed_scan_string(const char *);
+char *strtoupper(char *_string);
+char *basename(char *_path);
+char *strcopy(char *_dest, char *_source);
+char *import_file_name(char *_import_path);
+int pattern_match(char *_pattern, char *_value);
 
 #endif

@@ -34,28 +34,37 @@
 /**
  * @brief Check if assembly line is a comment (or not)
  *
- * This routine checks whether or not a given assembly line 
- * is a comment. Assembly comments begin with a ";", preceded 
- * by zero or more spaces or tabs. Any other character or 
- * occurrence means the line is considered significant, 
+ * This routine checks whether or not a given assembly line
+ * is a comment. Assembly comments begin with a ";", preceded
+ * by zero or more spaces or tabs. Any other character or
+ * occurrence means the line is considered significant,
  * rather than a comment.
  *
  * @param _line Line to check
  * @return 1 = comment; 0 = assembly
  */
-int assembly_line_is_a_comment( const char * _line ) {
-    if ( ! *_line ) {
+int assembly_line_is_a_comment(const char *_line)
+{
+    if (!*_line)
+    {
         return 1;
     }
-    if ( *_line == '\r' || *_line == '\n' ) {
+    if (*_line == '\r' || *_line == '\n')
+    {
         return 1;
     }
-    while( * _line ) {
-        if ( *_line == ' ' || *_line == '\t' ) { 
+    while (*_line)
+    {
+        if (*_line == ' ' || *_line == '\t')
+        {
             ++_line;
-        } else if ( *_line == ';' ) {
+        }
+        else if (*_line == ';')
+        {
             return 1;
-        } else {
+        }
+        else
+        {
             return 0;
         }
     }
@@ -65,70 +74,78 @@ int assembly_line_is_a_comment( const char * _line ) {
 /**
  * @brief Look for a substring inside a string, case insensitive.
  *
- * The function searches for the first occurrence of a substring (`_needle`) 
- * within a main string (`_haystack`), ignoring the difference between uppercase 
- * and lowercase letters (case-insensitive). It is not part of the standard C 
- * library (`<string.h>`), but rather a utility function. It replicates the 
- * behavior of `strstr` while adding a case-insensitive comparison (similar 
+ * The function searches for the first occurrence of a substring (`_needle`)
+ * within a main string (`_haystack`), ignoring the difference between uppercase
+ * and lowercase letters (case-insensitive). It is not part of the standard C
+ * library (`<string.h>`), but rather a utility function. It replicates the
+ * behavior of `strstr` while adding a case-insensitive comparison (similar
  * to `strcasestr` on POSIX/GNU systems).
  *
- * @param _haystack Pointer to the string in which to perform the search (remains unmodified 
+ * @param _haystack Pointer to the string in which to perform the search (remains unmodified
  *           by the function).
- * @param _needle Pointer to the substring to search for (remains unmodified by the 
+ * @param _needle Pointer to the substring to search for (remains unmodified by the
  *           function).
- * @return Pointer to the first character in `_x` where the match with `_y` begins, 
+ * @return Pointer to the first character in `_x` where the match with `_y` begins,
  *         or `NULL` if `_y` is not present in `_x`.
  */
-const char* strstrcase( const char * _haystack, const char * _needle ) {
+const char *strstrcase(const char *_haystack, const char *_needle)
+{
     int equal = 0;
-    while (*_haystack != '\0' && !equal) {
-        if ((*_haystack == *_needle) ) {
+    while (*_haystack != '\0' && !equal)
+    {
+        if ((*_haystack == *_needle))
+        {
 
             int done = 0;
             const char *cX = _haystack, *cY = _needle;
 
-            while (*cX && *cY && !done) {
-                if (tolower(*cX) != tolower(*cY)) {
+            while (*cX && *cY && !done)
+            {
+                if (tolower(*cX) != tolower(*cY))
+                {
                     done = 1;
-                } else {
+                }
+                else
+                {
                     cX++;
                     cY++;
                 }
             }
-            
+
             equal = (*cY == '\0');
         }
         _haystack++;
     }
- 
+
     return (*_haystack == '\0') ? NULL : _haystack;
 }
 
 /**
  * @brief Look for last occurrence inside a string
  *
- * The function searches for the last occurrence of the substring `_needle` 
- * within the string `_haystack`. Unlike the standard `strstr` function (which 
- * returns a pointer to the first occurrence) or `strrchr` (which searches 
- * for the last occurrence of a single character), `strrstr` locates the 
+ * The function searches for the last occurrence of the substring `_needle`
+ * within the string `_haystack`. Unlike the standard `strstr` function (which
+ * returns a pointer to the first occurrence) or `strrchr` (which searches
+ * for the last occurrence of a single character), `strrstr` locates the
  * beginning of the final complete match of a sequence of characters.
- * This function is not part of the ISO C standard or POSIX. It is a utility 
+ * This function is not part of the ISO C standard or POSIX. It is a utility
  * function.
  *
  * @param _haystack The main string in which to perform the search.
  * @param _needle The substring to search for.
  * @return Pointer to the first character of the last occurrence of `_needle`
- *         found in `_haystack`. Returns `NULL` if `_needle` is not present in 
- *         `_haystack` (or if either pointer is `NULL`). If `_needle` is an 
- *         empty string, it returns a pointer associated with `_haystack` 
+ *         found in `_haystack`. Returns `NULL` if `_needle` is not present in
+ *         `_haystack` (or if either pointer is `NULL`). If `_needle` is an
+ *         empty string, it returns a pointer associated with `_haystack`
  */
 const char *strrstr(const char *_haystack, const char *_needle)
 {
     if (*_needle == '\0')
-        return (char *) _haystack;
+        return (char *)_haystack;
 
     char *result = NULL;
-    for (;;) {
+    for (;;)
+    {
         char *p = strstr(_haystack, _needle);
         if (p == NULL)
             break;
@@ -140,7 +157,7 @@ const char *strrstr(const char *_haystack, const char *_needle)
 }
 
 /****************************************************************************
- * UNIT TEST SECTION 
+ * UNIT TEST SECTION
  ****************************************************************************/
 
 #if defined(_TEST)
@@ -148,67 +165,68 @@ const char *strrstr(const char *_haystack, const char *_needle)
 #include <assert.h>
 #include <stddef.h>
 
-int test_assembly_line_is_a_comment_true( ) {
+int test_assembly_line_is_a_comment_true()
+{
 
     char comment1[] = "; hello!";
     char comment2[] = "\t; hello!";
     char comment3[] = "    \t; hello!";
 
-    assert( assembly_line_is_a_comment( comment1 ) == 1 );
-    assert( assembly_line_is_a_comment( comment2 ) == 1 );
-    assert( assembly_line_is_a_comment( comment3 ) == 1 );
-
+    assert(assembly_line_is_a_comment(comment1) == 1);
+    assert(assembly_line_is_a_comment(comment2) == 1);
+    assert(assembly_line_is_a_comment(comment3) == 1);
 }
 
-int test_assembly_line_is_a_comment_false( ) {
+int test_assembly_line_is_a_comment_false()
+{
 
     char asm1[] = "LDA #42";
     char asm2[] = "LD A, (HL) ; read here";
     char asm3[] = "CMPX #$4200";
 
-    assert( assembly_line_is_a_comment( asm1 ) == 0 );
-    assert( assembly_line_is_a_comment( asm2 ) == 0 );
-    assert( assembly_line_is_a_comment( asm3 ) == 0 );
-
+    assert(assembly_line_is_a_comment(asm1) == 0);
+    assert(assembly_line_is_a_comment(asm2) == 0);
+    assert(assembly_line_is_a_comment(asm3) == 0);
 }
 
-int test_strstrcase( ) {
+int test_strstrcase()
+{
 
     char string[] = "esempio.midi.MIDI";
     char needle1[] = "mid";
     char needle2[] = "MID";
     char needle3[] = "test";
 
-    assert( strstrcase( string, needle1 ) != NULL );
-    assert( strstrcase( string, needle2 ) != NULL );
-    assert( strstrcase( string, needle3 ) == NULL );
-
+    assert(strstrcase(string, needle1) != NULL);
+    assert(strstrcase(string, needle2) != NULL);
+    assert(strstrcase(string, needle3) == NULL);
 }
 
-int test_strrstr( ) {
+int test_strrstr()
+{
 
     char string[] = "esempio.midi.MIDI";
     char needle1[] = "mid";
     char needle2[] = "MID";
     char needle3[] = "test";
 
-    assert( strcmp( strrstr( string, needle1 ), "midi.MIDI" ) == 0 );
-    assert( strcmp( strrstr( string, needle2 ), "MIDI" ) == 0 );
-    assert( strrstr( string, needle3 ) == NULL );
-
+    assert(strcmp(strrstr(string, needle1), "midi.MIDI") == 0);
+    assert(strcmp(strrstr(string, needle2), "MIDI") == 0);
+    assert(strrstr(string, needle3) == NULL);
 }
 
-int suite_utils( ) {
+int suite_utils()
+{
 
     // assembly_line_is_a_comment
-    test_assembly_line_is_a_comment_true( );
-    test_assembly_line_is_a_comment_false( );
+    test_assembly_line_is_a_comment_true();
+    test_assembly_line_is_a_comment_false();
 
     // strstrcase
-    test_strstrcase( );
+    test_strstrcase();
 
     // strrstr
-    test_strrstr( );
+    test_strrstr();
 }
 
 #endif
