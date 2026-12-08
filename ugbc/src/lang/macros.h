@@ -830,4 +830,82 @@
         } \
     }
 
+/** 
+ * @brief Macro to output a (tabbed) line with zero parameters and an optional new line on linker's configuration.
+ */
+#define cfgline0n(n,s,r)     \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            fputs("\t", ((Environment *)_environment)->configurationFile); \
+        fputs(s,((Environment *)_environment)->configurationFile); \
+        if ( r ) \
+            fputs("\n", ((Environment *)_environment)->configurationFile); \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with one parameter and an optional new line on linker's configuration.
+ */
+#define cfgline1n(n,s,a,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            fputs("\t", ((Environment *)_environment)->configurationFile); \
+        fprintf(((Environment *)_environment)->configurationFile, s, a); \
+        if ( r ) \
+            fputs("\n", ((Environment *)_environment)->configurationFile); \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with two parameters and an optional new line on linker's configuration.
+ */
+#define cfgline2n(n,s,a,b,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            fputs("\t", ((Environment *)_environment)->configurationFile); \
+        fprintf(((Environment *)_environment)->configurationFile, s, a, b); \
+        if ( r ) \
+            fputs("\n", ((Environment *)_environment)->configurationFile); \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with three parameters and an optional new line on linker's configuration.
+ */
+#define cfgline3n(n,s,a,b,c,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            fputs("\t", ((Environment *)_environment)->configurationFile); \
+        fprintf(((Environment *)_environment)->configurationFile, s, a, b, c); \
+        if ( r ) \
+            fputs("\n", ((Environment *)_environment)->configurationFile); \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with four parameters and an optional new line on linker's configuration.
+ */
+#define cfgline4n(n,s,a,b,c,d,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            fputs("\t", ((Environment *)_environment)->configurationFile); \
+        fprintf(((Environment *)_environment)->configurationFile, s, a, b, c, d); \
+        if ( r ) \
+            fputs("\n", ((Environment *)_environment)->configurationFile); \
+    }
+
+/** 
+ * @brief Macro to output a (tabbed) line with five parameters and an optional new line on linker's configuration.
+ */
+#define cfgline5n(n,s,a,b,c,d,e,r)   \
+    { \
+        int outsi; \
+        for(outsi=0; outsi<n; ++outsi) \
+            fputs("\t", ((Environment *)_environment)->configurationFile); \
+        fprintf(((Environment *)_environment)->configurationFile, s, a, b, c, d, e); \
+        if ( r ) \
+            fputs("\n", ((Environment *)_environment)->configurationFile); \
+    }
+
 #endif
