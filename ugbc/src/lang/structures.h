@@ -2390,4 +2390,134 @@ typedef struct _DataSegment {
 
 } DataSegment;
 
+/**
+ * @brief Structure of CONSOLE definition
+ */
+typedef struct _Console {
+
+    /**
+     * Unique ID for this console.
+     */
+    int id;
+
+    /**
+     * Left column of CONSOLE.
+     */
+    int x1;
+
+    /**
+     * Top row of CONSOLE.
+     */
+    int y1;
+
+    /**
+     * Right column of CONSOLE.
+     */
+    int x2;
+
+    /**
+     * Bottom row of CONSOLE.
+     */
+    int y2;
+
+    /**
+     * Width of the CONSOLE.
+     */
+    int width;
+
+    /**
+     * Height of the CONSOLE.
+     */
+    int height;
+
+} Console;
+
+/**
+ * @brief Structure of PROGRAM definition
+ */
+typedef struct _Program {
+
+    /**
+     * Program name.
+     */
+    char * name;
+
+    /**
+     * Starting address of code.
+     */
+    int startingAddress;
+
+} Program;
+
+/**
+ * @brief Structure of a single COPPER instruction
+ */
+typedef struct _CopperInstruction {
+
+    /**
+     * Type of operation.
+     */
+    CopperOperation operation;
+
+    /**
+     * First parameter of instruction (if needed).
+     */
+    int             param1;
+
+    /**
+     * Second parameter of instruction (if needed).
+     */
+    int             param2;
+
+    /**
+     * Link to the next COPPER instruction.
+     */
+    struct _CopperInstruction * next;
+
+} CopperInstruction;
+
+/**
+ * @brief Structure of a COPPER list
+ */
+typedef struct _CopperList {
+
+    /**
+     * Name of the copper list (NULL = default one).
+     */
+    char * name;
+
+    /**
+     * Screen mode to be enabled.
+     */
+    int mode;
+
+    /**
+     * First COPPER list instruction.
+     */
+    struct _CopperInstruction * first;
+
+    /**
+     * Links to the next COPPER list.
+     */
+    struct _CopperList * next;
+
+} CopperList;
+
+/**
+ * @brief Configuration of NUMBER data type
+ */
+typedef struct _NumberConfig {
+
+    /**
+     * Max number of bytes for each variable of NUMBER data type.
+     */
+    int maxBytes;
+
+    /**
+     * Max number of digits to be represented when converted to ASCII.
+     */
+    int maxDigits;
+
+} NumberConfig;
+
 #endif

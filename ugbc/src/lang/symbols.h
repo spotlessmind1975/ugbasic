@@ -1040,4 +1040,77 @@ typedef enum _LoopType {
  */
 typedef int (*RgbConverterFunction)( int, int, int );
 
+/**
+ * @brief Types of COPPER operation
+ *
+ * This enumeration defines all the operations supported by a Copper list or 
+ * sequence in ugBASIC. This system is designed for hardware targets that 
+ * provide synchronized access to the raster position (or utilize a 
+ * coprocessor/list-processing routine synchronized with the video beam).
+ */
+typedef enum _CopperOperation {
+
+    /**
+     * Performs a no-operation; useful for alignment, padding, or temporarily disabling 
+     * a list entry without altering the system state or memory.
+     */
+    COP_NOP = 0,
+
+    /**
+     * Suspends or synchronizes the execution of the list until the video scan (raster) 
+     * reaches the requested position (a specific line/coordinate or a defined mask). 
+     */
+    COP_WAIT = 1,
+
+    /**
+     * Assign an immediate/constant 8-bit value (`byte`) to a specified target 
+     * location or register.
+     */
+    COP_STORE_BYTE = 2,
+
+    /**
+     * Assign an immediate/constant 16-bit value (`word`) to a specified target 
+     * location or register.
+     */
+    COP_STORE_WORD = 3,
+
+    /**
+     * Assign an immediate/constant 32-bit value (`dword`) to a specified target 
+     * location or register.
+     */
+    COP_STORE_DWORD = 4,
+
+    /**
+     * Copy 8-bit (`byte`) data from a source to a specific destination location.
+     */
+    COP_MOVE_BYTE = 5,
+
+    /**
+     * Copy 16-bit (`word`) data from a source to a specific destination location.
+     */
+    COP_MOVE_WORD = 6,
+
+    /**
+     * Copy 32-bit (`dword`) data from a source to a specific destination location.
+     */
+    COP_MOVE_DWORD = 7,
+
+    /**
+     * Updates the screen border color during the scan cycle.
+     */
+    COP_COLOR_BORDER = 8,
+
+    /**
+     * Updates the screen background color at the current scan position.
+     */
+    COP_COLOR_BACKGROUND = 9,
+
+    /**
+     * Sets a generic palette register, sprite, or any graphical element 
+     * other than the border or background.
+     */
+    COP_COLOR = 10
+
+} CopperOperation;
+
 #endif
