@@ -796,8 +796,8 @@ typedef enum _VariableType {
  * type and glyphs based on specific graphical, memory, or target-platform compatibility
  * requirements.
  */
-typedef enum _FontSchema {
-
+ 
+ typedef enum _FontSchema {
     /**
      * Refers to a font that is already included or directly available, requiring 
      * no additional loading or configuration.

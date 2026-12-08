@@ -67,27 +67,6 @@
 #include "lang/embeddeds.h"
 #include "lang/deployeds.h"
 
-
-typedef struct _FontConfig {
-
-    int schema;
-    int optimized;
-
-} FontConfig;
-
-typedef struct _MultiplexingSpriteConfig {
-
-    int                 async;
-
-} MultiplexingSpriteConfig;
-
-typedef struct _AudioConfig {
-
-    int                 async;
-    AudioDeviceName     target;
-
-} AudioConfig;
-
 typedef struct _CpuOptimization {
 
     int cpu_math_mul2_const_8bit_generated[8];

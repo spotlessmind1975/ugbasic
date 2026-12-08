@@ -1974,4 +1974,50 @@ typedef struct _VestigialConfig {
 
 } VestigialConfig;
 
+/**
+ * @brief Configuration of font management
+ */
+typedef struct _FontConfig {
+
+    /**
+     * Font to be used.
+     */
+    FontSchema schema;
+
+    /**
+     * Is the font data optimized?
+     */
+    int optimized;
+
+} FontConfig;
+
+/**
+ * @brief Configuration of multiplexing sprites
+ */
+typedef struct _MultiplexingSpriteConfig {
+
+    /**
+     * Is position updates asynchronous?
+     */
+    int                 async;
+
+} MultiplexingSpriteConfig;
+
+/**
+ * @brief Configuration of audio output
+ */
+typedef struct _AudioConfig {
+
+    /**
+     * Is sound generated asynchronously?
+     */
+    int                 async;
+
+    /**
+     * Target of audio generation.
+     */
+    AudioDeviceName     target;
+
+} AudioConfig;
+
 #endif
