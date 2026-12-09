@@ -19274,27 +19274,6 @@ CopperList *find_copper_list(Environment *_environment, char *_name) {
   return NULL;
 }
 
-char *import_file_name(char *_import_path) {
-
-  char *importDeclaresFilename = malloc(MAX_TEMPORARY_STORAGE);
-  if (_import_path) {
-    sprintf(importDeclaresFilename, "%s/%s.bas", _import_path, targetName);
-  } else {
-    sprintf(importDeclaresFilename, "../../imports/%s.bas", targetName);
-    if (access(importDeclaresFilename, F_OK) != 0) {
-      sprintf(importDeclaresFilename, "../imports/%s.bas", targetName);
-    }
-    if (access(importDeclaresFilename, F_OK) != 0) {
-      sprintf(importDeclaresFilename, "imports/%s.bas", targetName);
-    }
-    if (access(importDeclaresFilename, F_OK) != 0) {
-      return NULL;
-    }
-  }
-
-  return importDeclaresFilename;
-}
-
 StaticString *static_string_find_by_value(Environment *_environment,
                                           char *_value, int _size) {
 

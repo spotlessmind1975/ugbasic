@@ -360,9 +360,11 @@ int test_strreplace() {
   assert(strreplace(NULL, "OP_ASSIGN", NULL) == NULL);
   assert(strreplace(NULL, "OP_ASSIGN", "equal sign (=)") == NULL);
   assert(strcmp(strreplace("", "OP_ASSIGN", "equal sign (=)"), "") == 0);
-  assert(strcmp(strreplace("-", "OP_ASSIGN", "equal sign (=)"), "-") == 0);
-  assert(strcmp(strreplace("=", "OP_ASSIGN", "equal sign (=)"),
+  assert(strcmp(strreplace("OP_ASSIGN", "OP_ASSIGN", "equal sign (=)"),
                 "equal sign (=)") == 0);
+  assert(
+      strcmp(strreplace("OP_ASSIGN OP_ASSIGN", "OP_ASSIGN", "equal sign (=)"),
+             "equal sign (=) equal sign (=)") == 0);
 }
 
 int test_strtoupper() {
