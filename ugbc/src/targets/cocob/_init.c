@@ -29,61 +29,58 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_initialization( Environment * _environment ) {
+void target_initialization(Environment *_environment) {
 
-    cpu_init( _environment );
-    _environment->program.startingAddress = 0x2a00;
-    _environment->stackSize = 512;
+  cpu_init(_environment);
+  _environment->program.startingAddress = 0x2a00;
+  _environment->stackSize = 512;
 
-    banks_init( _environment );
+  banks_init(_environment);
 
-    variable_import( _environment, "COLORMAPADDRESS", VT_ADDRESS, 0xa000 );
-    variable_global( _environment, "COLORMAPADDRESS" );
-    variable_import( _environment, "TEXTADDRESS", VT_ADDRESS, 0x0400 );
-    variable_global( _environment, "TEXTADDRESS" );    
-    variable_import( _environment, "DATAPTR", VT_ADDRESS, 0 );
-    variable_global( _environment, "DATAPTR" );
+  variable_import(_environment, "COLORMAPADDRESS", VT_ADDRESS, 0xa000);
+  variable_global(_environment, "COLORMAPADDRESS");
+  variable_import(_environment, "TEXTADDRESS", VT_ADDRESS, 0x0400);
+  variable_global(_environment, "TEXTADDRESS");
+  variable_import(_environment, "DATAPTR", VT_ADDRESS, 0);
+  variable_global(_environment, "DATAPTR");
 
-    variable_import( _environment, "FREE_STRING", VT_WORD, DSTRING_DEFAULT_SPACE );
-    variable_global( _environment, "FREE_STRING" );    
+  variable_import(_environment, "FREE_STRING", VT_WORD, DSTRING_DEFAULT_SPACE);
+  variable_global(_environment, "FREE_STRING");
 
-    // outline0("ORG $2A00");
-    // outline0("JMP CODESTART");
-    // outhead0("IRQSTACK rzb 512");
-    // outhead0("CODESTART");
-    // outline0("LDS #IRQSTACK");
-    // outline0("STA $FFDF");
+  // outline0("ORG $2A00");
+  // outline0("JMP CODESTART");
+  // outhead0("IRQSTACK rzb 512");
+  // outhead0("CODESTART");
+  // outline0("LDS #IRQSTACK");
+  // outline0("STA $FFDF");
 
-    deploy( vars, src_hw_cocob_vars_asm);
-    deploy_preferred( irq, src_hw_cocob_irq_asm);
-    deploy_preferred( startup, src_hw_cocob_startup_asm);
+  deploy_preferred(vars, src_hw_cocob_vars_asm);
+  deploy_preferred(irq, src_hw_cocob_irq_asm);
+  deploy_preferred(startup, src_hw_cocob_startup_asm);
 
-    outline0( "JSR COCOBSTARTUP" );
+  outline0("JSR COCOBSTARTUP");
 
-    setup_text_variables( _environment );
+  setup_text_variables(_environment);
 
-    c6847b_initialization( _environment );
-    cpu_call( _environment, "COCOBAUDIO1STARTUP" );
-    sn76489m_initialization( _environment );
+  c6847b_initialization(_environment);
+  cpu_call(_environment, "COCOBAUDIO1STARTUP");
+  sn76489m_initialization(_environment);
 
-    if ( _environment->tenLinerRulesEnforced ) {
-        shell_injection( _environment );
-        cpu_call( _environment, "VARINIT" );
-    }
-
+  if (_environment->tenLinerRulesEnforced) {
+    shell_injection(_environment);
+    cpu_call(_environment, "VARINIT");
+  }
 }
 
-void interleaved_instructions( Environment * _environment ) {
-
-}
+void interleaved_instructions(Environment *_environment) {}
