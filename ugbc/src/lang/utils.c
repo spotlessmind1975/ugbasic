@@ -267,6 +267,37 @@ char *basename(const char *_path) {
   }
 }
 
+/**
+ * @brief Safe copy string in another
+ *
+ * This function copies a source string (`_source`) into a destination buffer
+(`_dest`) without
+ * triggering an error if either pointer is `NULL`, and it uses `memmove`
+internally rather than
+ * a byte-by-byte copy or the standard `strcpy`. It is not part of the C
+standard library (`<string.h>`);
+ * instead, it is a helper function designed to combine tolerance for null
+pointers with safe handling
+ * of potentially overlapping memory areas.
+ *
+ * @param _dest Pointer to the destination buffer.
+ * @param _source Pointer to the source string to be copied (remains
+unmodified).
+ * @return Pointer to the destination (or `NULL` if the copy cannot be
+completed,
+ *         for instance, if `_dest` is `NULL`)
+ */
+char *strcopy(char *_dest, const char *_source) {
+
+  if (_dest == NULL || _source == NULL) {
+    return NULL;
+  }
+
+  memmove(_dest, _source, strlen(_source) + 1);
+
+  return _dest;
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -349,6 +380,14 @@ int test_basename() {
   assert(strcmp(basename("percorso1\\percorso2\\test.bas"), "test.bas") == 0);
 }
 
+int test_strcopy() {
+  char dest[] = "hello world";
+  assert(strcopy(NULL, NULL) == NULL);
+  assert(strcopy(NULL, "test") == NULL);
+  assert(strcopy("test", NULL) == NULL);
+  assert(strcmp(strcopy(dest, "ciao mondo"), "ciao mondo") == 0);
+}
+
 int suite_utils() {
 
   // assembly_line_is_a_comment
@@ -369,6 +408,9 @@ int suite_utils() {
 
   // basename
   test_basename();
+
+  // strcopy
+  test_strcopy();
 }
 
 #endif

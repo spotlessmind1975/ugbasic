@@ -19252,17 +19252,6 @@ void variable_decrement_array(Environment *_environment, char *_source) {
   variable_increment_decrement_array(_environment, _source, -1);
 }
 
-char *strcopy(char *_dest, char *_source) {
-
-  if (_dest == NULL || _source == NULL) {
-    return NULL;
-  }
-
-  memmove(_dest, _source, strlen(_source) + 1);
-
-  return _dest;
-}
-
 CopperList *find_copper_list(Environment *_environment, char *_name) {
 
   CopperList *actual = _environment->copperList;
