@@ -156,6 +156,67 @@ const char *strrstr(const char *_haystack, const char *_needle)
     return result;
 }
 
+/**
+ * @brief Replace all occurencies of a string inside another string.
+ *
+ * This function creates and returns a new, dynamically allocated string obtained by 
+ * replacing all occurrences of a substring (`_needle`) within an original string (`_haystack`) 
+ * with a new substring (`_with`). It is not part of the C standard library (`<string.h>`), but 
+ * it is a common helper function for manipulating strings without modifying the original.
+ * 
+ * @param _haystack The source string in which to search for occurrences (remains unmodified).
+ * @param _needle The substring to search for and replace.
+ * @param _with The substring to use as a replacement for each occurrence of `_needle`.
+ * @return A pointer to a newly allocated string containing the applied replacements, or NULL
+ *          if _haystack or _needle are either NULL.
+ */
+char * strreplace( const char * _haystack, const char * _needle, const char * _with) {
+
+    char *result;
+    const char *cins;
+    char *ins;
+    char *tmp;
+    int len_needle;
+    int len_with;
+    int len_front;
+    int count;
+
+    if (!_haystack || !_needle)
+        return NULL;
+    len_needle = strlen(_needle);
+    if (len_needle == 0)
+        return NULL; // empty rep causes infinite loop during count
+    if (!_with)
+        _with = "";
+    len_with = strlen(_with);
+
+    // count the number of replacements needed
+    cins = _haystack;
+    for (count = 0; (tmp = strstr(cins, _needle)); ++count) {
+        cins = tmp + len_needle;
+    }
+
+    tmp = result = malloc(strlen(_haystack) + (len_with - len_needle) * count + 1);
+
+    if (!result)
+        return NULL;
+
+    // first time through the loop, all the variable are set correctly
+    // from here on,
+    //    tmp points to the end of the result string
+    //    ins points to the next occurrence of _needle in _haystack
+    //    _haystack points to the remainder of _haystack after "end of _needle"
+    while (count--) {
+        ins = strstr(_haystack, _needle);
+        len_front = ins - _haystack;
+        tmp = strncpy(tmp, _haystack, len_front) + len_front;
+        tmp = strcpy(tmp, _with) + len_with;
+        _haystack += len_front + len_needle; // move to next "end of _needle"
+    }
+    strcpy(tmp, _haystack);
+    return result;
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -215,6 +276,19 @@ int test_strrstr()
     assert(strrstr(string, needle3) == NULL);
 }
 
+int test_strreplace()
+{
+
+    assert(strreplace( NULL, NULL, NULL ) == NULL );
+    assert(strreplace( NULL, NULL, "equal sign (=)" ) == NULL );
+    assert(strreplace( NULL, "OP_ASSIGN", NULL ) == NULL );
+    assert(strreplace( NULL, "OP_ASSIGN", "equal sign (=)" ) == NULL );
+    assert(strcmp(strreplace( "", "OP_ASSIGN", "equal sign (=)" ), "") == 0);
+    assert(strcmp(strreplace( "-", "OP_ASSIGN", "equal sign (=)" ), "-") == 0);
+    assert(strcmp(strreplace( "=", "OP_ASSIGN", "equal sign (=)" ), "equal sign (=)") == 0);
+
+}
+
 int suite_utils()
 {
 
@@ -227,6 +301,10 @@ int suite_utils()
 
     // strrstr
     test_strrstr();
+
+    // strreplace
+    test_strreplace();
+
 }
 
 #endif

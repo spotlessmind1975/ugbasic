@@ -36,10 +36,10 @@ extern int yyposno;
 void show_usage_and_exit(int _argc, char *_argv[]);
 
 int assembly_line_is_a_comment(const char *_line);
+char *strreplace(const char *_haystack, const char *_needle, const char *_with);
 const char *strrstr(const char *_haystack, const char *_needle);
 const char *strstrcase(const char *_haystack, const char *_needle);
 
-char *strreplace(const char *_orig, const char *_rep, const char *_with);
 int embedparse(void *);
 int embed_scan_string(const char *);
 char *strtoupper(char *_string);
