@@ -37,12 +37,14 @@ Environment *test_source_file(char *_source);
 Environment *test_initialize_environment();
 char *test_get_asm_file(Environment *_environment);
 
-int suite_option_dialect();
-int suite_option_video_output();
-int suite_file_storage();
 int suite_utils();
 int suite_embed_utils();
 int suite_environment();
+int suite_buffered();
+
+int suite_option_dialect();
+int suite_option_video_output();
+int suite_file_storage();
 
 #endif
 

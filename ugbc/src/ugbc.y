@@ -11360,7 +11360,8 @@ int main( int _argc, char *_argv[] ) {
     suite_embed_utils();
     suite_utils();
     suite_environment();
-    
+    suite_buffered();
+
     suite_option_dialect();
     suite_option_video_output();
     suite_file_storage();

@@ -16901,23 +16901,6 @@ static void buffered_realloc(Environment *_environment, const char *_ptr,
   _environment->bufferOutputSize[_environment->currentBufferOutput] += _size;
 }
 
-void buffered_fprintf(Environment *_environment, FILE *_stream,
-                      const char *_format, ...) {
-  char temporaryBuffer[MAX_TEMPORARY_STORAGE * 16];
-  va_list args;
-  va_start(args, _format);
-  // vfprintf( _stream, _format, args );
-  vsprintf(temporaryBuffer, _format, args);
-  buffered_realloc(_environment, temporaryBuffer, strlen(temporaryBuffer));
-  va_end(args);
-}
-
-int buffered_fputs(Environment *_environment, const char *_string,
-                   FILE *_stream) {
-  // fputs( _string, _stream );
-  buffered_realloc(_environment, _string, strlen(_string));
-}
-
 size_t buffered_fwrite(Environment *_environment, void *_data, size_t _size,
                        size_t _count, FILE *_stream) {
   // fwrite( _data, _size, _count, _stream );
