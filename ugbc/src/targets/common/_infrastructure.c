@@ -16901,25 +16901,6 @@ static void buffered_realloc(Environment *_environment, const char *_ptr,
   _environment->bufferOutputSize[_environment->currentBufferOutput] += _size;
 }
 
-void buffered_prepend_output(Environment *_environment) {
-  char *p = malloc(
-      _environment->bufferOutputSize[_environment->currentBufferOutput - 1] +
-      _environment->bufferOutputSize[_environment->currentBufferOutput]);
-  memset(p, 0,
-         _environment->bufferOutputSize[_environment->currentBufferOutput - 1] +
-             _environment->bufferOutputSize[_environment->currentBufferOutput]);
-  memcpy(p, _environment->bufferOutput[_environment->currentBufferOutput],
-         _environment->bufferOutputSize[_environment->currentBufferOutput]);
-  memcpy(p + _environment->bufferOutputSize[_environment->currentBufferOutput],
-         _environment->bufferOutput[_environment->currentBufferOutput - 1],
-         _environment->bufferOutputSize[_environment->currentBufferOutput - 1]);
-  _environment->bufferOutput[_environment->currentBufferOutput - 1] = p;
-  _environment->bufferOutputSize[_environment->currentBufferOutput - 1] =
-      _environment->bufferOutputSize[_environment->currentBufferOutput - 1] +
-      _environment->bufferOutputSize[_environment->currentBufferOutput];
-  buffered_pop_output(_environment);
-}
-
 void get_image_overwrite_size(Environment *_environment, char *_image,
                               char *_x1, char *_y1, char *_x2, char *_y2) {
 

@@ -55,9 +55,8 @@ size_t buffered_fwrite(Environment *_environment, void *_data, size_t _size,
                        size_t _count, FILE *_stream);
 void buffered_output(Environment *_environment, FILE *_stream);
 void buffered_pop_output(Environment *_environment);
-void buffered_push_output(Environment *_environment);
-
 void buffered_prepend_output(Environment *_environment);
+void buffered_push_output(Environment *_environment);
 
 int yylinenoget();
 int yyerror(Environment *_ignored, const char *_message);
