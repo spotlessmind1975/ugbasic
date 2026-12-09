@@ -19304,20 +19304,6 @@ StaticString *static_string_create(Environment *_environment, char *_value,
 }
 
 /*!
- @brief Create a new environment
-
- Allocate space and reset (put to zero) the content of the
- Environment structure.
-
- @return Environment just created
-*/
-Environment *environment_create(void) {
-  Environment *environment = malloc(sizeof(Environment));
-  memset(environment, 0, sizeof(Environment));
-  return environment;
-}
-
-/*!
  @brief Setup default environment values
 
  @param _environment Environment to change

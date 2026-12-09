@@ -42,6 +42,7 @@ int suite_option_video_output();
 int suite_file_storage();
 int suite_utils();
 int suite_embed_utils();
+int suite_environment();
 
 #endif
 
