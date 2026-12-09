@@ -298,6 +298,54 @@ char *strcopy(char *_dest, const char *_source) {
   return _dest;
 }
 
+/**
+ * @brief Check if a value matches against a pattern
+ *
+ * The function uses recursion to check whether the string `_value` matches the
+ * wildcard pattern `_pattern`, where `*` represents zero or more arbitrary
+ * characters, and `?` represents a single arbitrary character. It returns `1`
+ * if there is a match, and `0` otherwise. Unlike full regular expressions, this
+ * type of wildcard matching (often called globbing) is used to compare variable
+ * names and to expose the feature directly into the language. The
+ * implementation is done via recursion, and it proceeds by traversing both
+ * `_pattern` and `_value`, evaluating the current character in the pattern on a
+ * case-by-case basis.
+ *
+ * @param _pattern A pattern string containing literal characters, `?` (any
+ * single character), and `*` (zero or more arbitrary characters).
+ * @param _value The input string to be compared against `_pattern`.
+ * @return  `1` if `_value` matches `_pattern`, `0` if it does not (also if
+ * parameters are NULL).
+ */
+int pattern_match(const char *_pattern, const char *_value) {
+
+  if (!_pattern || !_value)
+    return 0;
+
+  // If we reach at the end of both strings, we are done
+  if (*_pattern == '\0' && *_value == '\0')
+    return 1;
+
+  // Make sure that the characters after '*' are present
+  // in second string. This function assumes that the first
+  // string will not contain two consecutive '*'
+  if (*_pattern == '*' && *(_pattern + 1) != '\0' && *_value == '\0')
+    return 1;
+
+  // If the first string contains '?', or current characters
+  // of both strings match
+  if (*_pattern == '?' || *_pattern == *_value)
+    return pattern_match(_pattern + 1, _value + 1);
+
+  // If there is *, then there are two possibilities
+  // a) We consider current character of second string
+  // b) We ignore current character of second string.
+  if (*_pattern == '*')
+    return pattern_match(_pattern + 1, _value) ||
+           pattern_match(_pattern, _value + 1);
+  return 0;
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -390,6 +438,16 @@ int test_strcopy() {
   assert(strcmp(strcopy(dest, "ciao mondo"), "ciao mondo") == 0);
 }
 
+int test_pattern_matching() {
+
+  assert(pattern_match(NULL, NULL) == 0);
+  assert(pattern_match(NULL, "xxx") == 0);
+  assert(pattern_match("xxx", NULL) == 0);
+  assert(pattern_match("xxx", "xxx") == 1);
+  assert(pattern_match("tes*", "test") == 1);
+  assert(pattern_match("tes*", "texile") == 0);
+}
+
 int suite_utils() {
 
   // assembly_line_is_a_comment
@@ -413,6 +471,9 @@ int suite_utils() {
 
   // strcopy
   test_strcopy();
+
+  // pattern_matching
+  test_pattern_matching();
 }
 
 #endif

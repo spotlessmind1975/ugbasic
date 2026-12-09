@@ -12870,32 +12870,6 @@ Variable *variable_move_from_array(Environment *_environment, char *_array) {
   return result;
 }
 
-int pattern_match(char *_pattern, char *_value) {
-
-  // If we reach at the end of both strings, we are done
-  if (*_pattern == '\0' && *_value == '\0')
-    return 1;
-
-  // Make sure that the characters after '*' are present
-  // in second string. This function assumes that the first
-  // string will not contain two consecutive '*'
-  if (*_pattern == '*' && *(_pattern + 1) != '\0' && *_value == '\0')
-    return 1;
-
-  // If the first string contains '?', or current characters
-  // of both strings match
-  if (*_pattern == '?' || *_pattern == *_value)
-    return pattern_match(_pattern + 1, _value + 1);
-
-  // If there is *, then there are two possibilities
-  // a) We consider current character of second string
-  // b) We ignore current character of second string.
-  if (*_pattern == '*')
-    return pattern_match(_pattern + 1, _value) ||
-           pattern_match(_pattern, _value + 1);
-  return 0;
-}
-
 /**
  * @brief Emit code for <string>BIN(...)</strong>
  *

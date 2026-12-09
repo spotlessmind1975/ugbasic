@@ -37,6 +37,7 @@ void show_usage_and_exit(int _argc, char *_argv[]);
 
 int assembly_line_is_a_comment(const char *_line);
 char *basename(const char *_path);
+int pattern_match(const char *_pattern, const char *_value);
 char *strcopy(char *_dest, const char *_source);
 char *strreplace(const char *_haystack, const char *_needle, const char *_with);
 const char *strrstr(const char *_haystack, const char *_needle);
