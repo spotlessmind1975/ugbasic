@@ -10,7 +10,7 @@
  * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
+ * distributed under the License is distribut ed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
@@ -45,30 +45,30 @@
  */
 int assembly_line_is_a_comment(const char *_line)
 {
-    if (!*_line)
+  if (!*_line)
+  {
+    return 1;
+  }
+  if (*_line == '\r' || *_line == '\n')
+  {
+    return 1;
+  }
+  while (*_line)
+  {
+    if (*_line == ' ' || *_line == '\t')
     {
-        return 1;
+      ++_line;
     }
-    if (*_line == '\r' || *_line == '\n')
+    else if (*_line == ';')
     {
-        return 1;
+      return 1;
     }
-    while (*_line)
+    else
     {
-        if (*_line == ' ' || *_line == '\t')
-        {
-            ++_line;
-        }
-        else if (*_line == ';')
-        {
-            return 1;
-        }
-        else
-        {
-            return 0;
-        }
+      return 0;
     }
-    return 0;
+  }
+  return 0;
 }
 
 /**
@@ -81,43 +81,43 @@ int assembly_line_is_a_comment(const char *_line)
  * behavior of `strstr` while adding a case-insensitive comparison (similar
  * to `strcasestr` on POSIX/GNU systems).
  *
- * @param _haystack Pointer to the string in which to perform the search (remains unmodified
- *           by the function).
- * @param _needle Pointer to the substring to search for (remains unmodified by the
- *           function).
- * @return Pointer to the first character in `_x` where the match with `_y` begins,
- *         or `NULL` if `_y` is not present in `_x`.
+ * @param _haystack Pointer to the string in which to perform the search
+ * (remains unmodified by the function).
+ * @param _needle Pointer to the substring to search for (remains unmodified by
+ * the function).
+ * @return Pointer to the first character in `_x` where the match with `_y`
+ * begins, or `NULL` if `_y` is not present in `_x`.
  */
 const char *strstrcase(const char *_haystack, const char *_needle)
 {
-    int equal = 0;
-    while (*_haystack != '\0' && !equal)
+  int equal = 0;
+  while (*_haystack != '\0' && !equal)
+  {
+    if ((*_haystack == *_needle))
     {
-        if ((*_haystack == *_needle))
+
+      int done = 0;
+      const char *cX = _haystack, *cY = _needle;
+
+      while (*cX && *cY && !done)
+      {
+        if (tolower(*cX) != tolower(*cY))
         {
-
-            int done = 0;
-            const char *cX = _haystack, *cY = _needle;
-
-            while (*cX && *cY && !done)
-            {
-                if (tolower(*cX) != tolower(*cY))
-                {
-                    done = 1;
-                }
-                else
-                {
-                    cX++;
-                    cY++;
-                }
-            }
-
-            equal = (*cY == '\0');
+          done = 1;
         }
-        _haystack++;
-    }
+        else
+        {
+          cX++;
+          cY++;
+        }
+      }
 
-    return (*_haystack == '\0') ? NULL : _haystack;
+      equal = (*cY == '\0');
+    }
+    _haystack++;
+  }
+
+  return (*_haystack == '\0') ? NULL : _haystack;
 }
 
 /**
@@ -140,84 +140,89 @@ const char *strstrcase(const char *_haystack, const char *_needle)
  */
 const char *strrstr(const char *_haystack, const char *_needle)
 {
-    if (*_needle == '\0')
-        return (char *)_haystack;
+  if (*_needle == '\0')
+    return (char *)_haystack;
 
-    char *result = NULL;
-    for (;;)
-    {
-        char *p = strstr(_haystack, _needle);
-        if (p == NULL)
-            break;
-        result = p;
-        _haystack = p + 1;
-    }
+  char *result = NULL;
+  for (;;)
+  {
+    char *p = strstr(_haystack, _needle);
+    if (p == NULL)
+      break;
+    result = p;
+    _haystack = p + 1;
+  }
 
-    return result;
+  return result;
 }
 
 /**
  * @brief Replace all occurencies of a string inside another string.
  *
- * This function creates and returns a new, dynamically allocated string obtained by
- * replacing all occurrences of a substring (`_needle`) within an original string (`_haystack`)
- * with a new substring (`_with`). It is not part of the C standard library (`<string.h>`), but
- * it is a common helper function for manipulating strings without modifying the original.
+ * This function creates and returns a new, dynamically allocated string
+ * obtained by replacing all occurrences of a substring (`_needle`) within an
+ * original string (`_haystack`) with a new substring (`_with`). It is not part
+ * of the C standard library (`<string.h>`), but it is a common helper function
+ * for manipulating strings without modifying the original.
  *
- * @param _haystack The source string in which to search for occurrences (remains unmodified).
+ * @param _haystack The source string in which to search for occurrences
+ * (remains unmodified).
  * @param _needle The substring to search for and replace.
- * @param _with The substring to use as a replacement for each occurrence of `_needle`.
- * @return A pointer to a newly allocated string containing the applied replacements, or NULL
- *          if _haystack or _needle are either NULL.
+ * @param _with The substring to use as a replacement for each occurrence of
+ * `_needle`.
+ * @return A pointer to a newly allocated string containing the applied
+ * replacements, or NULL if _haystack or _needle are either NULL.
  */
-char *strreplace(const char *_haystack, const char *_needle, const char *_with)
+char *strreplace(const char *_haystack, const char *_needle,
+                 const char *_with)
 {
 
-    char *result;
-    const char *cins;
-    char *ins;
-    char *tmp;
-    int len_needle;
-    int len_with;
-    int len_front;
-    int count;
+  char *result;
+  const char *cins;
+  char *ins;
+  char *tmp;
+  int len_needle;
+  int len_with;
+  int len_front;
+  int count;
 
-    if (!_haystack || !_needle)
-        return NULL;
-    len_needle = strlen(_needle);
-    if (len_needle == 0)
-        return NULL; // empty rep causes infinite loop during count
-    if (!_with)
-        _with = "";
-    len_with = strlen(_with);
+  if (!_haystack || !_needle)
+    return NULL;
+  len_needle = strlen(_needle);
+  if (len_needle == 0)
+    return NULL; // empty rep causes infinite loop during count
+  if (!_with)
+    _with = "";
+  len_with = strlen(_with);
 
-    // count the number of replacements needed
-    cins = _haystack;
-    for (count = 0; (tmp = strstr(cins, _needle)); ++count)
-    {
-        cins = tmp + len_needle;
-    }
+  // count the number of replacements needed
+  cins = _haystack;
+  for (count = 0; (tmp = strstr(cins, _needle)); ++count)
+  {
+    cins = tmp + len_needle;
+  }
 
-    tmp = result = malloc(strlen(_haystack) + (len_with - len_needle) * count + 1);
+  tmp = result =
+      malloc(strlen(_haystack) + (len_with - len_needle) * count + 1);
 
-    if (!result)
-        return NULL;
+  if (!result)
+    return NULL;
 
-    // first time through the loop, all the variable are set correctly
-    // from here on,
-    //    tmp points to the end of the result string
-    //    ins points to the next occurrence of _needle in _haystack
-    //    _haystack points to the remainder of _haystack after "end of _needle"
-    while (count--)
-    {
-        ins = strstr(_haystack, _needle);
-        len_front = ins - _haystack;
-        tmp = strncpy(tmp, _haystack, len_front) + len_front;
-        tmp = strcpy(tmp, _with) + len_with;
-        _haystack += len_front + len_needle; // move to next "end of _needle"
-    }
-    strcpy(tmp, _haystack);
-    return result;
+  // first time through the loop, all the variable are set correctly
+  // from here on,
+  //    tmp points to the end of the result string
+  //    ins points to the next occurrence of _needle in _haystack
+  //    _haystack points to the remainder of _haystack after "end of _needle"
+  while (count--)
+  {
+    ins = strstr(_haystack, _needle);
+    len_front = ins - _haystack;
+    tmp = strncpy(tmp, _haystack, len_front) + len_front;
+    tmp = strcpy(tmp, _with) + len_with;
+    _haystack += len_front + len_needle; // move to next "end of _needle"
+  }
+  strcpy(tmp, _haystack);
+  return result;
 }
 
 /****************************************************************************
@@ -232,80 +237,81 @@ char *strreplace(const char *_haystack, const char *_needle, const char *_with)
 int test_assembly_line_is_a_comment_true()
 {
 
-    char comment1[] = "; hello!";
-    char comment2[] = "\t; hello!";
-    char comment3[] = "    \t; hello!";
+  char comment1[] = "; hello!";
+  char comment2[] = "\t; hello!";
+  char comment3[] = "    \t; hello!";
 
-    assert(assembly_line_is_a_comment(comment1) == 1);
-    assert(assembly_line_is_a_comment(comment2) == 1);
-    assert(assembly_line_is_a_comment(comment3) == 1);
+  assert(assembly_line_is_a_comment(comment1) == 1);
+  assert(assembly_line_is_a_comment(comment2) == 1);
+  assert(assembly_line_is_a_comment(comment3) == 1);
 }
 
 int test_assembly_line_is_a_comment_false()
 {
 
-    char asm1[] = "LDA #42";
-    char asm2[] = "LD A, (HL) ; read here";
-    char asm3[] = "CMPX #$4200";
+  char asm1[] = "LDA #42";
+  char asm2[] = "LD A, (HL) ; read here";
+  char asm3[] = "CMPX #$4200";
 
-    assert(assembly_line_is_a_comment(asm1) == 0);
-    assert(assembly_line_is_a_comment(asm2) == 0);
-    assert(assembly_line_is_a_comment(asm3) == 0);
+  assert(assembly_line_is_a_comment(asm1) == 0);
+  assert(assembly_line_is_a_comment(asm2) == 0);
+  assert(assembly_line_is_a_comment(asm3) == 0);
 }
 
 int test_strstrcase()
 {
 
-    char string[] = "esempio.midi.MIDI";
-    char needle1[] = "mid";
-    char needle2[] = "MID";
-    char needle3[] = "test";
+  char string[] = "esempio.midi.MIDI";
+  char needle1[] = "mid";
+  char needle2[] = "MID";
+  char needle3[] = "test";
 
-    assert(strstrcase(string, needle1) != NULL);
-    assert(strstrcase(string, needle2) != NULL);
-    assert(strstrcase(string, needle3) == NULL);
+  assert(strstrcase(string, needle1) != NULL);
+  assert(strstrcase(string, needle2) != NULL);
+  assert(strstrcase(string, needle3) == NULL);
 }
 
 int test_strrstr()
 {
 
-    char string[] = "esempio.midi.MIDI";
-    char needle1[] = "mid";
-    char needle2[] = "MID";
-    char needle3[] = "test";
+  char string[] = "esempio.midi.MIDI";
+  char needle1[] = "mid";
+  char needle2[] = "MID";
+  char needle3[] = "test";
 
-    assert(strcmp(strrstr(string, needle1), "midi.MIDI") == 0);
-    assert(strcmp(strrstr(string, needle2), "MIDI") == 0);
-    assert(strrstr(string, needle3) == NULL);
+  assert(strcmp(strrstr(string, needle1), "midi.MIDI") == 0);
+  assert(strcmp(strrstr(string, needle2), "MIDI") == 0);
+  assert(strrstr(string, needle3) == NULL);
 }
 
 int test_strreplace()
 {
 
-    assert(strreplace(NULL, NULL, NULL) == NULL);
-    assert(strreplace(NULL, NULL, "equal sign (=)") == NULL);
-    assert(strreplace(NULL, "OP_ASSIGN", NULL) == NULL);
-    assert(strreplace(NULL, "OP_ASSIGN", "equal sign (=)") == NULL);
-    assert(strcmp(strreplace("", "OP_ASSIGN", "equal sign (=)"), "") == 0);
-    assert(strcmp(strreplace("-", "OP_ASSIGN", "equal sign (=)"), "-") == 0);
-    assert(strcmp(strreplace("=", "OP_ASSIGN", "equal sign (=)"), "equal sign (=)") == 0);
+  assert(strreplace(NULL, NULL, NULL) == NULL);
+  assert(strreplace(NULL, NULL, "equal sign (=)") == NULL);
+  assert(strreplace(NULL, "OP_ASSIGN", NULL) == NULL);
+  assert(strreplace(NULL, "OP_ASSIGN", "equal sign (=)") == NULL);
+  assert(strcmp(strreplace("", "OP_ASSIGN", "equal sign (=)"), "") == 0);
+  assert(strcmp(strreplace("-", "OP_ASSIGN", "equal sign (=)"), "-") == 0);
+  assert(strcmp(strreplace("=", "OP_ASSIGN", "equal sign (=)"),
+                "equal sign (=)") == 0);
 }
 
 int suite_utils()
 {
 
-    // assembly_line_is_a_comment
-    test_assembly_line_is_a_comment_true();
-    test_assembly_line_is_a_comment_false();
+  // assembly_line_is_a_comment
+  test_assembly_line_is_a_comment_true();
+  test_assembly_line_is_a_comment_false();
 
-    // strstrcase
-    test_strstrcase();
+  // strstrcase
+  test_strstrcase();
 
-    // strrstr
-    test_strrstr();
+  // strrstr
+  test_strrstr();
 
-    // strreplace
-    test_strreplace();
+  // strreplace
+  test_strreplace();
 }
 
 #endif
