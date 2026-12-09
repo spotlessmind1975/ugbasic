@@ -19303,13 +19303,6 @@ StaticString *static_string_create(Environment *_environment, char *_value,
   }
 }
 
-void environment_setup_10liner(Environment *_environment) {
-  _environment->dstring.space = 512;
-  _environment->dstring.count = 32;
-  _environment->defaultVariableType = VT_BYTE;
-  _environment->vestigialConfig.clsImplicit = 1;
-}
-
 void environment_setup_retrohack(Environment *_environment) {
 
   /* retrocompatible hacks */

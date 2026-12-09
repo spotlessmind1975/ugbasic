@@ -540,6 +540,18 @@ void environment_parse_command_line(Environment *_environment, int _argc,
   }
 }
 
+/**
+ @brief Setup environment values for 10 liner contest
+
+ @param _environment Environment to change
+*/
+void environment_setup_10liner(Environment *_environment) {
+  _environment->dstring.space = 512;
+  _environment->dstring.count = 32;
+  _environment->defaultVariableType = VT_BYTE;
+  _environment->vestigialConfig.clsImplicit = 1;
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -649,9 +661,9 @@ int test_environment_parse_command_line() {
   argv1[1] = strdup("-y");
   environment_parse_command_line(environment, argc1, argv1);
   assert(yydebug == 1);
-  yydebug = 0
+  yydebug = 0;
 
-      environment = environment_create();
+  environment = environment_create();
   argv1[1] = strdup("-a");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->listingFileName != NULL);
@@ -957,6 +969,18 @@ int test_environment_parse_command_line() {
   assert(environment->videoOutputStandard == VOS_NONE);
 }
 
+// environment_setup_10liner
+int test_environment_setup_10liner() {
+
+  Environment *environment = environment_create();
+  environment_setup_10liner(environment);
+
+  assert(environment->dstring.space == 512);
+  assert(environment->dstring.count == 32);
+  assert(environment->defaultVariableType == VT_BYTE);
+  assert(environment->vestigialConfig.clsImplicit == 1);
+}
+
 int test_environment_setup_embedded();
 
 int suite_environment() {
@@ -970,11 +994,11 @@ int suite_environment() {
   // environment_setup_default
   test_environment_setup_default();
 
-  // environment_setup_default
-  test_environment_setup_default();
-
   // environment_parse_command_line
   test_environment_parse_command_line();
+
+  // environment_setup_10liner
+  test_environment_setup_10liner();
 }
 
 #endif
