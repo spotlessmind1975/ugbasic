@@ -11294,6 +11294,8 @@ Environment * test_initialize_environment( ) {
     return environment;
 }
 
+int yyrestart(FILE *);
+
 Environment * test_source_file( char * _source ) {
     
     extern FILE *yyin;
