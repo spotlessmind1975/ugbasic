@@ -89,10 +89,6 @@ void environment_setup_embedded(Environment *_environment) {
 #include <assert.h>
 #include <stddef.h>
 
-/****************************************************************************
- * UNIT TEST SECTION
- ****************************************************************************/
-
 int test_environment_setup_embedded() {
 
   Environment *environment = environment_create();

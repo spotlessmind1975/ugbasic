@@ -28,19 +28,11 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../../ugbc.h"
 
 #if defined(__coco__) || defined(__coco3__) || defined(__d32__) ||             \
     defined(__d64__) || defined(__mo5__) || defined(__pc128op__) ||            \
     defined(__to8__)
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char DATATYPE_AS_STRING[][32];
 
@@ -96,10 +88,6 @@ void environment_setup_embedded(Environment *_environment) {
 
 #include <assert.h>
 #include <stddef.h>
-
-/****************************************************************************
- * UNIT TEST SECTION
- ****************************************************************************/
 
 int test_environment_setup_embedded() {
 

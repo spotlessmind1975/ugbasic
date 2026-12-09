@@ -28,46 +28,95 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include "../../../ugbc.h"
 
-#if defined(__atari__) || defined(__atarixl__) || defined(__c64__) || defined(__c64reu__) || defined(__c128__) || defined(__plus4__) || defined(__vic20__) || defined(__c16__)
+#if defined(__atari__) || defined(__atarixl__) || defined(__c64__) ||          \
+    defined(__c64reu__) || defined(__c128__) || defined(__plus4__) ||          \
+    defined(__vic20__) || defined(__c16__)
 
-/****************************************************************************
- * CODE SECTION 
- ****************************************************************************/
+/**
+ * @brief Configure the embedded modules for targets with CPU 6502
+ *
+ * The function configures the fields related to embedded resources/routines
+ * within the ugBASIC compilation context (`_environment`). This enables the
+ * loading and invocation of external or built-in assembly (ASM) modules, as an
+ * alternative to generating an inline version of the same functionality.
+ * Coosing between inline expansion and calling an embedded ASM routine allows
+ * for balancing execution speed against memory footprint (ROM/RAM) across
+ * various target CPUs, in particular for Motorola 6309.
+ *
+ * @param _environment A pointer to the current compilation environment
+ * structure, which contains the state, options, and code-generation flags.
+ */
 
-void environment_setup_embedded( Environment * _environment ) {
+void environment_setup_embedded(Environment *_environment) {
 
-    _environment->embedded.cpu_fill_blocks = 1;
-    _environment->embedded.cpu_fill = 1;
-    _environment->embedded.cpu_math_div2_const_8bit = 1;
-    _environment->embedded.cpu_math_mul_8bit_to_16bit = 1;
-    _environment->embedded.cpu_math_div_8bit_to_8bit = 1;
-    _environment->embedded.cpu_math_div2_const_8bit = 1;
-    _environment->embedded.cpu_math_mul2_const_8bit = 1;
-    _environment->embedded.cpu_math_mul_16bit_to_32bit = 1;
-    _environment->embedded.cpu_math_div_16bit_to_16bit = 1;
-    _environment->embedded.cpu_math_div_32bit_to_16bit = 1;
-    _environment->embedded.cpu_random = 1;
-    _environment->embedded.cpu_mem_move = 1;
-    _environment->embedded.cpu_uppercase = 1;
-    _environment->embedded.cpu_lowercase = 1;
-    _environment->embedded.cpu_hex_to_string = 1;
-    _environment->embedded.cpu_msc1_uncompress = 1;
-    _environment->embedded.cpu_string_sub = 1;
-    _environment->embedded.cpu_convert_string_into_16bit = 1;
-    _environment->embedded.cpu_bit_inplace = 1;
-    _environment->embedded.cpu_bit_check_extended = 1;
-    _environment->embedded.cpu_flip = 1;
-    _environment->embedded.cpu_swap_8bit = 0; // 8 bit inline
-    _environment->embedded.cpu_swap_16bit = 1; // 16/32 bit code shared
-    _environment->embedded.cpu_swap_32bit = 1; // 16/32 bit code shared
-    
+  _environment->embedded.cpu_fill_blocks = 1;
+  _environment->embedded.cpu_fill = 1;
+  _environment->embedded.cpu_math_div2_const_8bit = 1;
+  _environment->embedded.cpu_math_mul_8bit_to_16bit = 1;
+  _environment->embedded.cpu_math_div_8bit_to_8bit = 1;
+  _environment->embedded.cpu_math_div2_const_8bit = 1;
+  _environment->embedded.cpu_math_mul2_const_8bit = 1;
+  _environment->embedded.cpu_math_mul_16bit_to_32bit = 1;
+  _environment->embedded.cpu_math_div_16bit_to_16bit = 1;
+  _environment->embedded.cpu_math_div_32bit_to_16bit = 1;
+  _environment->embedded.cpu_random = 1;
+  _environment->embedded.cpu_mem_move = 1;
+  _environment->embedded.cpu_uppercase = 1;
+  _environment->embedded.cpu_lowercase = 1;
+  _environment->embedded.cpu_hex_to_string = 1;
+  _environment->embedded.cpu_msc1_uncompress = 1;
+  _environment->embedded.cpu_string_sub = 1;
+  _environment->embedded.cpu_convert_string_into_16bit = 1;
+  _environment->embedded.cpu_bit_inplace = 1;
+  _environment->embedded.cpu_bit_check_extended = 1;
+  _environment->embedded.cpu_flip = 1;
+  _environment->embedded.cpu_swap_8bit = 0;  // 8 bit inline
+  _environment->embedded.cpu_swap_16bit = 1; // 16/32 bit code shared
+  _environment->embedded.cpu_swap_32bit = 1; // 16/32 bit code shared
 }
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_environment_setup_embedded() {
+
+  Environment *environment = environment_create();
+  environment_setup_embedded(environment);
+
+  assert(environment->embedded.cpu_fill_blocks == 1);
+  assert(environment->embedded.cpu_fill == 1);
+  assert(environment->embedded.cpu_math_div2_const_8bit == 1);
+  assert(environment->embedded.cpu_math_mul_8bit_to_16bit == 1);
+  assert(environment->embedded.cpu_math_div_8bit_to_8bit == 1);
+  assert(environment->embedded.cpu_math_div2_const_8bit == 1);
+  assert(environment->embedded.cpu_math_mul2_const_8bit == 1);
+  assert(environment->embedded.cpu_math_mul_16bit_to_32bit == 1);
+  assert(environment->embedded.cpu_math_div_16bit_to_16bit == 1);
+  assert(environment->embedded.cpu_math_div_32bit_to_16bit == 1);
+  assert(environment->embedded.cpu_random == 1);
+  assert(environment->embedded.cpu_mem_move == 1);
+  assert(environment->embedded.cpu_uppercase == 1);
+  assert(environment->embedded.cpu_lowercase == 1);
+  assert(environment->embedded.cpu_hex_to_string == 1);
+  assert(environment->embedded.cpu_msc1_uncompress == 1);
+  assert(environment->embedded.cpu_string_sub == 1);
+  assert(environment->embedded.cpu_convert_string_into_16bit == 1);
+  assert(environment->embedded.cpu_bit_inplace == 1);
+  assert(environment->embedded.cpu_bit_check_extended == 1);
+  assert(environment->embedded.cpu_flip == 1);
+  assert(environment->embedded.cpu_swap_8bit == 0);
+  assert(environment->embedded.cpu_swap_16bit == 1);
+  assert(environment->embedded.cpu_swap_32bit == 1);
+}
+
+#endif
 
 #endif
