@@ -54,6 +54,7 @@ TICKSPERSECOND: .BYTE   60
 @ENDIF
 @ELSE
 @IF (videoOutputStandard == VOS_PAL) || (videoOutputStandard == VOS_NONE)
+TICKSPERSECOND = 50
 @ELSE
 TICKSPERSECOND = 60
 @ENDIF
