@@ -16920,12 +16920,6 @@ void buffered_prepend_output(Environment *_environment) {
   buffered_pop_output(_environment);
 }
 
-void buffered_output(Environment *_environment, FILE *_stream) {
-  fwrite(_environment->bufferOutput[_environment->currentBufferOutput], 1,
-         _environment->bufferOutputSize[_environment->currentBufferOutput],
-         _stream);
-}
-
 void get_image_overwrite_size(Environment *_environment, char *_image,
                               char *_x1, char *_y1, char *_x2, char *_y2) {
 
