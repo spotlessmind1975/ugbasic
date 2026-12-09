@@ -16901,10 +16901,6 @@ static void buffered_realloc(Environment *_environment, const char *_ptr,
   _environment->bufferOutputSize[_environment->currentBufferOutput] += _size;
 }
 
-void buffered_push_output(Environment *_environment) {
-  ++_environment->currentBufferOutput;
-}
-
 void buffered_pop_output(Environment *_environment) {
   _environment->bufferOutput[_environment->currentBufferOutput] = NULL;
   _environment->bufferOutputSize[_environment->currentBufferOutput] = 0;

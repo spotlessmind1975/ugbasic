@@ -53,8 +53,8 @@ int buffered_fputs(Environment *_environment, const char *_string,
                    FILE *_stream);
 size_t buffered_fwrite(Environment *_environment, void *_data, size_t _size,
                        size_t _count, FILE *_stream);
-
 void buffered_push_output(Environment *_environment);
+
 void buffered_output(Environment *_environment, FILE *_stream);
 void buffered_prepend_output(Environment *_environment);
 void buffered_pop_output(Environment *_environment);
