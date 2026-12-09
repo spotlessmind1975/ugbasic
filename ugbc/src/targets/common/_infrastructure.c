@@ -16901,12 +16901,6 @@ static void buffered_realloc(Environment *_environment, const char *_ptr,
   _environment->bufferOutputSize[_environment->currentBufferOutput] += _size;
 }
 
-size_t buffered_fwrite(Environment *_environment, void *_data, size_t _size,
-                       size_t _count, FILE *_stream) {
-  // fwrite( _data, _size, _count, _stream );
-  buffered_realloc(_environment, _data, _size * _count);
-}
-
 void buffered_push_output(Environment *_environment) {
   ++_environment->currentBufferOutput;
 }
