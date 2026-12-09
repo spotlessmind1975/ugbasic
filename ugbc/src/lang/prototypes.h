@@ -39,10 +39,10 @@ int assembly_line_is_a_comment(const char *_line);
 char *strreplace(const char *_haystack, const char *_needle, const char *_with);
 const char *strrstr(const char *_haystack, const char *_needle);
 const char *strstrcase(const char *_haystack, const char *_needle);
+char *strtoupper(char *_string);
 
 int embedparse(void *);
 int embed_scan_string(const char *);
-char *strtoupper(char *_string);
 char *basename(char *_path);
 char *strcopy(char *_dest, char *_source);
 char *import_file_name(char *_import_path);
