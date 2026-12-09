@@ -43,28 +43,19 @@
  * @param _line Line to check
  * @return 1 = comment; 0 = assembly
  */
-int assembly_line_is_a_comment(const char *_line)
-{
-  if (!*_line)
-  {
+int assembly_line_is_a_comment(const char *_line) {
+  if (!*_line) {
     return 1;
   }
-  if (*_line == '\r' || *_line == '\n')
-  {
+  if (*_line == '\r' || *_line == '\n') {
     return 1;
   }
-  while (*_line)
-  {
-    if (*_line == ' ' || *_line == '\t')
-    {
+  while (*_line) {
+    if (*_line == ' ' || *_line == '\t') {
       ++_line;
-    }
-    else if (*_line == ';')
-    {
+    } else if (*_line == ';') {
       return 1;
-    }
-    else
-    {
+    } else {
       return 0;
     }
   }
@@ -88,25 +79,18 @@ int assembly_line_is_a_comment(const char *_line)
  * @return Pointer to the first character in `_x` where the match with `_y`
  * begins, or `NULL` if `_y` is not present in `_x`.
  */
-const char *strstrcase(const char *_haystack, const char *_needle)
-{
+const char *strstrcase(const char *_haystack, const char *_needle) {
   int equal = 0;
-  while (*_haystack != '\0' && !equal)
-  {
-    if ((*_haystack == *_needle))
-    {
+  while (*_haystack != '\0' && !equal) {
+    if ((*_haystack == *_needle)) {
 
       int done = 0;
       const char *cX = _haystack, *cY = _needle;
 
-      while (*cX && *cY && !done)
-      {
-        if (tolower(*cX) != tolower(*cY))
-        {
+      while (*cX && *cY && !done) {
+        if (tolower(*cX) != tolower(*cY)) {
           done = 1;
-        }
-        else
-        {
+        } else {
           cX++;
           cY++;
         }
@@ -138,14 +122,12 @@ const char *strstrcase(const char *_haystack, const char *_needle)
  *         `_haystack` (or if either pointer is `NULL`). If `_needle` is an
  *         empty string, it returns a pointer associated with `_haystack`
  */
-const char *strrstr(const char *_haystack, const char *_needle)
-{
+const char *strrstr(const char *_haystack, const char *_needle) {
   if (*_needle == '\0')
     return (char *)_haystack;
 
   char *result = NULL;
-  for (;;)
-  {
+  for (;;) {
     char *p = strstr(_haystack, _needle);
     if (p == NULL)
       break;
@@ -174,8 +156,7 @@ const char *strrstr(const char *_haystack, const char *_needle)
  * replacements, or NULL if _haystack or _needle are either NULL.
  */
 char *strreplace(const char *_haystack, const char *_needle,
-                 const char *_with)
-{
+                 const char *_with) {
 
   char *result;
   const char *cins;
@@ -197,8 +178,7 @@ char *strreplace(const char *_haystack, const char *_needle,
 
   // count the number of replacements needed
   cins = _haystack;
-  for (count = 0; (tmp = strstr(cins, _needle)); ++count)
-  {
+  for (count = 0; (tmp = strstr(cins, _needle)); ++count) {
     cins = tmp + len_needle;
   }
 
@@ -213,8 +193,7 @@ char *strreplace(const char *_haystack, const char *_needle,
   //    tmp points to the end of the result string
   //    ins points to the next occurrence of _needle in _haystack
   //    _haystack points to the remainder of _haystack after "end of _needle"
-  while (count--)
-  {
+  while (count--) {
     ins = strstr(_haystack, _needle);
     len_front = ins - _haystack;
     tmp = strncpy(tmp, _haystack, len_front) + len_front;
@@ -223,6 +202,69 @@ char *strreplace(const char *_haystack, const char *_needle,
   }
   strcpy(tmp, _haystack);
   return result;
+}
+
+/**
+ * @brief Converts a string to uppercase format.
+ *
+ * The function converts lowercase alphabetic characters in a C string to
+ * uppercase, and returns a pointer to a newly allocated string. It is not part
+ * of the C standard library (`<string.h>`), but rather a utility function.
+ *
+ * @param _string A pointer to the input string to be converted to uppercase
+ * (the original string remains unmodified).
+ * @return Pointer to the converted string (a newly dynamically allocated
+ * string), or NULL if _string is NULL.
+ */
+char *strtoupper(const char *_string) {
+
+  if (!_string)
+    return NULL;
+
+  char *target = strdup(_string);
+
+  char *p = target;
+
+  while (*p) {
+    *p = toupper(*p);
+    ++p;
+  }
+
+  return target;
+}
+
+/**
+ * @brief Extract the final component of a path.
+ *
+ * The function extracts and returns the filename or the final component from a
+ * given path (`_path`), stripping away any preceding directory separators. This
+ * function serves as a utility for handling file paths across one or more
+ * platforms—accounting for different separators such as `/` or `\`. It is
+ * distinct from the POSIX or GNU versions due to its specific implementation
+ * and handling of edge cases.
+ *
+ * @param _path Pointer to the string containing the file or directory path.
+ * @return Pointer to the final component of the path, or NULL if the input is
+ * invalid.
+ */
+char *basename(const char *_path) {
+
+  if (!_path)
+    return NULL;
+
+  char *target = strdup(_path);
+
+  char *p = strrchr(target, '/');
+
+  if (!p) {
+    p = strrchr(target, '\\');
+  }
+
+  if (p) {
+    return p + 1;
+  } else {
+    return target;
+  }
 }
 
 /****************************************************************************
@@ -234,8 +276,7 @@ char *strreplace(const char *_haystack, const char *_needle,
 #include <assert.h>
 #include <stddef.h>
 
-int test_assembly_line_is_a_comment_true()
-{
+int test_assembly_line_is_a_comment_true() {
 
   char comment1[] = "; hello!";
   char comment2[] = "\t; hello!";
@@ -246,8 +287,7 @@ int test_assembly_line_is_a_comment_true()
   assert(assembly_line_is_a_comment(comment3) == 1);
 }
 
-int test_assembly_line_is_a_comment_false()
-{
+int test_assembly_line_is_a_comment_false() {
 
   char asm1[] = "LDA #42";
   char asm2[] = "LD A, (HL) ; read here";
@@ -258,8 +298,7 @@ int test_assembly_line_is_a_comment_false()
   assert(assembly_line_is_a_comment(asm3) == 0);
 }
 
-int test_strstrcase()
-{
+int test_strstrcase() {
 
   char string[] = "esempio.midi.MIDI";
   char needle1[] = "mid";
@@ -271,8 +310,7 @@ int test_strstrcase()
   assert(strstrcase(string, needle3) == NULL);
 }
 
-int test_strrstr()
-{
+int test_strrstr() {
 
   char string[] = "esempio.midi.MIDI";
   char needle1[] = "mid";
@@ -284,8 +322,7 @@ int test_strrstr()
   assert(strrstr(string, needle3) == NULL);
 }
 
-int test_strreplace()
-{
+int test_strreplace() {
 
   assert(strreplace(NULL, NULL, NULL) == NULL);
   assert(strreplace(NULL, NULL, "equal sign (=)") == NULL);
@@ -297,8 +334,22 @@ int test_strreplace()
                 "equal sign (=)") == 0);
 }
 
-int suite_utils()
-{
+int test_strtoupper() {
+  assert(strtoupper(NULL) == NULL);
+  assert(strcmp(strtoupper("xAx"), "XAX") == 0);
+  assert(strcmp(strtoupper("AAA"), "AAA") == 0);
+}
+
+int test_basename() {
+  assert(basename(NULL) == NULL);
+  assert(strcmp(basename("test.bas"), "test.bas") == 0);
+  assert(strcmp(basename("percorso/test.bas"), "test.bas") == 0);
+  assert(strcmp(basename("percorso1/percorso2/test.bas"), "test.bas") == 0);
+  assert(strcmp(basename("percorso\\test.bas"), "test.bas") == 0);
+  assert(strcmp(basename("percorso1\\percorso2\\test.bas"), "test.bas") == 0);
+}
+
+int suite_utils() {
 
   // assembly_line_is_a_comment
   test_assembly_line_is_a_comment_true();
@@ -312,6 +363,12 @@ int suite_utils()
 
   // strreplace
   test_strreplace();
+
+  // strtoupper
+  test_strtoupper();
+
+  // basename
+  test_basename();
 }
 
 #endif
