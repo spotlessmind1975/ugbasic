@@ -11361,6 +11361,7 @@ int main( int _argc, char *_argv[] ) {
     suite_utils();
     suite_environment();
     suite_buffered();
+    suite_compiler();
 
     suite_option_dialect();
     suite_option_video_output();

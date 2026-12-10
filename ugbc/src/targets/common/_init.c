@@ -29,248 +29,230 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-void begin_compilation( Environment * _environment ) {
+void setup_text_variables(Environment *_environment) {
 
-    _environment->asmFile = fopen( _environment->asmFileName, "wt");
-    if ( ! _environment->asmFile ) {
-        fprintf(stderr, "Unable to open output file: %s\n", _environment->asmFileName );
-        exit(EXIT_FAILURE);
-    }
+  variable_import(_environment, "XCURSYS", VT_SBYTE, 0);
+  variable_global(_environment, "XCURSYS");
+  // variable_store( _environment, "XCURSYS", 0 );
+  variable_import(_environment, "YCURSYS", VT_SBYTE, 0);
+  variable_global(_environment, "YCURSYS");
+  // variable_store( _environment, "YCURSYS", 0 );
+  variable_define(_environment, "PEN", VT_COLOR, _environment->defaultPenColor);
+  variable_global(_environment, "PEN");
+  variable_define(_environment, "PAPER", VT_COLOR,
+                  _environment->defaultPaperColor);
+  variable_global(_environment, "PAPER");
+  variable_define(_environment, "SBINK0", VT_COLOR,
+                  _environment->defaultPenColor);
+  variable_global(_environment, "SBINK0");
+  variable_define(_environment, "SBINK1", VT_COLOR,
+                  _environment->defaultPenColor);
+  variable_global(_environment, "SBINK1");
+  variable_define(_environment, "SBINK2", VT_COLOR,
+                  _environment->defaultPenColor);
+  variable_global(_environment, "SBINK2");
+  variable_define(_environment, "SBINK3", VT_COLOR,
+                  _environment->defaultPenColor);
+  variable_global(_environment, "SBINK3");
+  variable_import(_environment, "DRAWSCALE", VT_BYTE, 4);
+  variable_global(_environment, "DRAWSCALE");
+  variable_import(_environment, "DRAWANGLE", VT_BYTE, 0);
+  variable_global(_environment, "DRAWANGLE");
 
-    if ( _environment->debuggerLabelsFileName ) {
-        _environment->debuggerLabelsFile = fopen( _environment->debuggerLabelsFileName, "wt");
-        if ( ! _environment->debuggerLabelsFile ) {
-            fprintf(stderr, "Unable to open labels file: %s\n", _environment->debuggerLabelsFileName );
-            exit(EXIT_FAILURE);
-        }
-    }
+  variable_import(_environment, "DRAWUCOMMAND", VT_CHAR, 'U');
+  variable_global(_environment, "DRAWUCOMMAND");
+  variable_import(_environment, "DRAWDCOMMAND", VT_CHAR, 'D');
+  variable_global(_environment, "DRAWDCOMMAND");
+  variable_import(_environment, "DRAWLCOMMAND", VT_CHAR, 'L');
+  variable_global(_environment, "DRAWLCOMMAND");
+  variable_import(_environment, "DRAWRCOMMAND", VT_CHAR, 'R');
+  variable_global(_environment, "DRAWRCOMMAND");
+  variable_import(_environment, "DRAWECOMMAND", VT_CHAR, 'E');
+  variable_global(_environment, "DRAWECOMMAND");
+  variable_import(_environment, "DRAWFCOMMAND", VT_CHAR, 'F');
+  variable_global(_environment, "DRAWFCOMMAND");
+  variable_import(_environment, "DRAWGCOMMAND", VT_CHAR, 'G');
+  variable_global(_environment, "DRAWGCOMMAND");
+  variable_import(_environment, "DRAWHCOMMAND", VT_CHAR, 'H');
+  variable_global(_environment, "DRAWHCOMMAND");
 
-    target_initialization( _environment );
+  variable_import(_environment, "DRAWUDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWUDCOMMAND");
+  variable_import(_environment, "DRAWDDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWDDCOMMAND");
+  variable_import(_environment, "DRAWLDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWLDCOMMAND");
+  variable_import(_environment, "DRAWRDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWRDCOMMAND");
+  variable_import(_environment, "DRAWEDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWEDCOMMAND");
+  variable_import(_environment, "DRAWFDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWFDCOMMAND");
+  variable_import(_environment, "DRAWGDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWGDCOMMAND");
+  variable_import(_environment, "DRAWHDCOMMAND", VT_CHAR, 'x');
+  variable_global(_environment, "DRAWHDCOMMAND");
 
+  variable_import(_environment, "PROTOTHREADCT", VT_BYTE, 0);
+  variable_global(_environment, "PROTOTHREADCT");
+  variable_import(_environment, "PLAYDURATION", VT_BYTE, 2);
+  variable_global(_environment, "PLAYDURATION");
+  variable_import(_environment, "PLAYOCTAVE", VT_BYTE, 6);
+  variable_global(_environment, "PLAYOCTAVE");
+  variable_import(_environment, "PLAYTEMPO", VT_BYTE, 2);
+  variable_global(_environment, "PLAYTEMPO");
+  variable_import(_environment, "PLAYVOLUME", VT_BYTE, 15);
+  variable_global(_environment, "PLAYVOLUME");
+
+  variable_import(_environment, "XCURSYS", VT_SBYTE, 0);
+  variable_global(_environment, "XCURSYS");
+  variable_import(_environment, "YCURSYS", VT_SBYTE, 0);
+  variable_global(_environment, "YCURSYS");
+
+  variable_import(_environment, "CONSOLEID", VT_SBYTE, 0xff);
+  variable_global(_environment, "CONSOLEID");
+
+  variable_import(_environment, "CONSOLEX2", VT_SBYTE, TEXT_COLUMNS_COUNT - 1);
+  variable_global(_environment, "CONSOLEX2");
+  variable_import(_environment, "CONSOLEY2", VT_SBYTE, TEXT_ROWS_COUNT - 1);
+  variable_global(_environment, "CONSOLEY2");
+  variable_import(_environment, "CONSOLEW", VT_SBYTE, TEXT_COLUMNS_COUNT);
+  variable_global(_environment, "CONSOLEW");
+  variable_import(_environment, "CONSOLEH", VT_SBYTE, TEXT_ROWS_COUNT);
+  variable_global(_environment, "CONSOLEH");
+  variable_import(_environment, "CONSOLESL", VT_SWORD, 0);
+  variable_global(_environment, "CONSOLESL");
+
+  variable_import(_environment, "FPSCRAP", VT_BUFFER, 16);
+  variable_global(_environment, "FPSCRAP");
 }
 
-void setup_text_variables( Environment * _environment ) {
+void finalize_text_variables(Environment *_environment) {
 
-    variable_import( _environment, "XCURSYS", VT_SBYTE, 0 );
-    variable_global( _environment, "XCURSYS" );
-    // variable_store( _environment, "XCURSYS", 0 );
-    variable_import( _environment, "YCURSYS", VT_SBYTE, 0 );
-    variable_global( _environment, "YCURSYS" );
-    // variable_store( _environment, "YCURSYS", 0 );
-    variable_define( _environment, "PEN", VT_COLOR, _environment->defaultPenColor );
-    variable_global( _environment, "PEN" );
-    variable_define( _environment, "PAPER", VT_COLOR, _environment->defaultPaperColor );
-    variable_global( _environment, "PAPER" );
-    variable_define( _environment, "SBINK0", VT_COLOR, _environment->defaultPenColor );
-    variable_global( _environment, "SBINK0" );
-    variable_define( _environment, "SBINK1", VT_COLOR, _environment->defaultPenColor );
-    variable_global( _environment, "SBINK1" );
-    variable_define( _environment, "SBINK2", VT_COLOR, _environment->defaultPenColor );
-    variable_global( _environment, "SBINK2" );
-    variable_define( _environment, "SBINK3", VT_COLOR, _environment->defaultPenColor );
-    variable_global( _environment, "SBINK3" );
-    variable_import( _environment, "DRAWSCALE", VT_BYTE, 4 );
-    variable_global( _environment, "DRAWSCALE" );
-    variable_import( _environment, "DRAWANGLE", VT_BYTE, 0 );
-    variable_global( _environment, "DRAWANGLE" );
-    
-    variable_import( _environment, "DRAWUCOMMAND", VT_CHAR, 'U' );
-    variable_global( _environment, "DRAWUCOMMAND" );
-    variable_import( _environment, "DRAWDCOMMAND", VT_CHAR, 'D' );
-    variable_global( _environment, "DRAWDCOMMAND" );
-    variable_import( _environment, "DRAWLCOMMAND", VT_CHAR, 'L' );
-    variable_global( _environment, "DRAWLCOMMAND" );
-    variable_import( _environment, "DRAWRCOMMAND", VT_CHAR, 'R' );
-    variable_global( _environment, "DRAWRCOMMAND" );
-    variable_import( _environment, "DRAWECOMMAND", VT_CHAR, 'E' );
-    variable_global( _environment, "DRAWECOMMAND" );
-    variable_import( _environment, "DRAWFCOMMAND", VT_CHAR, 'F' );
-    variable_global( _environment, "DRAWFCOMMAND" );
-    variable_import( _environment, "DRAWGCOMMAND", VT_CHAR, 'G' );
-    variable_global( _environment, "DRAWGCOMMAND" );
-    variable_import( _environment, "DRAWHCOMMAND", VT_CHAR, 'H' );
-    variable_global( _environment, "DRAWHCOMMAND" );
+  if (_environment->deployed.draw_string) {
+    variable_export(_environment, "DRAWSCALE", VT_BYTE, 4);
+    variable_export(_environment, "DRAWANGLE", VT_BYTE, 0);
+    variable_export(_environment, "DRAWUCOMMAND", VT_CHAR, 'U');
+    variable_export(_environment, "DRAWDCOMMAND", VT_CHAR, 'D');
+    variable_export(_environment, "DRAWLCOMMAND", VT_CHAR, 'L');
+    variable_export(_environment, "DRAWRCOMMAND", VT_CHAR, 'R');
+    variable_export(_environment, "DRAWECOMMAND", VT_CHAR, 'E');
+    variable_export(_environment, "DRAWFCOMMAND", VT_CHAR, 'F');
+    variable_export(_environment, "DRAWGCOMMAND", VT_CHAR, 'G');
+    variable_export(_environment, "DRAWHCOMMAND", VT_CHAR, 'H');
 
-    variable_import( _environment, "DRAWUDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWUDCOMMAND" );
-    variable_import( _environment, "DRAWDDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWDDCOMMAND" );
-    variable_import( _environment, "DRAWLDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWLDCOMMAND" );
-    variable_import( _environment, "DRAWRDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWRDCOMMAND" );
-    variable_import( _environment, "DRAWEDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWEDCOMMAND" );
-    variable_import( _environment, "DRAWFDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWFDCOMMAND" );
-    variable_import( _environment, "DRAWGDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWGDCOMMAND" );
-    variable_import( _environment, "DRAWHDCOMMAND", VT_CHAR, 'x' );
-    variable_global( _environment, "DRAWHDCOMMAND" );
+    variable_export(_environment, "DRAWUDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWDDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWLDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWRDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWEDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWFDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWGDCOMMAND", VT_CHAR, 'x');
+    variable_export(_environment, "DRAWHDCOMMAND", VT_CHAR, 'x');
 
-    variable_import( _environment, "PROTOTHREADCT", VT_BYTE, 0 );
-    variable_global( _environment, "PROTOTHREADCT" );
-    variable_import( _environment, "PLAYDURATION", VT_BYTE, 2 );
-    variable_global( _environment, "PLAYDURATION" );
-    variable_import( _environment, "PLAYOCTAVE", VT_BYTE, 6 );
-    variable_global( _environment, "PLAYOCTAVE" );
-    variable_import( _environment, "PLAYTEMPO", VT_BYTE, 2 );
-    variable_global( _environment, "PLAYTEMPO" );
-    variable_import( _environment, "PLAYVOLUME", VT_BYTE, 15 );
-    variable_global( _environment, "PLAYVOLUME" );
+    variable_export(_environment, "DRAWSCALE", VT_BYTE, 4);
+    variable_export(_environment, "DRAWANGLE", VT_BYTE, 0);
+  }
 
-    variable_import( _environment, "XCURSYS", VT_SBYTE, 0 );
-    variable_global( _environment, "XCURSYS" );
-    variable_import( _environment, "YCURSYS", VT_SBYTE, 0 );
-    variable_global( _environment, "YCURSYS" );
+  if (_environment->deployed.draw_tsb_string) {
+    variable_export(_environment, "DRAWSCALE", VT_BYTE, 4);
+    variable_export(_environment, "DRAWANGLE", VT_BYTE, 0);
+    variable_export(_environment, "DRAWUCOMMAND", VT_CHAR, '1');
+    variable_store(_environment, "DRAWUCOMMAND", '1');
+    variable_export(_environment, "DRAWDCOMMAND", VT_CHAR, '2');
+    variable_store(_environment, "DRAWDCOMMAND", '2');
+    variable_export(_environment, "DRAWLCOMMAND", VT_CHAR, '3');
+    variable_store(_environment, "DRAWLCOMMAND", '3');
+    variable_export(_environment, "DRAWRCOMMAND", VT_CHAR, '0');
+    variable_store(_environment, "DRAWRCOMMAND", '0');
+    variable_export(_environment, "DRAWECOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWECOMMAND", 'x');
+    variable_export(_environment, "DRAWFCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWFCOMMAND", 'x');
+    variable_export(_environment, "DRAWGCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWGCOMMAND", 'x');
+    variable_export(_environment, "DRAWHCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWHCOMMAND", 'x');
 
-    variable_import( _environment, "CONSOLEID", VT_SBYTE, 0xff );
-    variable_global( _environment, "CONSOLEID" );
+    variable_export(_environment, "DRAWUDCOMMAND", VT_CHAR, '6');
+    variable_store(_environment, "DRAWUDCOMMAND", '6');
+    variable_export(_environment, "DRAWDDCOMMAND", VT_CHAR, '7');
+    variable_store(_environment, "DRAWDDCOMMAND", '7');
+    variable_export(_environment, "DRAWLDCOMMAND", VT_CHAR, '8');
+    variable_store(_environment, "DRAWLDCOMMAND", '8');
+    variable_export(_environment, "DRAWRDCOMMAND", VT_CHAR, '5');
+    variable_store(_environment, "DRAWRDCOMMAND", '5');
+    variable_export(_environment, "DRAWEDCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWEDCOMMAND", 'x');
+    variable_export(_environment, "DRAWFDCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWFDCOMMAND", 'x');
+    variable_export(_environment, "DRAWGDCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWGDCOMMAND", 'x');
+    variable_export(_environment, "DRAWHDCOMMAND", VT_CHAR, 'x');
+    variable_store(_environment, "DRAWHDCOMMAND", 'x');
 
-    variable_import( _environment, "CONSOLEX2", VT_SBYTE, TEXT_COLUMNS_COUNT-1 );
-    variable_global( _environment, "CONSOLEX2" );
-    variable_import( _environment, "CONSOLEY2", VT_SBYTE, TEXT_ROWS_COUNT-1 );
-    variable_global( _environment, "CONSOLEY2" );
-    variable_import( _environment, "CONSOLEW", VT_SBYTE, TEXT_COLUMNS_COUNT );
-    variable_global( _environment, "CONSOLEW" );
-    variable_import( _environment, "CONSOLEH", VT_SBYTE, TEXT_ROWS_COUNT );
-    variable_global( _environment, "CONSOLEH" );
-    variable_import( _environment, "CONSOLESL", VT_SWORD, 0 );
-    variable_global( _environment, "CONSOLESL" );
+    variable_export(_environment, "DRAWSCALE", VT_BYTE, 1);
+    variable_store(_environment, "DRAWSCALE", 1);
+    variable_export(_environment, "DRAWANGLE", VT_BYTE, 0);
+    variable_store(_environment, "DRAWANGLE", 0);
+  }
 
-    variable_import( _environment, "FPSCRAP", VT_BUFFER, 16 );
-    variable_global( _environment, "FPSCRAP" );
+  if (!_environment->deployed.draw_tsb_string &&
+      !_environment->deployed.draw_string) {
+    variable_delete(_environment, "DRAWSCALE");
+    variable_delete(_environment, "DRAWANGLE");
+    variable_delete(_environment, "DRAWUCOMMAND");
+    variable_delete(_environment, "DRAWDCOMMAND");
+    variable_delete(_environment, "DRAWLCOMMAND");
+    variable_delete(_environment, "DRAWRCOMMAND");
+    variable_delete(_environment, "DRAWECOMMAND");
+    variable_delete(_environment, "DRAWFCOMMAND");
+    variable_delete(_environment, "DRAWGCOMMAND");
+    variable_delete(_environment, "DRAWHCOMMAND");
 
-}
+    variable_delete(_environment, "DRAWUDCOMMAND");
+    variable_delete(_environment, "DRAWDDCOMMAND");
+    variable_delete(_environment, "DRAWLDCOMMAND");
+    variable_delete(_environment, "DRAWRDCOMMAND");
+    variable_delete(_environment, "DRAWEDCOMMAND");
+    variable_delete(_environment, "DRAWFDCOMMAND");
+    variable_delete(_environment, "DRAWGDCOMMAND");
+    variable_delete(_environment, "DRAWHDCOMMAND");
 
-void finalize_text_variables( Environment * _environment ) {
+    variable_delete(_environment, "DRAWSCALE");
+    variable_delete(_environment, "DRAWANGLE");
+  }
 
-    if ( _environment->deployed.draw_string ) {
-        variable_export( _environment, "DRAWSCALE", VT_BYTE, 4 );
-        variable_export( _environment, "DRAWANGLE", VT_BYTE, 0 );
-        variable_export( _environment, "DRAWUCOMMAND", VT_CHAR, 'U' );
-        variable_export( _environment, "DRAWDCOMMAND", VT_CHAR, 'D' );
-        variable_export( _environment, "DRAWLCOMMAND", VT_CHAR, 'L' );
-        variable_export( _environment, "DRAWRCOMMAND", VT_CHAR, 'R' );
-        variable_export( _environment, "DRAWECOMMAND", VT_CHAR, 'E' );
-        variable_export( _environment, "DRAWFCOMMAND", VT_CHAR, 'F' );
-        variable_export( _environment, "DRAWGCOMMAND", VT_CHAR, 'G' );
-        variable_export( _environment, "DRAWHCOMMAND", VT_CHAR, 'H' );
+  if (_environment->deployed.play_string) {
+    variable_export(_environment, "PLAYDURATION", VT_BYTE, 2);
+    variable_export(_environment, "PLAYOCTAVE", VT_BYTE, 6);
+    variable_export(_environment, "PLAYTEMPO", VT_BYTE, 2);
+    variable_export(_environment, "PLAYVOLUME", VT_BYTE, 15);
+  } else {
+    variable_delete(_environment, "PLAYDURATION");
+    variable_delete(_environment, "PLAYOCTAVE");
+    variable_delete(_environment, "PLAYTEMPO");
+    variable_delete(_environment, "PLAYVOLUME");
+  }
 
-        variable_export( _environment, "DRAWUDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWDDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWLDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWRDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWEDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWFDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWGDCOMMAND", VT_CHAR, 'x' );
-        variable_export( _environment, "DRAWHDCOMMAND", VT_CHAR, 'x' );
+  if (_environment->deployed.fp_vars) {
+    variable_export(_environment, "FPSCRAP", VT_BUFFER, 16);
+  } else {
+    variable_delete(_environment, "FPSCRAP");
+  }
 
-        variable_export( _environment, "DRAWSCALE", VT_BYTE, 4 );
-        variable_export( _environment, "DRAWANGLE", VT_BYTE, 0 );
+  if (_environment->deployed.protothread) {
 
-    }
-
-    if ( _environment->deployed.draw_tsb_string ) {
-        variable_export( _environment, "DRAWSCALE", VT_BYTE, 4 );
-        variable_export( _environment, "DRAWANGLE", VT_BYTE, 0 );
-        variable_export( _environment, "DRAWUCOMMAND", VT_CHAR, '1' );
-        variable_store( _environment, "DRAWUCOMMAND", '1' );
-        variable_export( _environment, "DRAWDCOMMAND", VT_CHAR, '2' );
-        variable_store( _environment, "DRAWDCOMMAND", '2' );
-        variable_export( _environment, "DRAWLCOMMAND", VT_CHAR, '3' );
-        variable_store( _environment, "DRAWLCOMMAND", '3' );
-        variable_export( _environment, "DRAWRCOMMAND", VT_CHAR, '0' );
-        variable_store( _environment, "DRAWRCOMMAND", '0' );
-        variable_export( _environment, "DRAWECOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWECOMMAND", 'x' );
-        variable_export( _environment, "DRAWFCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWFCOMMAND", 'x' );
-        variable_export( _environment, "DRAWGCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWGCOMMAND", 'x' );
-        variable_export( _environment, "DRAWHCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWHCOMMAND", 'x' );
-
-        variable_export( _environment, "DRAWUDCOMMAND", VT_CHAR, '6' );
-        variable_store( _environment, "DRAWUDCOMMAND", '6' );
-        variable_export( _environment, "DRAWDDCOMMAND", VT_CHAR, '7' );
-        variable_store( _environment, "DRAWDDCOMMAND", '7' );
-        variable_export( _environment, "DRAWLDCOMMAND", VT_CHAR, '8' );
-        variable_store( _environment, "DRAWLDCOMMAND", '8' );
-        variable_export( _environment, "DRAWRDCOMMAND", VT_CHAR, '5' );
-        variable_store( _environment, "DRAWRDCOMMAND", '5' );
-        variable_export( _environment, "DRAWEDCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWEDCOMMAND", 'x' );
-        variable_export( _environment, "DRAWFDCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWFDCOMMAND", 'x' );
-        variable_export( _environment, "DRAWGDCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWGDCOMMAND", 'x' );
-        variable_export( _environment, "DRAWHDCOMMAND", VT_CHAR, 'x' );
-        variable_store( _environment, "DRAWHDCOMMAND", 'x' );
-
-        variable_export( _environment, "DRAWSCALE", VT_BYTE, 1 );
-        variable_store( _environment, "DRAWSCALE", 1 );
-        variable_export( _environment, "DRAWANGLE", VT_BYTE, 0 );
-        variable_store( _environment, "DRAWANGLE", 0 );
-
-    }
-
-    if ( !_environment->deployed.draw_tsb_string && !_environment->deployed.draw_string ) {
-        variable_delete( _environment, "DRAWSCALE" );
-        variable_delete( _environment, "DRAWANGLE" );
-        variable_delete( _environment, "DRAWUCOMMAND" );
-        variable_delete( _environment, "DRAWDCOMMAND" );
-        variable_delete( _environment, "DRAWLCOMMAND" );
-        variable_delete( _environment, "DRAWRCOMMAND" );
-        variable_delete( _environment, "DRAWECOMMAND" );
-        variable_delete( _environment, "DRAWFCOMMAND" );
-        variable_delete( _environment, "DRAWGCOMMAND" );
-        variable_delete( _environment, "DRAWHCOMMAND" );
-
-        variable_delete( _environment, "DRAWUDCOMMAND" );
-        variable_delete( _environment, "DRAWDDCOMMAND" );
-        variable_delete( _environment, "DRAWLDCOMMAND" );
-        variable_delete( _environment, "DRAWRDCOMMAND" );
-        variable_delete( _environment, "DRAWEDCOMMAND" );
-        variable_delete( _environment, "DRAWFDCOMMAND" );
-        variable_delete( _environment, "DRAWGDCOMMAND" );
-        variable_delete( _environment, "DRAWHDCOMMAND" );
-
-        variable_delete( _environment, "DRAWSCALE" );
-        variable_delete( _environment, "DRAWANGLE" );
-    }
-
-    if ( _environment->deployed.play_string ) {
-        variable_export( _environment, "PLAYDURATION", VT_BYTE, 2 );
-        variable_export( _environment, "PLAYOCTAVE", VT_BYTE, 6 );
-        variable_export( _environment, "PLAYTEMPO", VT_BYTE, 2 );
-        variable_export( _environment, "PLAYVOLUME", VT_BYTE, 15 );
-    } else {
-        variable_delete( _environment, "PLAYDURATION" );
-        variable_delete( _environment, "PLAYOCTAVE" );
-        variable_delete( _environment, "PLAYTEMPO" );
-        variable_delete( _environment, "PLAYVOLUME" );
-    }
-
-    if ( _environment->deployed.fp_vars ) {
-        variable_export( _environment, "FPSCRAP", VT_BUFFER, 16 );
-    } else {
-        variable_delete( _environment, "FPSCRAP" );
-    }
-
-    if ( _environment->deployed.protothread ) {
-
-    } else {
-        variable_delete( _environment, "PROTOTHREADCT" );
-    }
-
+  } else {
+    variable_delete(_environment, "PROTOTHREADCT");
+  }
 }

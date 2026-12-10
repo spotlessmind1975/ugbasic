@@ -58,17 +58,27 @@ void buffered_pop_output(Environment *_environment);
 void buffered_prepend_output(Environment *_environment);
 void buffered_push_output(Environment *_environment);
 
+/*------------------------------------------------------------------------*/
+/* COMPILER
+/*------------------------------------------------------------------------*/
+
+void begin_compilation(Environment *_environment);
+void end_compilation(Environment *_environment);
+
+/*------------------------------------------------------------------------*/
+/* LEXER / PARSER
+/*------------------------------------------------------------------------*/
+
 int yylinenoget();
 int yyerror(Environment *_ignored, const char *_message);
 int yywarning(Environment *_ignored, const char *_message);
-void begin_compilation(Environment *_environment);
+
 void target_initialization(Environment *_environment);
 void shell_injection(Environment *_environment);
 void target_prepare_finalization(Environment *_environment);
 void target_finalization(Environment *_environment);
 void target_analysis(Environment *_environment);
 void target_deep_analyzer(Environment *_environment);
-void end_compilation(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
 void begin_build(Environment *_environment);
 void target_linkage(Environment *_environment);

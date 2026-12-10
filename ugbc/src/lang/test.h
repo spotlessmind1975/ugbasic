@@ -41,6 +41,7 @@ int suite_utils();
 int suite_embed_utils();
 int suite_environment();
 int suite_buffered();
+int suite_compiler();
 
 int suite_option_dialect();
 int suite_option_video_output();

@@ -16884,23 +16884,6 @@ DataSegment *data_segment_define_or_retrieve_numeric(Environment *_environment,
   return data;
 }
 
-static void buffered_realloc(Environment *_environment, const char *_ptr,
-                             int _size) {
-  if (_environment->bufferOutput[_environment->currentBufferOutput]) {
-    _environment->bufferOutput[_environment->currentBufferOutput] = realloc(
-        _environment->bufferOutput[_environment->currentBufferOutput],
-        _environment->bufferOutputSize[_environment->currentBufferOutput] +
-            _size);
-  } else {
-    _environment->bufferOutput[_environment->currentBufferOutput] =
-        malloc(_size);
-  }
-  memcpy(_environment->bufferOutput[_environment->currentBufferOutput] +
-             _environment->bufferOutputSize[_environment->currentBufferOutput],
-         _ptr, _size);
-  _environment->bufferOutputSize[_environment->currentBufferOutput] += _size;
-}
-
 void get_image_overwrite_size(Environment *_environment, char *_image,
                               char *_x1, char *_y1, char *_x2, char *_y2) {
 
