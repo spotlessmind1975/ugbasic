@@ -35,7 +35,6 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 /**
  * @brief Target initialization (`c64reu`)
  *
- *
  * This function for the `c64reu` target (Commodore 64 with a RAM Expansion Unit
  * – REU) configures the compilation environment and the target hardware to
  * generate executable code for a Commodore 64 system equipped with an REU.

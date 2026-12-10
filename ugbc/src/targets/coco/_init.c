@@ -28,18 +28,34 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Target initialization (`coco`)
+ *
+ * This function for the `coco` target (TRS-80 Color Computer 1/2) configures
+ * the compilation environment and the target hardware to generate executable
+ * code for Tandy TRS-80 Color Computer 1/2 systems. It prepares the CPU,
+ * stack, variables, symbols, assembly modules, video/audio chips, and the
+ * dedicated runtime. Enables and configures support for code generation and
+ * the calling conventions of the Motorola 6809 microprocessor, including the
+ * setup of the stack size. Imports and registers the variables
+ * `COLORMAPADDRESS`, `TEXTADDRESS`, `DATAPTR`, and `FREE_STRING` within the
+ * environment. Prepares the assembly modules—covering variables, interrupt
+ * handling, and the target's startup routine—for deployment. Initializes the
+ * MC6847 video chip (handling alphanumeric and graphic modes, colors, and
+ * screen memory) and the SN76489 sound chip (used to support the Game Master
+ * Cartridge, if applicable). If support for the "10-liner" competition is
+ * enabled, it generates the corresponding runtime and subsequently
+ * re-initializes the variables.
+ *
+ * @param _environment Pointer to the compilation context/environment, which
+ *      contains the target configuration, stack size, active options (such as
+ *      support for "10-liners"), variable/address tables, assembly modules,
+ *      code output buffers, and the general state of the compiler.
+ */
 void target_initialization(Environment *_environment) {
 
   cpu_init(_environment);
@@ -58,13 +74,6 @@ void target_initialization(Environment *_environment) {
 
   variable_import(_environment, "FREE_STRING", VT_WORD, DSTRING_DEFAULT_SPACE);
   variable_global(_environment, "FREE_STRING");
-
-  // outline0("ORG $2A00");
-  // outline0("JMP CODESTART");
-  // outhead0("IRQSTACK rzb 512");
-  // outhead0("CODESTART");
-  // outline0("LDS #IRQSTACK");
-  // outline0("STA $FFDF");
 
   deploy_preferred(vars, src_hw_coco_vars_asm);
   deploy_preferred(irq, src_hw_coco_irq_asm);
@@ -85,3 +94,43 @@ void target_initialization(Environment *_environment) {
 }
 
 void interleaved_instructions(Environment *_environment) {}
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_initialization() {
+
+  Environment *environment = environment_create();
+  target_initialization(environment);
+  assert(environment->program.startingAddress == 0x2a00);
+  assert(environment->stackSize == 512);
+  assert(environment->expansionBanks == NULL);
+  assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
+  assert(variable_find(environment->variables, "TEXTADDRESS") != NULL);
+  assert(variable_find(environment->variables, "DATAPTR") != NULL);
+  assert(variable_find(environment->variables, "FREE_STRING") != NULL);
+  environment_destroy(environment, 1);
+
+  ////////////////////////////////
+
+  environment = environment_create();
+  environment->tenLinerRulesEnforced = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  assert(environment->program.startingAddress == 0x2a00);
+  assert(environment->stackSize == 512);
+  assert(environment->expansionBanks == NULL);
+  assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
+  assert(variable_find(environment->variables, "TEXTADDRESS") != NULL);
+  assert(variable_find(environment->variables, "DATAPTR") != NULL);
+  assert(variable_find(environment->variables, "FREE_STRING") != NULL);
+  environment_destroy(environment, 1);
+}
+
+#endif
