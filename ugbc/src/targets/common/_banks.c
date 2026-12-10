@@ -29,402 +29,422 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char DATATYPE_AS_STRING[][32];
 
-void banks_init_extended( Environment * _environment, int * _allowed, int _allowed_count, int _allowed_size ) {
-    
-    _environment->expansionBanks = NULL;
+void banks_init_extended(Environment *_environment, int *_allowed,
+                         int _allowed_count, int _allowed_size) {
 
-    for(int i=0; i<_allowed_count; ++i) {
-        Bank * bank = malloc( sizeof( Bank ) );
-        bank->address = 0x0;
-        bank->filename = NULL;
-        bank->id = _allowed[i];
-        char bankName[MAX_TEMPORARY_STORAGE]; sprintf( bankName, "BANK%2.2x", _allowed[i] );
-        bank->name = strdup( bankName );
-        bank->remains = _allowed_size;
-        bank->space = _allowed_size;
-        bank->baseAddress = BANK_BASE_ADDRESS;
-        bank->next = _environment->expansionBanks;
-        bank->data = malloc( _allowed_size );
-        bank->defaultResident = 1;
-        memset( bank->data, 0, _allowed_size );
-        _environment->expansionBanks = bank;
-        _environment->maxExpansionBankSize[i+1] = 0;
-    }
+  _environment->expansionBanks = NULL;
 
+  for (int i = 0; i < _allowed_count; ++i) {
+    Bank *bank = malloc(sizeof(Bank));
+    bank->address = 0x0;
+    bank->filename = NULL;
+    bank->id = _allowed[i];
+    char bankName[MAX_TEMPORARY_STORAGE];
+    sprintf(bankName, "BANK%2.2x", _allowed[i]);
+    bank->name = strdup(bankName);
+    bank->remains = _allowed_size;
+    bank->space = _allowed_size;
+    bank->baseAddress = BANK_BASE_ADDRESS;
+    bank->next = _environment->expansionBanks;
+    bank->data = malloc(_allowed_size);
+    bank->defaultResident = 1;
+    memset(bank->data, 0, _allowed_size);
+    _environment->expansionBanks = bank;
+    _environment->maxExpansionBankSize[i + 1] = 0;
+  }
 }
 
-void banks_init( Environment * _environment ) {
-    
-    _environment->expansionBanks = NULL;
-    
-    for(int i=-1; i<BANK_COUNT; ++i) {
-        Bank * bank = malloc( sizeof( Bank ) );
-        bank->address = 0x0;
-        bank->filename = NULL;
-        bank->id = i+1;
-        char bankName[MAX_TEMPORARY_STORAGE]; sprintf( bankName, "BANK%2.2x", i+1 );
-        bank->name = strdup( bankName );
-        bank->remains = BANK_SIZE;
-        bank->space = BANK_SIZE;
-        bank->baseAddress = BANK_BASE_ADDRESS;
-        bank->next = _environment->expansionBanks;
-        bank->data = malloc( BANK_SIZE );
-        bank->defaultResident = 1;
-        memset( bank->data, 0, BANK_SIZE );
-        _environment->expansionBanks = bank;
-        _environment->maxExpansionBankSize[i+1] = 0;
-    }
+void banks_init(Environment *_environment) {
 
+  _environment->expansionBanks = NULL;
+
+  for (int i = 0; i < BANK_COUNT; ++i) {
+    Bank *bank = malloc(sizeof(Bank));
+    bank->address = 0x0;
+    bank->filename = NULL;
+    bank->id = i;
+    char bankName[MAX_TEMPORARY_STORAGE];
+    sprintf(bankName, "BANK%2.2x", i);
+    bank->name = strdup(bankName);
+    bank->remains = BANK_SIZE;
+    bank->space = BANK_SIZE;
+    bank->baseAddress = BANK_BASE_ADDRESS;
+    bank->next = _environment->expansionBanks;
+    bank->data = malloc(BANK_SIZE);
+    bank->defaultResident = 1;
+    memset(bank->data, 0, BANK_SIZE);
+    _environment->expansionBanks = bank;
+    _environment->maxExpansionBankSize[i] = 0;
+  }
 }
 
-int banks_any_used( Environment * _environment ) {
+int banks_any_used(Environment *_environment) {
 
-    Bank * bank = _environment->expansionBanks;
-    while( bank ) {
-        if ( bank->name && ( bank->space != bank->remains ) ) {
-            return 1;
-        }
-        bank = bank->next;
+  Bank *bank = _environment->expansionBanks;
+  while (bank) {
+    if (bank->name && (bank->space != bank->remains)) {
+      return 1;
+    }
+    bank = bank->next;
+  }
+
+  return 0;
+}
+
+int banks_get_default_resident(Environment *_environment, int _bank) {
+
+  Bank *bank = _environment->expansionBanks;
+  while (bank) {
+    if (bank->id == _bank) {
+      return bank->defaultResident;
+    }
+    bank = bank->next;
+  }
+
+  return 1;
+}
+
+char *banks_get_address(Environment *_environment, int _bank) {
+
+  Variable *bankAddress =
+      variable_temporary(_environment, VT_ADDRESS, "(address)");
+
+  if (banks_any_used(_environment)) {
+
+    Bank *bank = _environment->expansionBanks;
+
+    while (bank) {
+      if (bank->id == _bank) {
+        break;
+      }
+      bank = bank->next;
     }
 
+    if (!bank) {
+      CRITICAL_OUT_OF_BANKS();
+    }
+
+    if (bank->bankAddress) {
+      variable_store(_environment, bankAddress->name, bank->bankAddress);
+    } else {
+      cpu_addressof_16bit(_environment, bank->name, bankAddress->realName);
+    }
+  }
+
+  return bankAddress->realName;
+}
+
+Variable *banks_get_address_var(Environment *_environment, char *_bank) {
+
+  Variable *bankAddress =
+      variable_temporary(_environment, VT_ADDRESS, "(address)");
+
+  if (banks_any_used(_environment)) {
+
+    Variable *bank =
+        variable_retrieve_or_define(_environment, _bank, VT_WORD, 0);
+
+    cpu_address_table_call(_environment, "EXPBANKS", bank->realName,
+                           bankAddress->realName);
+
+    return bankAddress;
+
+  } else {
+    return bankAddress;
+  }
+}
+
+int banks_store_standard(Environment *_environment, Variable *_variable,
+                         int _resident) {
+
+  Bank *bank = _environment->expansionBanks;
+
+  while (bank) {
+    if (bank->remains > _variable->size) {
+      break;
+    }
+    bank = bank->next;
+  }
+
+  if (!bank) {
     return 0;
+  }
 
-}
+  memory_area_unassign(_environment->memoryAreas, _variable);
 
-int banks_get_default_resident( Environment * _environment, int _bank ) {
+  _variable->bankAssigned = bank->id;
+  _variable->absoluteAddress = bank->baseAddress + bank->address;
+  _variable->residentAssigned = _resident;
+  _variable->variableUniqueId = UNIQUE_RESOURCE_ID;
+  _variable->bankReadOrWrite = 1;
 
-    Bank * bank = _environment->expansionBanks;
-    while( bank ) {
-        if ( bank->id == _bank ) {
-            return bank->defaultResident;
+  if (_variable->valueBuffer) {
+    memcpy(&bank->data[bank->address], _variable->valueBuffer, _variable->size);
+  } else {
+    if (_variable->value) {
+      if (_variable->type == VT_TARRAY) {
+        switch (VT_BITWIDTH(_variable->arrayType)) {
+        case 32: {
+          for (int i = 0; i < (_variable->size); i += 4) {
+#ifdef CPU_BIG_ENDIAN
+            bank->data[bank->address + i] = ((_variable->value >> 24) & 0xff);
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 16) & 0xff);
+            bank->data[bank->address + i + 2] =
+                ((_variable->value >> 8) & 0xff);
+            bank->data[bank->address + i + 3] = (_variable->value & 0xff);
+#else
+            bank->data[bank->address + i + 3] =
+                ((_variable->value >> 24) & 0xff);
+            bank->data[bank->address + i + 2] =
+                ((_variable->value >> 16) & 0xff);
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 8) & 0xff);
+            bank->data[bank->address + i] = (_variable->value & 0xff);
+#endif
+          }
+          break;
         }
-        bank = bank->next;
-    }
-
-    return 1;
-
-}
-
-char * banks_get_address( Environment * _environment, int _bank ) {
-    
-    Variable * bankAddress = variable_temporary( _environment, VT_ADDRESS, "(address)" );
-
-    if ( banks_any_used( _environment ) ) {
-
-        Bank * bank = _environment->expansionBanks;
-
-        while( bank ) {
-            if ( bank->id == _bank ) {
-                break;
-            }
-            bank = bank->next;
-        } 
-
-        if ( ! bank ) {
-            CRITICAL_OUT_OF_BANKS( );
+        case 16: {
+          for (int i = 0; i < (_variable->size); i += 2) {
+#ifdef CPU_BIG_ENDIAN
+            bank->data[bank->address + i] = ((_variable->value >> 8) & 0xff);
+            bank->data[bank->address + i + 1] = (_variable->value & 0xff);
+#else
+            bank->data[bank->address + i] = (_variable->value & 0xff);
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 8) & 0xff);
+#endif
+          }
+          break;
         }
-
-        if ( bank->bankAddress ) {
-            variable_store( _environment, bankAddress->name, bank->bankAddress );
-        } else {
-            cpu_addressof_16bit( _environment, bank->name, bankAddress->realName );
+        case 8:
+          memset(&bank->data[bank->address], (_variable->value & 0xff),
+                 _variable->size);
+          break;
+        case 1:
+          memset(&bank->data[bank->address], (_variable->value ? 0xff : 0x00),
+                 _variable->size);
+          break;
+        case 0:
+          CRITICAL_DATATYPE_UNSUPPORTED(
+              "BANKED", DATATYPE_AS_STRING[_variable->arrayType]);
         }
-
-    }
-
-    return bankAddress->realName;
-
-}
-
-Variable * banks_get_address_var( Environment * _environment, char * _bank ) {
-
-    Variable * bankAddress = variable_temporary( _environment, VT_ADDRESS, "(address)" );
-
-    if ( banks_any_used( _environment ) ) {
-
-        Variable * bank = variable_retrieve_or_define( _environment, _bank, VT_WORD, 0 );
-
-        cpu_address_table_call( _environment, "EXPBANKS", bank->realName, bankAddress->realName );
-
-        return bankAddress;
-
+      } else {
+        switch (VT_BITWIDTH(_variable->type)) {
+        case 32: {
+          for (int i = 0; i < (_variable->size); i += 4) {
+#ifdef CPU_BIG_ENDIAN
+            bank->data[bank->address + i] = ((_variable->value >> 24) & 0xff);
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 16) & 0xff);
+            bank->data[bank->address + i + 2] =
+                ((_variable->value >> 8) & 0xff);
+            bank->data[bank->address + i + 3] = (_variable->value & 0xff);
+#else
+            bank->data[bank->address + i + 3] =
+                ((_variable->value >> 24) & 0xff);
+            bank->data[bank->address + i + 2] =
+                ((_variable->value >> 16) & 0xff);
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 8) & 0xff);
+            bank->data[bank->address + i] = (_variable->value & 0xff);
+#endif
+          }
+          break;
+        }
+        case 16: {
+          for (int i = 0; i < (_variable->size); i += 2) {
+#ifdef CPU_BIG_ENDIAN
+            bank->data[bank->address + i] = (_variable->value & 0xff);
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 8) & 0xff);
+#else
+            bank->data[bank->address + i + 1] =
+                ((_variable->value >> 8) & 0xff);
+            bank->data[bank->address + i] = (_variable->value & 0xff);
+#endif
+          }
+          break;
+        }
+        case 8:
+          memset(&bank->data[bank->address], (_variable->value & 0xff),
+                 _variable->size);
+          break;
+        case 1:
+          memset(&bank->data[bank->address], (_variable->value ? 0xff : 0x00),
+                 _variable->size);
+          break;
+        case 0:
+          CRITICAL_DATATYPE_UNSUPPORTED("BANKED",
+                                        DATATYPE_AS_STRING[_variable->type]);
+        }
+      }
     } else {
-        return bankAddress;
+      memset(&bank->data[bank->address], 0, _variable->size);
     }
+  }
 
-}
+  bank->address += _variable->size;
+  bank->remains -= _variable->size;
 
-int banks_store_standard( Environment * _environment, Variable * _variable, int _resident ) {
+  // Now we must calculate the effective size occupied by
+  // memory block, when it will be uncompressed. It is needed
+  // to have enough memory into the resident part of the
+  // memory. If uncompressed size is zero, it means that
+  // the memory block is not compressed -- so we can use the
+  // size as well.
 
-    Bank * bank = _environment->expansionBanks;
-
-    while( bank ) {
-        if ( bank->remains > _variable->size ) {
-            break;
-        }
-        bank = bank->next;
-    } 
-
-    if ( ! bank ) {
-        return 0;
-    }
-
-    memory_area_unassign( _environment->memoryAreas, _variable );
-
-    _variable->bankAssigned = bank->id;
-    _variable->absoluteAddress = bank->baseAddress + bank->address;
-    _variable->residentAssigned = _resident;
-    _variable->variableUniqueId = UNIQUE_RESOURCE_ID;
-    _variable->bankReadOrWrite = 1;
-
-    if ( _variable->valueBuffer ) {
-        memcpy( &bank->data[bank->address], _variable->valueBuffer, _variable->size );
-    } else {
-        if ( _variable->value ) {
-            if ( _variable->type == VT_TARRAY ) {
-                switch( VT_BITWIDTH( _variable->arrayType ) ) {
-                    case 32: {
-                        for( int i=0; i<(_variable->size); i+=4 ) {
-    #ifdef CPU_BIG_ENDIAN
-                            bank->data[bank->address+i] = ( ( _variable->value >> 24 ) & 0xff );
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 16 ) & 0xff );
-                            bank->data[bank->address+i+2] = ( ( _variable->value >> 8 ) & 0xff );
-                            bank->data[bank->address+i+3] = ( _variable->value & 0xff );
-    #else
-                            bank->data[bank->address+i+3] = ( ( _variable->value >> 24 ) & 0xff );
-                            bank->data[bank->address+i+2] = ( ( _variable->value >> 16 ) & 0xff );
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 8 ) & 0xff );
-                            bank->data[bank->address+i] = ( _variable->value & 0xff );
-    #endif                            
-                        }
-                        break;
-                    }
-                    case 16: {
-                        for( int i=0; i<(_variable->size); i+=2 ) {
-    #ifdef CPU_BIG_ENDIAN
-                            bank->data[bank->address+i] = ( ( _variable->value >> 8 ) & 0xff );
-                            bank->data[bank->address+i+1] = ( _variable->value & 0xff );
-    #else
-                            bank->data[bank->address+i] = ( _variable->value & 0xff );
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 8 ) & 0xff );
-    #endif                            
-                        }
-                        break;
-                    }
-                    case 8:
-                        memset( &bank->data[bank->address], ( _variable->value & 0xff ), _variable->size );
-                        break;
-                    case 1:
-                        memset( &bank->data[bank->address], ( _variable->value ? 0xff : 0x00), _variable->size );
-                        break;
-                    case 0:
-                        CRITICAL_DATATYPE_UNSUPPORTED( "BANKED", DATATYPE_AS_STRING[ _variable->arrayType ] );
-                }
-            } else {
-                switch( VT_BITWIDTH( _variable->type ) ) {
-                    case 32: {
-                        for( int i=0; i<(_variable->size); i+=4 ) {
-    #ifdef CPU_BIG_ENDIAN
-                            bank->data[bank->address+i] = ( ( _variable->value >> 24 ) & 0xff );
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 16 ) & 0xff );
-                            bank->data[bank->address+i+2] = ( ( _variable->value >> 8 ) & 0xff );
-                            bank->data[bank->address+i+3] = ( _variable->value & 0xff );
-    #else
-                            bank->data[bank->address+i+3] = ( ( _variable->value >> 24 ) & 0xff );
-                            bank->data[bank->address+i+2] = ( ( _variable->value >> 16 ) & 0xff );
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 8 ) & 0xff );
-                            bank->data[bank->address+i] = ( _variable->value & 0xff );
-    #endif                            
-                        }
-                        break;
-                    }
-                    case 16: {
-                        for( int i=0; i<(_variable->size); i+=2 ) {
-    #ifdef CPU_BIG_ENDIAN
-                            bank->data[bank->address+i] = ( _variable->value & 0xff );
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 8 ) & 0xff );
-    #else
-                            bank->data[bank->address+i+1] = ( ( _variable->value >> 8 ) & 0xff );
-                            bank->data[bank->address+i] = ( _variable->value & 0xff );
-    #endif                            
-                        }
-                        break;
-                    }
-                    case 8:
-                        memset( &bank->data[bank->address], ( _variable->value & 0xff ), _variable->size );
-                        break;
-                    case 1:
-                        memset( &bank->data[bank->address], ( _variable->value ? 0xff : 0x00), _variable->size );
-                        break;
-                    case 0:
-                        CRITICAL_DATATYPE_UNSUPPORTED( "BANKED", DATATYPE_AS_STRING[ _variable->type ] );
-                }
-
-            }
-        } else {
-            memset( &bank->data[bank->address], 0, _variable->size );
-        }
-    }
-
-    bank->address += _variable->size;
-    bank->remains -= _variable->size;
-
-    // Now we must calculate the effective size occupied by
-    // memory block, when it will be uncompressed. It is needed
-    // to have enough memory into the resident part of the
-    // memory. If uncompressed size is zero, it means that
-    // the memory block is not compressed -- so we can use the
-    // size as well.
-
-    if ( _variable->uncompressedSize ) {
+  if (_variable->uncompressedSize) {
 #if defined(__coco3__) || defined(__coco3b__)
-        if ( _variable->type != VT_IMAGE && _variable->type != VT_SAMPLES ) {
+    if (_variable->type != VT_IMAGE && _variable->type != VT_SAMPLES) {
 #endif
 #if defined(__pc128op__)
-        if ( _variable->type != VT_SAMPLES ) {
+      if (_variable->type != VT_SAMPLES) {
 #endif
-        if ( _environment->maxExpansionBankSize[_resident] < _variable->uncompressedSize ) {
-            _environment->maxExpansionBankSize[_resident] = _variable->uncompressedSize;
+        if (_environment->maxExpansionBankSize[_resident] <
+            _variable->uncompressedSize) {
+          _environment->maxExpansionBankSize[_resident] =
+              _variable->uncompressedSize;
         }
-#if ( defined(__pc128op__) )
-        }
+#if (defined(__pc128op__))
+      }
 #endif
-#if ( defined(__coco3__) || defined(__coco3b__) )
-        }
-#endif
-    } else if ( _variable->frameSize ) {
-        if ( _environment->maxExpansionBankSize[_resident] < _variable->frameSize ) {
-            _environment->maxExpansionBankSize[_resident] = _variable->frameSize;
-        }
-    } else {
-        if ( _environment->maxExpansionBankSize[_resident] <_variable->size ) {
-            _environment->maxExpansionBankSize[_resident] = _variable->size;
-        }
+#if (defined(__coco3__) || defined(__coco3b__))
     }
+#endif
+  } else if (_variable->frameSize) {
+    if (_environment->maxExpansionBankSize[_resident] < _variable->frameSize) {
+      _environment->maxExpansionBankSize[_resident] = _variable->frameSize;
+    }
+  } else {
+    if (_environment->maxExpansionBankSize[_resident] < _variable->size) {
+      _environment->maxExpansionBankSize[_resident] = _variable->size;
+    }
+  }
 
-    return 1;
-
+  return 1;
 }
 
-int banks_store_contiguos( Environment * _environment, Variable * _variable, int _resident ) {
+int banks_store_contiguos(Environment *_environment, Variable *_variable,
+                          int _resident) {
 
-    Bank * previousBank = _environment->expansionBanks;
-    Bank * bank = previousBank->next;
-    Bank * firstBank = NULL;
+  Bank *previousBank = _environment->expansionBanks;
+  Bank *bank = previousBank->next;
+  Bank *firstBank = NULL;
 
-    int spaceNeeded = _variable->size;
-    while( previousBank && bank ) {
-        if ( previousBank->remains > 0 && bank->remains == bank->space ) {
-            if ( ! firstBank ) {
-                firstBank = previousBank;
-            }
-            spaceNeeded -= bank->space;
-            if ( spaceNeeded <= 0 ) {
-                break;
-            }
-        }
-        previousBank = bank;
-        bank = bank->next;
-    } 
+  int spaceNeeded = _variable->size;
+  while (previousBank && bank) {
+    if (previousBank->remains > 0 && bank->remains == bank->space) {
+      if (!firstBank) {
+        firstBank = previousBank;
+      }
+      spaceNeeded -= bank->space;
+      if (spaceNeeded <= 0) {
+        break;
+      }
+    }
+    previousBank = bank;
+    bank = bank->next;
+  }
 
-    if ( ! firstBank ) {
+  if (!firstBank) {
+    return 0;
+  }
+
+  memory_area_unassign(_environment->memoryAreas, _variable);
+
+  _variable->bankAssigned = firstBank->id;
+  _variable->absoluteAddress = firstBank->baseAddress + firstBank->address;
+  _variable->residentAssigned = _resident;
+  _variable->variableUniqueId = UNIQUE_RESOURCE_ID;
+  _variable->bankReadOrWrite = 1;
+
+  spaceNeeded = _variable->size;
+  if (_variable->valueBuffer) {
+    Bank *bank = firstBank;
+    int offset = 0;
+    while (spaceNeeded > 0) {
+      int remainSize = bank->remains;
+      if (spaceNeeded < bank->remains) {
+        remainSize = spaceNeeded;
+      }
+      memcpy(&bank->data[bank->address], _variable->valueBuffer + offset,
+             remainSize);
+      offset += remainSize;
+      spaceNeeded -= remainSize;
+      bank->address += remainSize;
+      bank->remains = 0;
+      bank = bank->next;
+      if (!bank) {
         return 0;
+      }
     }
-
-    memory_area_unassign( _environment->memoryAreas, _variable );
-
-    _variable->bankAssigned = firstBank->id;
-    _variable->absoluteAddress = firstBank->baseAddress + firstBank->address;
-    _variable->residentAssigned = _resident;
-    _variable->variableUniqueId = UNIQUE_RESOURCE_ID;
-    _variable->bankReadOrWrite = 1;
-
-    spaceNeeded = _variable->size;
-    if ( _variable->valueBuffer ) {
-        Bank * bank = firstBank;
-        int offset = 0;
-        while( spaceNeeded > 0 ) {
-            int remainSize = bank->remains;
-            if ( spaceNeeded < bank->remains ) {
-                remainSize = spaceNeeded;
-            }
-            memcpy( &bank->data[bank->address], _variable->valueBuffer + offset, remainSize );
-            offset += remainSize;
-            spaceNeeded -= remainSize;
-            bank->address += remainSize;
-            bank->remains = 0;
-            bank = bank->next;
-            if ( ! bank ) {
-                return 0;
-            }
-        }
-    } else {
-        Bank * bank = firstBank;
-        int offset = 0;
-        while( spaceNeeded > 0 ) {
-            int remainSize = bank->remains;
-            if ( spaceNeeded < bank->remains ) {
-                remainSize = spaceNeeded;
-            }
-            memset( &bank->data[bank->address], 0, remainSize );
-            offset += remainSize;
-            spaceNeeded -= remainSize;
-            bank->address += remainSize;
-            bank->remains = 0;
-            bank = bank->next;
-            if ( ! bank ) {
-                return 0;
-            }
-        }
+  } else {
+    Bank *bank = firstBank;
+    int offset = 0;
+    while (spaceNeeded > 0) {
+      int remainSize = bank->remains;
+      if (spaceNeeded < bank->remains) {
+        remainSize = spaceNeeded;
+      }
+      memset(&bank->data[bank->address], 0, remainSize);
+      offset += remainSize;
+      spaceNeeded -= remainSize;
+      bank->address += remainSize;
+      bank->remains = 0;
+      bank = bank->next;
+      if (!bank) {
+        return 0;
+      }
     }
+  }
 
-    return 1;
-
+  return 1;
 }
 
-int banks_store( Environment * _environment, Variable * _variable, int _resident, int _contiguos ) {
+int banks_store(Environment *_environment, Variable *_variable, int _resident,
+                int _contiguos) {
 
-    if ( _contiguos ) {
-        return banks_store_contiguos( _environment, _variable, _resident );
-    } else {
-        return banks_store_standard( _environment, _variable, _resident );
-    }
-
+  if (_contiguos) {
+    return banks_store_contiguos(_environment, _variable, _resident);
+  } else {
+    return banks_store_standard(_environment, _variable, _resident);
+  }
 }
 
 ////////////////////////////////////////////////////////////////////////////////////
 
-int banks_store_data( Environment * _environment, char * _data, int _size ) {
+int banks_store_data(Environment *_environment, char *_data, int _size) {
 
-    Bank * bank = _environment->expansionBanks;
+  Bank *bank = _environment->expansionBanks;
 
-    while( bank ) {
-        if ( bank->remains == bank->space ) {
-            break;
-        }
-        bank = bank->next;
-    } 
-
-    if ( ! bank ) {
-        return -1;
+  while (bank) {
+    if (bank->remains == bank->space) {
+      break;
     }
+    bank = bank->next;
+  }
 
-    memcpy( &bank->data[0], _data, _size );
+  if (!bank) {
+    return -1;
+  }
 
-    bank->address += _size;
-    bank->remains -= _size;
+  memcpy(&bank->data[0], _data, _size);
 
-    return bank->id;
+  bank->address += _size;
+  bank->remains -= _size;
 
+  return bank->id;
 }
