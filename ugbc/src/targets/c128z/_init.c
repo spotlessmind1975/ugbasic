@@ -28,20 +28,12 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
 /**
- * @brief
+ * @brief  Target initialization (`c128z`)
  *
  * The function for the `c128z` target (Commodore 128 in Z80 CPU mode)
  * configures the compilation environment and the target hardware to generate
