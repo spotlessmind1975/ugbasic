@@ -28,100 +28,143 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include "../../ugbc.h"
 #include <libgen.h>
 
-/****************************************************************************
- * CODE SECTION 
- ****************************************************************************/
-
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_initialization( Environment * _environment ) {
+/**
+ * @brief  Target initialization (`coleco`)
+ *
+ * This function for the `coleco` (ColecoVision) target configures
+ * the compilation environment and the target hardware to generate
+ * executable code for the ColecoVision console. It prepares the CPU,
+ * stack, variables, symbols, assembly modules, video/audio chips,
+ * memory exhaustion monitoring, and the dedicated runtime.
+ * Enables and configures support for code generation and conventions
+ * specific to the Zilog Z80 CPU, including the setup of the stack size.
+ * Imports and registers the following variables within the environment:
+ * `USING`, `COPYOFBITMAPADDRESS`, `COPYOFCOLORMAPADDRESS`,
+ * `COPYOFTEXTADDRESS`, `COPYOFTILESADDRESS`, `COLECOTIMER`, `DATAPTR`,
+ * and `DOJOERROR`. Prepares the assembly modules—related to variables and
+ * the target's startup routine—for deployment. Initializes the TMS9918
+ * video chip (handling graphics/text modes, VRAM tables, colors, and
+ * sprites) and the SN76489 sound chip (managing tone/noise channels
+ * and envelopes). If support for the "10-liner" competition is enabled,
+ * it generates the corresponding runtime and subsequently re-initializes
+ * the variables. Generates a runtime check that halts execution if
+ * available memory is exhausted.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ *          containing the target configuration, stack size, active
+ *          options (such as "10-liner" support), variable/address
+ *          tables, assembly modules, code output buffers, and the
+ *          general state of the compiler.
+ */
+void target_initialization(Environment *_environment) {
 
-    // MEMORY_AREA_DEFINE( MAT_RAM, 0xd000, 0xdff0 );
+  _environment->audioConfig.async = 1;
 
-    _environment->audioConfig.async = 1;
+  variable_import(_environment, "USING", VT_BYTE, 0);
 
-    variable_import( _environment, "USING", VT_BYTE, 0 );
+  variable_import(_environment, "COPYOFBITMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFBITMAPADDRESS");
+  variable_import(_environment, "COPYOFCOLORMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFCOLORMAPADDRESS");
+  variable_import(_environment, "COPYOFTEXTADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFTEXTADDRESS");
+  variable_import(_environment, "COPYOFTILESADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFTILESADDRESS");
 
-    variable_import( _environment, "COPYOFBITMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFBITMAPADDRESS" );
-    variable_import( _environment, "COPYOFCOLORMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFCOLORMAPADDRESS" );
-    variable_import( _environment, "COPYOFTEXTADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFTEXTADDRESS" );    
-    variable_import( _environment, "COPYOFTILESADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFTILESADDRESS" );    
+  variable_import(_environment, "COLECOTIMER", VT_WORD, 0);
+  variable_global(_environment, "COLECOTIMER");
 
-    variable_import( _environment, "COLECOTIMER", VT_WORD, 0 );
-    variable_global( _environment, "COLECOTIMER" );    
+  variable_import(_environment, "DATAPTR", VT_ADDRESS, 0);
+  variable_global(_environment, "DATAPTR");
 
-    variable_import( _environment, "DATAPTR", VT_ADDRESS, 0 );
-    variable_global( _environment, "DATAPTR" );
+  variable_import(_environment, "DOJOERROR", VT_BYTE, 0);
+  variable_global(_environment, "DOJOERROR");
 
-    variable_import( _environment, "DOJOERROR", VT_BYTE, 0 );
-    variable_global( _environment, "DOJOERROR" );
+  deploy_preferred(startup, src_hw_coleco_startup_asm);
+  deploy_preferred(startup2, src_hw_coleco_startup2_asm);
 
-    // outhead0("SECTION code_user");
-    // outhead0("ORG $8000");
-    // outhead0("SECTION data_user");
-    // outhead0("ORG $7030");
-    // outhead0("SECTION code_user");
+  outhead0("CODESTART:");
+  outline0("LD SP, $73b8");
 
-    // // DB       0AAh,055h       ;Cartridge present:  Colecovision logo
-    // // outline0("DEFB $aa, $55");
-    // // ;DB       055h,0AAh       ;Cartridge present:  skip logo, Colecovision logo
-    // outline0("DEFB $55, $aa");
-    // // DW       0000           ;Pointer to the sprite name table
-    // outline0("DEFW $0000");
-    // // DW       0000           ;Pointer to the sprite order table
-    // outline0("DEFW $0000");
-    // // DW       0000           ;Pointer to the working buffer for WR_SPR_NM_TBL
-    // outline0("DEFW $0000");
-    // // DW       CONTROLLER_BUFFER ;Pointer to the hand controller input areas
-    // outline0("DEFW CONTROLLER_BUFFER");
-    // // DW       START      ;Entry point to the user program
-    // outline0("DEFW CODESTART");
+  outline0("CALL VARINIT2");
+  outline0("CALL COLECOSTARTUP2");
 
-    deploy_preferred( startup, src_hw_coleco_startup_asm);
-    deploy_preferred( startup2, src_hw_coleco_startup2_asm);
+  cpu_init(_environment);
+  _environment->program.startingAddress = 0x73b8;
+  _environment->stackSize = 128;
 
-    outhead0("CODESTART:")
-    outline0("LD SP, $73b8");
+  setup_text_variables(_environment);
 
-    outline0("CALL VARINIT2");
-    outline0("CALL COLECOSTARTUP2");
+  outline0("CALL $1f7f");
 
-    cpu_init( _environment );
-    _environment->program.startingAddress = 0x73b8;
-    _environment->stackSize = 128;
+  tms9918_initialization(_environment);
+  sn76489z_initialization(_environment);
 
-    setup_text_variables( _environment );
+  cpu_compare_and_branch_8bit_const(_environment, "LASTVAR", 0x42,
+                                    "CODESTARTRUN", 1);
 
-    outline0("CALL $1f7f");
+  outline0("CALL OOMHALT");
 
-    tms9918_initialization( _environment );
-    sn76489z_initialization( _environment );
+  outhead0("CODESTARTRUN:");
+  outline0("CALL COLECOSTARTUP");
 
-    cpu_compare_and_branch_8bit_const( _environment, "LASTVAR", 0x42, "CODESTARTRUN", 1 );
-
-    outline0("CALL OOMHALT");
-
-    outhead0("CODESTARTRUN:")
-    outline0("CALL COLECOSTARTUP");
-
-    if ( _environment->tenLinerRulesEnforced ) {
-        shell_injection( _environment );
-        cpu_call( _environment, "VARINIT" );
-    }
-
+  if (_environment->tenLinerRulesEnforced) {
+    shell_injection(_environment);
+    cpu_call(_environment, "VARINIT");
+  }
 }
 
-void interleaved_instructions( Environment * _environment ) {
+void interleaved_instructions(Environment *_environment) {}
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_initialization() {
+
+  Environment *environment = environment_create();
+  target_initialization(environment);
+  assert(environment->audioConfig.async == 1);
+  assert(environment->expansionBanks == NULL);
+  assert(variable_find(environment->variables, "USING") != NULL);
+  assert(variable_find(environment->variables, "COPYOFBITMAPADDRESS") != NULL);
+  assert(variable_find(environment->variables, "COPYOFCOLORMAPADDRESS") !=
+         NULL);
+  assert(variable_find(environment->variables, "COPYOFTEXTADDRESS") != NULL);
+  assert(variable_find(environment->variables, "COPYOFTILESADDRESS") != NULL);
+  assert(variable_find(environment->variables, "COLECOTIMER") != NULL);
+  assert(variable_find(environment->variables, "DATAPTR") != NULL);
+  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
+  environment_destroy(environment, 1);
+
+  ////////////////////////////////
+
+  environment = environment_create();
+  environment->tenLinerRulesEnforced = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  assert(environment->audioConfig.async == 1);
+  assert(environment->expansionBanks == NULL);
+  assert(variable_find(environment->variables, "USING") != NULL);
+  assert(variable_find(environment->variables, "COPYOFBITMAPADDRESS") != NULL);
+  assert(variable_find(environment->variables, "COPYOFCOLORMAPADDRESS") !=
+         NULL);
+  assert(variable_find(environment->variables, "COPYOFTEXTADDRESS") != NULL);
+  assert(variable_find(environment->variables, "COPYOFTILESADDRESS") != NULL);
+  assert(variable_find(environment->variables, "COLECOTIMER") != NULL);
+  assert(variable_find(environment->variables, "DATAPTR") != NULL);
+  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
+  environment_destroy(environment, 1);
 }
+
+#endif
