@@ -28,18 +28,37 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ *  @brief Target initialization (`c64`)
+ *
+ * This function for the `c64` (Commodore 64) target configures the compilation
+ * environment and the target hardware to generate executable code for the
+ * Commodore 64 system. It prepares the CPU, memory expansion (if applicable),
+ * asynchronous audio, variables and symbols, assembly modules, graphics/sound
+ * chips, and the dedicated runtime. Enables and configures support for code
+ * generation and the calling conventions required for the MOS 6502 CPU (or the
+ * 6510/6502-compatible processor found in the Commodore 64). If a geoRAM memory
+ * expansion is specified, it initializes the management of these additional
+ * memory banks. Configures the subsystem for asynchronous audio playback and
+ * management. Imports and registers the following variables within the
+ * environment: `COLORMAPADDRESS`, `TEXTADDRESS`, `DATAPTR`, `GEORAMBANKSHADOW`,
+ * and `FREE_STRING`. Prepares the assembly modules—pertaining to variables and
+ * the target's startup routine—for deployment. Initializes the **VIC-II**
+ * graphics chip (handling video modes, as well as color, screen, and sprite
+ * registers) and the SID sound chip (configuring voices, filters, waveforms,
+ * and sound registers). If support for the "10-liner" competition is enabled,
+ * the corresponding runtime is generated, followed by the re-initialization
+ * of variables.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ *      containing the target configuration, active options (such as geoRAM
+ *      or "10-liner" support), variable/address tables, assembly modules,
+ *      code emission buffers, and the general state of the compiler.
+ */
 void target_initialization(Environment *_environment) {
 
   _environment->program.startingAddress = 0x080e;
