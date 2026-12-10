@@ -136,6 +136,7 @@ int test_environment_setup_embedded() {
          1); // useless, cpu_swap_8bit shares code
   assert(environment->embedded.cpu_swap_32bit ==
          1); // useless, cpu_swap_8bit shares code
+  environment_destroy(environment, 1);
 }
 
 #endif

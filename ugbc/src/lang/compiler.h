@@ -42,6 +42,7 @@ void environment_setup_default(Environment *_environment);
 void environment_setup_embedded(Environment *_environment);
 void environment_setup_10liner(Environment *_environment);
 void environment_setup_retrohack(Environment *_environment);
+void environment_destroy(Environment *_environment, int _remove_files);
 
 /*------------------------------------------------------------------------*/
 /* BUFFERED
@@ -64,6 +65,7 @@ void buffered_push_output(Environment *_environment);
 
 void begin_compilation(Environment *_environment);
 void end_compilation(Environment *_environment);
+void target_initialization(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
 /* LEXER / PARSER
@@ -73,7 +75,6 @@ int yylinenoget();
 int yyerror(Environment *_ignored, const char *_message);
 int yywarning(Environment *_ignored, const char *_message);
 
-void target_initialization(Environment *_environment);
 void shell_injection(Environment *_environment);
 void target_prepare_finalization(Environment *_environment);
 void target_finalization(Environment *_environment);
@@ -214,5 +215,7 @@ Variable *parser_casted_numeric(Environment *_environment, VariableType _type,
                                 int _number);
 Variable *variable_by_constant(Environment *_environment, VariableType _type,
                                int _value);
+
+Variable *variable_find(Variable *_first, char *_name);
 
 #endif

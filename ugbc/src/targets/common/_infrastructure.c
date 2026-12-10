@@ -282,7 +282,7 @@ static Variable *variable_find_by_realname(Variable *_first, char *_name) {
   return actual;
 }
 
-static Variable *variable_find(Variable *_first, char *_name) {
+Variable *variable_find(Variable *_first, char *_name) {
 
   Variable *actual = _first;
   while (actual) {

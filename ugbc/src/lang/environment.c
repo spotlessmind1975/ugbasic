@@ -552,6 +552,43 @@ void environment_setup_10liner(Environment *_environment) {
   _environment->vestigialConfig.clsImplicit = 1;
 }
 
+/**
+ * @brief Destroy an environment
+ *
+ * Remove files and deallocate memory.
+ *
+ * @param _environment Environment to be removed
+ * @param _remove_files If 1, this method will remove any file named.
+ **/
+void environment_destroy(Environment *_environment, int _remove_files) {
+
+  if (_remove_files) {
+    if (_environment->sourceFileName) {
+      remove(_environment->sourceFileName);
+    }
+    if (_environment->asmFileName) {
+      remove(_environment->asmFileName);
+    }
+    if (_environment->exeFileName) {
+      remove(_environment->exeFileName);
+    }
+    if (_environment->configurationFileName) {
+      remove(_environment->configurationFileName);
+    }
+    if (_environment->debuggerLabelsFileName) {
+      remove(_environment->debuggerLabelsFileName);
+    }
+    if (_environment->listingFileName) {
+      remove(_environment->listingFileName);
+    }
+    if (_environment->profileFileName) {
+      remove(_environment->profileFileName);
+    }
+  }
+
+  free(_environment);
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -565,8 +602,11 @@ int test_environment_create() {
 
   char *expected = calloc(1, sizeof(Environment));
 
+  Environment *environment = environment_create();
+
   assert(environment_create() != NULL);
-  assert(memcmp(environment_create(), expected, sizeof(Environment)) == 0);
+  assert(memcmp(environment, expected, sizeof(Environment)) == 0);
+  environment_destroy(environment, 1);
 }
 
 int test_environment_setup_default() {
@@ -640,6 +680,7 @@ int test_environment_setup_default() {
 #elif defined(__vz__)
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_VZ);
 #endif
+  environment_destroy(environment, 1);
 }
 
 int test_environment_parse_command_line() {
@@ -662,12 +703,14 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc1, argv1);
   assert(yydebug == 1);
   yydebug = 0;
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-a");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->listingFileName != NULL);
   assert(environment->analysis == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-c");
@@ -675,28 +718,33 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->configurationFileName != NULL);
   assert(strcmp(environment->configurationFileName, "test.config") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-B");
   argv2[2] = strdup("UGBASIC");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->dialect == DI_UGBASIC);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-B");
   argv2[2] = strdup("TSB");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->dialect == DI_TSB);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-F");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->dojoOnFujiNet == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-f");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->dojoOnVirtualizedFujiNet == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-P");
@@ -704,6 +752,7 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->profileFileName != NULL);
   assert(strcmp(environment->profileFileName, "profile.file") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-i");
@@ -711,6 +760,7 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc2, argv2);
   assert(importPath != NULL);
   assert(strcmp(importPath, "test.path") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-T");
@@ -718,6 +768,7 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->temporaryPath != NULL);
   assert(strcmp(environment->temporaryPath, "test.path") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-o");
@@ -725,142 +776,166 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->exeFileName != NULL);
   assert(strcmp(environment->exeFileName, "test.path") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-r");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->removeComments == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-v");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->outputGeneratedFiles == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-G");
   argv2[2] = strdup("none");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->gammaCorrection == GAMMA_CORRECTION_NONE);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-G");
   argv2[2] = strdup("type1");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->gammaCorrection == GAMMA_CORRECTION_TYPE1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-G");
   argv2[2] = strdup("type2");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->gammaCorrection == GAMMA_CORRECTION_TYPE2);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("bin");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_BIN);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("prg");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_PRG);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("xex");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_XEX);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("k7o");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_K7_ORIGINAL);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("k7");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_K7_NEW);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("tap");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_TAP);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("rom");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_ROM);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("com");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_COM);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("d64");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_D64);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("gb");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_GB);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("ram");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_RAM);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("dsk");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_DSK);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("dskold");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_DSK_OLD);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("dsknew");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_DSK_NEW);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("atr");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_ATR);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("reu");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_REU);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("vz");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_VZ);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-O");
   argv2[2] = strdup("sddrive");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->outputFileType == OUTPUT_FILE_TYPE_SDDRIVE);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-D");
@@ -868,105 +943,123 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc2, argv2);
   assert(strcmp(environment->additionalInfoFileName, "xxx.debug") == 0);
   assert(strcmp(environment->listingFileName, "xxx.listing") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   environment->warningsEnabled = 0;
   argv1[1] = strdup("-W");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->warningsEnabled == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-l");
   argv2[2] = strdup("xxx.debug");
   environment_parse_command_line(environment, argc2, argv2);
   assert(strcmp(environment->debuggerLabelsFileName, "xxx.debug") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-L");
   argv2[2] = strdup("xxx.debug");
   environment_parse_command_line(environment, argc2, argv2);
   assert(strcmp(environment->listingFileName, "xxx.debug") == 0);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-E");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->embeddedStatsEnabled == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-p");
   argv2[2] = strdup("42");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->peepholeOptimizationLimit == 42);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-R");
   argv2[2] = strdup("42");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->ramSize == 42);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-q");
   argv2[2] = strdup("42");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->profileCycles == 42);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-1");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->tenLinerRulesEnforced == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv1[1] = strdup("-s");
   environment_parse_command_line(environment, argc1, argv1);
   assert(environment->sandbox == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("CLS_IMPLICIT");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->vestigialConfig.clsImplicit == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("STRING_COUNT=42");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->dstring.count == 42);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("STRING_SPACE=42");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->dstring.space == 42);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("MSC1_DICTIONARY_SIZE=42");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->msc1DictionarySize == 42);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("VIDEO_OUTPUT=1");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->videoOutputStandard == 1);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("VIDEO_OUTPUT_PAL");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->videoOutputStandard == VOS_PAL);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("VIDEO_OUTPUT_NTSC");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->videoOutputStandard == VOS_NTSC);
+  environment_destroy(environment, 1);
 
   environment = environment_create();
   argv2[1] = strdup("-g");
   argv2[2] = strdup("VIDEO_OUTPUT_AUTO");
   environment_parse_command_line(environment, argc2, argv2);
   assert(environment->videoOutputStandard == VOS_NONE);
+  environment_destroy(environment, 1);
 }
 
 // environment_setup_10liner
@@ -979,6 +1072,51 @@ int test_environment_setup_10liner() {
   assert(environment->dstring.count == 32);
   assert(environment->defaultVariableType == VT_BYTE);
   assert(environment->vestigialConfig.clsImplicit == 1);
+  environment_destroy(environment, 1);
+}
+
+int test_environment_destroy() {
+
+  Environment *environment = environment_create();
+  environment->sourceFileName = strdup(tmpnam(NULL));
+  environment->asmFileName = strdup(tmpnam(NULL));
+  environment->exeFileName = strdup(tmpnam(NULL));
+  environment->configurationFileName = strdup(tmpnam(NULL));
+  environment->debuggerLabelsFileName = strdup(tmpnam(NULL));
+  environment->listingFileName = strdup(tmpnam(NULL));
+  environment->profileFileName = strdup(tmpnam(NULL));
+
+  FILE *file;
+  file = fopen(environment->sourceFileName, "wt");
+  fclose(file);
+  file = fopen(environment->asmFileName, "wt");
+  fclose(file);
+  file = fopen(environment->exeFileName, "wt");
+  fclose(file);
+  file = fopen(environment->configurationFileName, "wt");
+  fclose(file);
+  file = fopen(environment->debuggerLabelsFileName, "wt");
+  fclose(file);
+  file = fopen(environment->listingFileName, "wt");
+  fclose(file);
+  file = fopen(environment->profileFileName, "wt");
+  fclose(file);
+
+  assert(access(environment->sourceFileName, F_OK) == 0);
+  assert(access(environment->asmFileName, F_OK) == 0);
+  assert(access(environment->exeFileName, F_OK) == 0);
+  assert(access(environment->configurationFileName, F_OK) == 0);
+  assert(access(environment->debuggerLabelsFileName, F_OK) == 0);
+  assert(access(environment->listingFileName, F_OK) == 0);
+  assert(access(environment->profileFileName, F_OK) == 0);
+  environment_destroy(environment, 1);
+  assert(access(environment->sourceFileName, F_OK) != 0);
+  assert(access(environment->asmFileName, F_OK) != 0);
+  assert(access(environment->exeFileName, F_OK) != 0);
+  assert(access(environment->configurationFileName, F_OK) != 0);
+  assert(access(environment->debuggerLabelsFileName, F_OK) != 0);
+  assert(access(environment->listingFileName, F_OK) != 0);
+  assert(access(environment->profileFileName, F_OK) != 0);
 }
 
 int test_environment_setup_embedded();
@@ -999,6 +1137,9 @@ int suite_environment() {
 
   // environment_setup_10liner
   test_environment_setup_10liner();
+
+  // environment_destroy
+  test_environment_destroy();
 }
 
 #endif

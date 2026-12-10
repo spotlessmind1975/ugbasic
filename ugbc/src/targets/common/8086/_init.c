@@ -104,6 +104,7 @@ int test_environment_setup_embedded() {
   assert(environment->embedded.cpu_flip == 1);
   assert(environment->embedded.cpu_hex_to_string == 1);
   assert(environment->embedded.cpu_math_mul2_const_8bit == 1);
+  environment_destroy(environment, 1);
 }
 
 #endif

@@ -116,6 +116,7 @@ int test_environment_setup_embedded() {
   assert(environment->embedded.cpu_swap_16bit == 1);
   assert(environment->embedded.cpu_swap_32bit == 1);
   assert(environment->embedded.cpu_convert_string_into_16bit == 1);
+  environment_destroy(environment, 1);
 }
 
 #endif
