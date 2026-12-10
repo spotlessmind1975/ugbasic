@@ -32,6 +32,33 @@
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Target initialization (`atari`/`atarixl`)
+ *
+ * This function for the `atari`/`atarixl` target (Atari 400/800/XEGS/XL)
+ * configures the compilation environment and the target hardware to generate
+ * executable code for the Atari 8-bit home computer family, preparing the CPU,
+ * custom audio/video chips, symbols/addresses, linker, and runtime. It enables
+ * and configures support for code generation and conventions specific to the
+ * MOS 6502 microprocessor. Initializes the asynchronous audio generator,
+ * leveraging the POKEY chipset. Imports the variables/addresses
+ * `COLORMAPADDRESS`, `TEXTADDRESS`, and `DATAPTR` within the environment.
+ * Prepares the linker configuration file with the appropriate memory
+ * sections/segments for the Atari 400/800/XESG/XL. Sets up the assembly
+ * modules—related to variables and the startup routine—for deployment.
+ * Initializes the three dedicated chips of the Atari architecture: ANTIC
+ * (display lists and graphical DMA), GTIA (graphics, colors, priorities, and
+ * player-missile graphics), and POKEY (audio, keyboard/controller I/O, and
+ * timers/interrupts). When support for generating 10-liner games is enabled,
+ * the corresponding runtime is generated, including—where applicable—palette
+ * preservation and variable initialization.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ *
+ */
 void target_initialization(Environment *_environment) {
 
   _environment->program.startingAddress = 0x2000;
@@ -46,8 +73,6 @@ void target_initialization(Environment *_environment) {
 
   _environment->audioConfig.async = 1;
   _environment->audioConfig.target = ADN_POKEY;
-
-  // MEMORY_AREA_DEFINE( MAT_RAM, 0xb000, 0xbfff );
 
   variable_import(_environment, "COLORMAPADDRESS", VT_ADDRESS, 0x0000);
   variable_global(_environment, "COLORMAPADDRESS");
@@ -73,11 +98,6 @@ void target_initialization(Environment *_environment) {
                 : "(temporary)");
     exit(EXIT_FAILURE);
   }
-
-  // outhead0(".segment \"CODE\"");
-  // outhead0(".proc MAINENTRY");
-
-  // outhead0("CODESTART:");
 
   deploy_preferred(vars, src_hw_atari_vars_asm);
 
