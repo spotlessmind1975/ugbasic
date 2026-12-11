@@ -11291,6 +11291,8 @@ Environment * test_initialize_environment( ) {
     Environment * environment = malloc( sizeof( Environment ) );
     memset( environment, 0, sizeof( Environment ) );
     environment_setup_default(environment);
+    environment_setup_embedded(environment);
+    setup_text_variables(environment);
     return environment;
 }
 
