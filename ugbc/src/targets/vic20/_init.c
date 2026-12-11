@@ -28,18 +28,36 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Target initialization (`vic20`)
+ *
+ * This function for the `vic20` (Commodore VIC-20) target configures
+ * the compilation environment and hardware parameters required to
+ * generate executable code for the Commodore VIC-20 system. This
+ * includes setting up the 6502 CPU, variables and symbols, assembly
+ * modules, audio/video chips, and the dedicated runtime. Enables and
+ * configures support for code generation and calling conventions
+ * specific to the MOS 6502 microprocessor. Imports and registers the
+ * variables `COLORMAPADDRESS`, `TEXTADDRESS`, `DATAPTR`, and
+ * `FREE_STRING` within the environment. Prepares the assembly
+ * modules—pertaining to target-specific variables and the startup
+ * routine—for deployment. Initializes support for the VIC chip
+ * (MOS 6560/6561), which handles text/graphics modes, screen memory,
+ * colors, square-wave/noise audio, and I/O operations on the VIC-20.
+ * If support for the "10-liner" competition is enabled, the
+ * corresponding runtime is generated, followed by a re-initialization
+ * of the variables.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ *          which contains the target configuration, support for
+ *          "10-liner" programs, variable/address tables, assembly
+ *          modules, code output buffers, and the general state of the
+ *          compiler.
+ */
 void target_initialization(Environment *_environment) {
 
   _environment->program.startingAddress = 0x2000;
