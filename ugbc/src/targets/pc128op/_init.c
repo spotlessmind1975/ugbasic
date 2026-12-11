@@ -28,71 +28,147 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION 
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_initialization( Environment * _environment ) {
+/**
+ * @brief Target initialization (`pc128op`)
+ *
+ * This function for the `pc128op` (Olivetti Prodest PC128) target
+ * configures the compilation environment and hardware parameters
+ * required to generate executable code for the Olivetti Prodest PC128.
+ * It sets up the 6809 CPU and stack, expansion banks, variables and
+ * symbols, assembly modules, video/audio chips, and the dedicated
+ * runtime. Enables and configures support for code generation and the
+ * calling conventions specific to the Motorola 6809 microprocessor,
+ * including the definition of the stack size. Configures and prepares
+ * the expansion banks designated for this target. Imports and registers
+ * the variables `COLORMAPADDRESS`, `TEXTADDRESS`, `DATAPTR`, and
+ * `FREE_STRING` within the environment. Prepares the assembly
+ * modules—pertaining to target-specific variables and the startup
+ * routine—for deployment. Initializes support for the EF936X graphics
+ * controller and, if a cartridge equipped with the chip is present, also
+ * initializes the SN76489 sound chip. If support for the 10-liner
+ * competition is enabled, the corresponding runtime is generated,
+ * followed by the reinitialization of variables.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ *          which contains the target configuration, stack size,
+ *          expansion bank options, support for "10-liners,"
+ *          variable/address tables, assembly modules, code output
+ *          buffers, and the general state of the compiler.
 
-    _environment->program.startingAddress = 0x3000;
+### Expected behavior
 
-    _environment->joystickConfig.notEmulated = 1;
 
-    cpu_init( _environment );
-    _environment->stackSize = 256;
+### Implementation notes and considerations
 
-    int allowed[] = { 6, 5, 4, 3, 2 };
+* **Conditional presence of the SN76489 cartridge:** Initialization of the
+**SN76489** chip depends on the presence of the dedicated sound expansion
+cartridge, whereas the **EF936X** chipset is an integral part of the target's
+video configuration.
+* **6809 stack and expansion banks:** The stack size and the configuration of
+expansion banks must remain consistent with the system's memory map and startup
+routines.
+* **Sequence of startup, variables, and 10-liner runtime:** The reinitialization
+of variables—performed after the generation of the *10-liner* runtime—must take
+place without altering the stack, the configured expansion banks, or the initial
+states of the `EF936X` and `SN76489`.
+ */
+void target_initialization(Environment *_environment) {
 
-    banks_init_extended( _environment, allowed, sizeof( allowed ) / sizeof( int ), BANK_SIZE );
+  _environment->program.startingAddress = 0x3000;
 
-    outhead1("BASE_SEGMENT EQU $%4.4x", 0x0100 * BASE_SEGMENT );
-    
-    // MEMORY_AREA_DEFINE( MAT_DIRECT, 0x8000, 0x9fff );
+  _environment->joystickConfig.notEmulated = 1;
 
-    variable_import( _environment, "COLORMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COLORMAPADDRESS" );
-    variable_import( _environment, "TEXTADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "TEXTADDRESS" );    
-    variable_import( _environment, "DATAPTR", VT_ADDRESS, 0 );
-    variable_global( _environment, "DATAPTR" );
+  cpu_init(_environment);
+  _environment->stackSize = 256;
 
-    variable_import( _environment, "FREE_STRING", VT_WORD, DSTRING_DEFAULT_SPACE );
-    variable_global( _environment, "FREE_STRING" );    
+  int allowed[] = {6, 5, 4, 3, 2};
 
-    // outline0("ORG $3000");
-    // outhead0("CODESTART");
-    // outline0("LDS #$2FFF");
-    
-    deploy_preferred( vars, src_hw_pc128op_vars_asm);
-    deploy_preferred( startup, src_hw_pc128op_startup_asm);
+  banks_init_extended(_environment, allowed, sizeof(allowed) / sizeof(int),
+                      BANK_SIZE);
 
-    outline0( "JSR PC128OPSTARTUP" );
-    outline0( "JSR PC128OPAUDIOSTARTUP" );
+  outhead1("BASE_SEGMENT EQU $%4.4x", 0x0100 * BASE_SEGMENT);
 
-    setup_text_variables( _environment );
+  variable_import(_environment, "COLORMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COLORMAPADDRESS");
+  variable_import(_environment, "TEXTADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "TEXTADDRESS");
+  variable_import(_environment, "DATAPTR", VT_ADDRESS, 0);
+  variable_global(_environment, "DATAPTR");
 
-    ef936x_initialization( _environment );
-    sn76489m_initialization( _environment );
+  variable_import(_environment, "FREE_STRING", VT_WORD, DSTRING_DEFAULT_SPACE);
+  variable_global(_environment, "FREE_STRING");
 
-    if ( _environment->tenLinerRulesEnforced ) {
-        outline0("LDS #$2FFF");
-        if ( _environment->tenLinerRulesEnforced ) {
-            shell_injection( _environment );
-        }
-        outline0("LDS #$A000");
-        cpu_call( _environment, "VARINIT" );
+  deploy_preferred(vars, src_hw_pc128op_vars_asm);
+  deploy_preferred(startup, src_hw_pc128op_startup_asm);
+
+  outline0("JSR PC128OPSTARTUP");
+  outline0("JSR PC128OPAUDIOSTARTUP");
+
+  setup_text_variables(_environment);
+
+  ef936x_initialization(_environment);
+  sn76489m_initialization(_environment);
+
+  if (_environment->tenLinerRulesEnforced) {
+    outline0("LDS #$2FFF");
+    if (_environment->tenLinerRulesEnforced) {
+      shell_injection(_environment);
     }
-
+    outline0("LDS #$A000");
+    cpu_call(_environment, "VARINIT");
+  }
 }
 
-void interleaved_instructions( Environment * _environment ) {
+void interleaved_instructions(Environment *_environment) {}
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_initialization() {
+
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  assert(environment->program.startingAddress == 0x3000);
+  assert(environment->joystickConfig.notEmulated == 1);
+  assert(environment->stackSize = 256);
+  assert(environment->expansionBanks != NULL);
+  Bank *last = environment->expansionBanks;
+  while (last->next)
+    last = last->next;
+  assert(last->id == 6);
+  assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
+  assert(variable_find(environment->variables, "TEXTADDRESS") != NULL);
+  assert(variable_find(environment->variables, "DATAPTR") != NULL);
+  assert(variable_find(environment->variables, "FREE_STRING") != NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  assert(environment->program.startingAddress == 0x3000);
+  assert(environment->joystickConfig.notEmulated == 1);
+  assert(environment->stackSize = 256);
+  assert(environment->expansionBanks != NULL);
+  last = environment->expansionBanks;
+  while (last->next)
+    last = last->next;
+  assert(last->id == 6);
+  assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
+  assert(variable_find(environment->variables, "TEXTADDRESS") != NULL);
+  assert(variable_find(environment->variables, "DATAPTR") != NULL);
+  assert(variable_find(environment->variables, "FREE_STRING") != NULL);
+  environment_destroy(environment, 1);
 }
+
+#endif

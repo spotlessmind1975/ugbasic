@@ -567,6 +567,8 @@ int test_target_initialization() {
   environment_destroy(environment, 1);
 
   environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   environment->ramSize = 2048;
   target_initialization(environment);
   assert(environment->audioConfig.async == 1);
