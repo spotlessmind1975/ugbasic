@@ -169,8 +169,7 @@ void interleaved_instructions(Environment *_environment) {}
 
 int test_target_initialization() {
 
-  Environment *environment = environment_create();
-  setup_text_variables(environment);
+  Environment *environment = test_initialize_environment();
   target_initialization(environment);
   assert(environment->audioConfig.async == 1);
   assert(environment->expansionBanks == NULL);
@@ -206,7 +205,7 @@ int test_target_initialization() {
 
   ////////////////////////////////
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   setup_text_variables(environment);

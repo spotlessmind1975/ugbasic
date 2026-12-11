@@ -131,7 +131,7 @@ void interleaved_instructions(Environment *_environment) {}
 
 int test_target_initialization() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   target_initialization(environment);
   assert(environment->program.startingAddress = 0x1001);
   assert(environment->expansionBanks == NULL);
@@ -143,7 +143,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);

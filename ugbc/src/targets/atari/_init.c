@@ -138,7 +138,8 @@ void interleaved_instructions(Environment *_environment) {}
 
 int test_target_initialization() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
+  onment();
   target_initialization(environment);
 
   assert(environment->program.startingAddress == 0x2000);
@@ -171,7 +172,8 @@ int test_target_initialization() {
 
   /////////////////////////////
 
-  environment = environment_create();
+  environment = test_initialize_environment();
+  onment();
   environment->tenLinerRulesEnforced = 1;
   environment->vestigialConfig.palettePreserve = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
@@ -212,7 +214,7 @@ int test_target_initialization() {
 
 int test_target_initialization() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   target_initialization(environment);
   environment_destroy(environment, 1);
 
@@ -248,7 +250,8 @@ int test_target_initialization() {
 
   /////////////////////////////
 
-  environment = environment_create();
+  environment = test_initialize_environment();
+  onment();
   environment->tenLinerRulesEnforced = 1;
   environment->vestigialConfig.palettePreserve = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);

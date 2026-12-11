@@ -33,30 +33,32 @@
 
 #include "../ugbc.h"
 
-#define DEFAULT_PAINT_BUCKET_SIZE   512
+#define DEFAULT_PAINT_BUCKET_SIZE 512
 
-#define BANK_COUNT          1
-#define BANK_SIZE           4096
-#define BANK_BASE_ADDRESS   0
+#define BANK_COUNT 0
+#define BANK_SIZE 0
+#define BANK_BASE_ADDRESS 0
 
-#define MAX_AUDIO_CHANNELS  1
+#define MAX_AUDIO_CHANNELS 1
 
-#define DSTRING_DEFAULT_COUNT           32
-#define DSTRING_DEFAULT_SPACE           512
+#define DSTRING_DEFAULT_COUNT 32
+#define DSTRING_DEFAULT_SPACE 512
 
-#define READONLY_DEFAULT   0
+#define READONLY_DEFAULT 0
 
-void d32b_xpen( Environment * _environment, char * _destination );
-void d32b_ypen( Environment * _environment, char * _destination );
+void d32b_xpen(Environment *_environment, char *_destination);
+void d32b_ypen(Environment *_environment, char *_destination);
 
-void d32b_busy_wait( Environment * _environment, char * _timing );
+void d32b_busy_wait(Environment *_environment, char *_timing);
 
-void d32b_sys_call( Environment * _environment, int _destination );
+void d32b_sys_call(Environment *_environment, int _destination);
 
-void d32b_timer_set_status_on( Environment * _environment, char * _timer );
-void d32b_timer_set_status_off( Environment * _environment, char * _timer );
-void d32b_timer_set_counter( Environment * _environment, char * _timer, char * _counter );
-void d32b_timer_set_init( Environment * _environment, char * _timer, char * _init );
-void d32b_timer_set_address( Environment * _environment, char * _timer, char * _address );
+void d32b_timer_set_status_on(Environment *_environment, char *_timer);
+void d32b_timer_set_status_off(Environment *_environment, char *_timer);
+void d32b_timer_set_counter(Environment *_environment, char *_timer,
+                            char *_counter);
+void d32b_timer_set_init(Environment *_environment, char *_timer, char *_init);
+void d32b_timer_set_address(Environment *_environment, char *_timer,
+                            char *_address);
 
 #endif

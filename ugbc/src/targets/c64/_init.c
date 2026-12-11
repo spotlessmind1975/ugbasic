@@ -180,7 +180,7 @@ void interleaved_instructions(Environment *_environment) {}
 
 int test_target_initialization() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   target_initialization(environment);
   assert(environment->program.startingAddress == 0x080e);
   assert(environment->memoryAreas == NULL);
@@ -194,7 +194,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->ramSize = 512;
   target_initialization(environment);
   assert(environment->program.startingAddress == 0x080e);
@@ -213,7 +213,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->ramSize = 1024;
   target_initialization(environment);
   assert(environment->program.startingAddress == 0x080e);
@@ -231,7 +231,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->ramSize = 2048;
   target_initialization(environment);
   assert(environment->program.startingAddress == 0x080e);
@@ -250,7 +250,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->ramSize = 4096;
   target_initialization(environment);
   assert(environment->program.startingAddress == 0x080e);
@@ -271,7 +271,7 @@ int test_target_initialization() {
 
   /////////////
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);
@@ -287,7 +287,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   environment->ramSize = 512;
@@ -308,7 +308,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   environment->ramSize = 1024;
@@ -328,7 +328,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   environment->ramSize = 2048;
@@ -349,7 +349,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "FREE_STRING") != NULL);
   environment_destroy(environment, 1);
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   environment->ramSize = 4096;

@@ -101,7 +101,7 @@ void interleaved_instructions(Environment *_environment) {}
 
 int test_target_initialization() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   target_initialization(environment);
   assert(environment->program.startingAddress == 0x2800);
   assert(environment->stackSize == 512);
@@ -114,7 +114,7 @@ int test_target_initialization() {
 
   ////////////////////////////////
 
-  environment = environment_create();
+  environment = test_initialize_environment();
   environment->tenLinerRulesEnforced = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);

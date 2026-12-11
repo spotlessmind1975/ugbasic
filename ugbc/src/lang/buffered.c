@@ -235,7 +235,7 @@ void buffered_prepend_output(Environment *_environment) {
 
 int test_buffered_fputs() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   assert(buffered_fputs(environment, NULL, NULL) == 0);
   assert(buffered_fputs(environment, "test", NULL) == 0);
   assert(environment->bufferOutputSize[environment->currentBufferOutput] == 4);
@@ -246,7 +246,7 @@ int test_buffered_fputs() {
 
 int test_buffered_fprintf() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
 
   buffered_fprintf(environment, NULL, NULL);
   buffered_fprintf(environment, NULL, "test%2.2d", 42);
@@ -258,7 +258,7 @@ int test_buffered_fprintf() {
 
 int test_buffered_fwrite() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
 
   assert(buffered_fwrite(environment, NULL, 0, 0, NULL) == 0);
   assert(buffered_fwrite(environment, NULL, 0, 1, NULL) == 0);
@@ -276,7 +276,7 @@ int test_buffered_fwrite() {
 
 int test_buffered_push_output() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   assert(environment->currentBufferOutput == 0);
   buffered_push_output(environment);
   assert(environment->currentBufferOutput == 1);
@@ -287,7 +287,7 @@ int test_buffered_push_output() {
 
 int test_buffered_pop_output() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   assert(environment->currentBufferOutput == 0);
   assert(buffered_fputs(environment, "test", NULL) == 0);
   buffered_push_output(environment);
@@ -306,7 +306,7 @@ int test_buffered_pop_output() {
 
 int test_buffered_output() {
   FILE *file = fopen(tmpnam(NULL), "w+b");
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   buffered_output(environment, NULL);
   assert(buffered_fputs(environment, "test", NULL) == 0);
   buffered_output(environment, file);
@@ -321,7 +321,7 @@ int test_buffered_output() {
 
 int test_buffered_prepend_output() {
 
-  Environment *environment = environment_create();
+  Environment *environment = test_initialize_environment();
   assert(buffered_fputs(environment, "PRIMO", NULL) == 0);
   buffered_push_output(environment);
   assert(buffered_fputs(environment, "SECONDO", NULL) == 0);
