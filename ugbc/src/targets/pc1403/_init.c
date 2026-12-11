@@ -33,7 +33,7 @@
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
 /**
- * @brief Target initialization (`pc1403`) [alfa]
+ * @brief Target initialization (`pc1403`) [incomplete]
  *
  * This function for the `pc1403` (Sharp PC-1403) target
  * configures the compilation environment and hardware parameters

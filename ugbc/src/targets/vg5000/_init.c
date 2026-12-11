@@ -28,89 +28,115 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION 
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_initialization( Environment * _environment ) {
+/**
+ * @brief Target initialization (`vg500`) [incomplete]
+ *
+ * This function for the `vg500` (VG-5000) target
+ * configures the compilation environment and hardware parameters
+ * required to generate executable code for the VG-5000.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ *          which contains the target configuration, stack size,
+ *          expansion bank options, support for "10-liners,"
+ *          variable/address tables, assembly modules, code output
+ *          buffers, and the general state of the compiler.
+ */
 
-   cpu_init( _environment );
+void target_initialization(Environment *_environment) {
 
-    // MEMORY_AREA_DEFINE( MAT_RAM, 0xd000, 0xdff0 );
+  cpu_init(_environment);
 
-    banks_init( _environment );
+  banks_init(_environment);
 
-    variable_import( _environment, "TIMERRUNNING", VT_BYTE, 0 );
-    variable_global( _environment, "TIMERRUNNING" );
-    variable_import( _environment, "TIMERSTATUS", VT_BYTE, 0 );
-    variable_global( _environment, "TIMERSTATUS" );
-    variable_import( _environment, "TIMERCOUNTER", VT_BUFFER, 16 );
-    variable_global( _environment, "TIMERCOUNTER" );
-    variable_import( _environment, "TIMERINIT", VT_BUFFER, 16 );
-    variable_global( _environment, "TIMERINIT" );
-    variable_import( _environment, "TIMERADDRESS", VT_BUFFER, 16 );
-    variable_global( _environment, "TIMERADDRESS" );
+  variable_import(_environment, "TIMERRUNNING", VT_BYTE, 0);
+  variable_global(_environment, "TIMERRUNNING");
+  variable_import(_environment, "TIMERSTATUS", VT_BYTE, 0);
+  variable_global(_environment, "TIMERSTATUS");
+  variable_import(_environment, "TIMERCOUNTER", VT_BUFFER, 16);
+  variable_global(_environment, "TIMERCOUNTER");
+  variable_import(_environment, "TIMERINIT", VT_BUFFER, 16);
+  variable_global(_environment, "TIMERINIT");
+  variable_import(_environment, "TIMERADDRESS", VT_BUFFER, 16);
+  variable_global(_environment, "TIMERADDRESS");
 
-    variable_import( _environment, "USING", VT_BYTE, 0 );
+  variable_import(_environment, "USING", VT_BYTE, 0);
 
-    variable_import( _environment, "COPYOFCOLORMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFCOLORMAPADDRESS" );
-    variable_import( _environment, "COPYOFTEXTADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFTEXTADDRESS" );    
-    variable_import( _environment, "COPYOFTILESADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFTILESADDRESS" );    
+  variable_import(_environment, "COPYOFCOLORMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFCOLORMAPADDRESS");
+  variable_import(_environment, "COPYOFTEXTADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFTEXTADDRESS");
+  variable_import(_environment, "COPYOFTILESADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFTILESADDRESS");
 
-    variable_import( _environment, "ISRSVC2", VT_BUFFER, 3 );
-    variable_global( _environment, "ISRSVC2" );
+  variable_import(_environment, "ISRSVC2", VT_BUFFER, 3);
+  variable_global(_environment, "ISRSVC2");
 
-    variable_import( _environment, "DATAPTR", VT_ADDRESS, 0 );
-    variable_global( _environment, "DATAPTR" );
+  variable_import(_environment, "DATAPTR", VT_ADDRESS, 0);
+  variable_global(_environment, "DATAPTR");
 
-    variable_import( _environment, "BANKSHADOW", VT_BYTE, 0 );
+  variable_import(_environment, "BANKSHADOW", VT_BYTE, 0);
 
-    for( int i=0; i<MAX_RESIDENT_SHAREDS; ++i ) {
-        if ( _environment->maxExpansionBankSize[i] ) {
-            
-            char variableName[MAX_TEMPORARY_STORAGE];
+  for (int i = 0; i < MAX_RESIDENT_SHAREDS; ++i) {
+    if (_environment->maxExpansionBankSize[i]) {
 
-            sprintf( variableName, "BANKWINDOW%2.2x", i);
-            variable_import( _environment, variableName, VT_BUFFER, _environment->maxExpansionBankSize[i] );
-            variable_global( _environment, variableName );
+      char variableName[MAX_TEMPORARY_STORAGE];
 
-            sprintf( variableName, "BANKWINDOWID%2.2x", i);
-            variable_import( _environment, variableName, VT_WORD, 0xffff );
-            variable_global( _environment, variableName );
-        }
-    } 
-    
-    outhead0("ORG $4A0A");
-    outhead0("CODESTART:")
-    
-    outline0("CALL PROTOTHREADINIT" );
+      sprintf(variableName, "BANKWINDOW%2.2x", i);
+      variable_import(_environment, variableName, VT_BUFFER,
+                      _environment->maxExpansionBankSize[i]);
+      variable_global(_environment, variableName);
 
-    deploy_deferred( startup, src_hw_vg5000_startup_asm);
-
-    outline0("CALL VG5000STARTUP" );
-
-    if ( _environment->tenLinerRulesEnforced ) {
-        shell_injection( _environment );
-        cpu_call( _environment, "VARINIT" );
+      sprintf(variableName, "BANKWINDOWID%2.2x", i);
+      variable_import(_environment, variableName, VT_WORD, 0xffff);
+      variable_global(_environment, variableName);
     }
+  }
 
-    setup_text_variables( _environment );
+  outhead0("ORG $4A0A");
+  outhead0("CODESTART:");
 
-    ef9345_initialization( _environment );
+  outline0("CALL PROTOTHREADINIT");
 
+  deploy_deferred(startup, src_hw_vg5000_startup_asm);
+
+  outline0("CALL VG5000STARTUP");
+
+  if (_environment->tenLinerRulesEnforced) {
+    shell_injection(_environment);
+    cpu_call(_environment, "VARINIT");
+  }
+
+  setup_text_variables(_environment);
+
+  ef9345_initialization(_environment);
 }
 
-void interleaved_instructions( Environment * _environment ) {
+void interleaved_instructions(Environment *_environment) {}
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_initialization() {
+
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  environment_destroy(environment, 1);
 }
+
+#endif
