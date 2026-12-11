@@ -41,7 +41,7 @@
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
 /**
- * @brief  Target initialization (`c16`)
+ * @brief Target initialization (`c16`)
  *
  * The function for the `c16` (Commodore 16) target configures the compilation
  * environment and the target hardware for generating executable code for the
