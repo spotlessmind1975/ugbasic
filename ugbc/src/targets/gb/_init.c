@@ -33,7 +33,7 @@
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
 /**
- * @brief  Target initialization (`gb`)
+ * @brief Target initialization (`gb`)
  *
  * This function for the `gb` (Nintendo Game Boy) target configures the
  * compilation environment and reference parameters required to generate
