@@ -58,23 +58,6 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
  *          expansion bank options, support for "10-liners,"
  *          variable/address tables, assembly modules, code output
  *          buffers, and the general state of the compiler.
-
-### Expected behavior
-
-
-### Implementation notes and considerations
-
-* **Conditional presence of the SN76489 cartridge:** Initialization of the
-**SN76489** chip depends on the presence of the dedicated sound expansion
-cartridge, whereas the **EF936X** chipset is an integral part of the target's
-video configuration.
-* **6809 stack and expansion banks:** The stack size and the configuration of
-expansion banks must remain consistent with the system's memory map and startup
-routines.
-* **Sequence of startup, variables, and 10-liner runtime:** The reinitialization
-of variables—performed after the generation of the *10-liner* runtime—must take
-place without altering the stack, the configured expansion banks, or the initial
-states of the `EF936X` and `SN76489`.
  */
 void target_initialization(Environment *_environment) {
 
