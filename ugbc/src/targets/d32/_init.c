@@ -35,7 +35,7 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 /**
  * @brief Target initialization (`d32`)
  *
- * This function for the `d32` (Dragon 32) target configures the
+ * This function for the `d32` (Dragon 32 with 6809) target configures the
  * compilation environment and the target hardware to generate executable
  * code for the Dragon 32 system, preparing the CPU, variables and symbols,
  * assembly modules, video chip, and dedicated runtime. Enables and
