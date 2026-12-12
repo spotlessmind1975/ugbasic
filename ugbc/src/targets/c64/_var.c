@@ -1182,4 +1182,6 @@ void variable_cleanup(Environment *_environment) {
                                              ? DSTRING_DEFAULT_SPACE
                                              : _environment->dstring.space);
   }
+
+  buffered_prepend_output(_environment);
 }
