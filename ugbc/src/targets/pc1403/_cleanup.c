@@ -29,43 +29,55 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-void target_prepare_finalization( Environment * _environment ) {
+void target_prepare_finalization(Environment *_environment) {}
 
+/**
+ * @brief Target finalization (`pc1403`) [incomplete]
+ *
+ * This function concludes the assembly code generation phase for the
+ * Sharp PC1403 target (`pc1403`).
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+void target_finalization(Environment *_environment) {}
+
+void target_analysis(Environment *_environment) {}
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_finalization() {
+
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  target_finalization(environment);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  environment->vestigialConfig.palettePreserve = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  target_finalization(environment);
+  environment_destroy(environment, 1);
 }
 
-void target_finalization( Environment * _environment ) {
-
-    // // tms9918_finalization( _environment );
-    // ay8910_finalization( _environment );
-
-    // outhead0("section data_user");
-    // outhead0("LASTVAR: db $00");
-    // outhead0("section code_user");
-
-    // if ( ! _environment->anyProtothread ) {
-    //     outhead0("PROTOTHREADINIT:" );
-    //     outline0("RET");
-    // }
-
-    // outhead0("VARINIT2:");
-    // outline0("LD HL, CODEEND");
-    // outline0("LD DE, $C000");
-    // outline0("LD BC, LASTVAR - $C000" );
-    // outline0("LDIR" );
-    // outline0("RET");
-    // outhead0("CODEEND:");
-
-}
-
-void target_analysis( Environment * _environment ) {
-    
-}
+#endif
