@@ -138,7 +138,7 @@ void environment_parse_command_line(Environment *_environment, int _argc,
 
   while ((opt = getopt(
               _argc, _argv,
-              "@1aA:b:B:c:C:dD:Ee:Ffg:G:Ii:l:L:o:O:p:P:q:rR:st:T:VvWw:X:y")) !=
+              "@1A:b:B:c:C:dD:Ee:Ffg:G:Ii:l:L:o:O:p:P:q:rR:st:T:VvWw:X:y")) !=
          -1) {
     switch (opt) {
     case 'y':
@@ -146,15 +146,6 @@ void environment_parse_command_line(Environment *_environment, int _argc,
       break;
     case '@':
       show_troubleshooting_and_exit(_environment, _argc, _argv);
-    case 'a':
-      if (!_environment->listingFileName) {
-        char listingFileName[MAX_TEMPORARY_STORAGE];
-        sprintf(listingFileName, "%s.lst",
-                get_temporary_filename(_environment));
-        _environment->listingFileName = strdup(listingFileName);
-      }
-      _environment->analysis = 1;
-      break;
     case 'c':
       _environment->configurationFileName = strdup(optarg);
       break;
@@ -703,13 +694,6 @@ int test_environment_parse_command_line() {
   environment_parse_command_line(environment, argc1, argv1);
   assert(yydebug == 1);
   yydebug = 0;
-  environment_destroy(environment, 1);
-
-  environment = environment_create();
-  argv1[1] = strdup("-a");
-  environment_parse_command_line(environment, argc1, argv1);
-  assert(environment->listingFileName != NULL);
-  assert(environment->analysis == 1);
   environment_destroy(environment, 1);
 
   environment = environment_create();

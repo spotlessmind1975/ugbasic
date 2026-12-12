@@ -77,7 +77,6 @@ int yyerror(Environment *_ignored, const char *_message);
 int yywarning(Environment *_ignored, const char *_message);
 
 void shell_injection(Environment *_environment);
-void target_analysis(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
 void begin_build(Environment *_environment);
 void target_linkage(Environment *_environment);

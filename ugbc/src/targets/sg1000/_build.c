@@ -29,148 +29,142 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_linkage( Environment * _environment ) {
+void target_linkage(Environment *_environment) {
 
-    char commandLine[8*MAX_TEMPORARY_STORAGE];
-    char executableName[MAX_TEMPORARY_STORAGE];
-    char binaryName[MAX_TEMPORARY_STORAGE];
-    char listingFileName[MAX_TEMPORARY_STORAGE];
+  char commandLine[8 * MAX_TEMPORARY_STORAGE];
+  char executableName[MAX_TEMPORARY_STORAGE];
+  char binaryName[MAX_TEMPORARY_STORAGE];
+  char listingFileName[MAX_TEMPORARY_STORAGE];
 
-    BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_ROM)
+  BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_ROM)
 
-    BUILD_SAFE_REMOVE( _environment, _environment->exeFileName );
+  BUILD_SAFE_REMOVE(_environment, _environment->exeFileName);
 
-    BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_Z80ASM( _environment, executableName );
+  BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_Z80ASM(_environment, executableName);
 
-    BUILD_TOOLCHAIN_Z88DK_GET_LISTING_FILE( _environment, listingFileName );
+  BUILD_TOOLCHAIN_Z88DK_GET_LISTING_FILE(_environment, listingFileName);
 
-    BUILD_TOOLCHAIN_Z88DK_EXEC( _environment, "sc3000", executableName, listingFileName, "z80" );
+  BUILD_TOOLCHAIN_Z88DK_EXEC(_environment, "sc3000", executableName,
+                             listingFileName, "z80");
 
-    char * p;
+  char *p;
 
-    if ( _environment->listingFileName ) {
-        strcopy( binaryName, _environment->asmFileName );
-        p = strstr( binaryName, ".asm" );
-        if ( p ) {
-            *(p+1) = 'l';
-            *(p+2) = 'i';
-            *(p+3) = 's';
-            *(p+4) = 0;
-        }
-        TRACE2( "  renaming %s to %s", binaryName, _environment->listingFileName );
-        BUILD_SAFE_MOVE( _environment, binaryName, _environment->listingFileName );
+  if (_environment->listingFileName) {
+    strcopy(binaryName, _environment->asmFileName);
+    p = strstr(binaryName, ".asm");
+    if (p) {
+      *(p + 1) = 'l';
+      *(p + 2) = 'i';
+      *(p + 3) = 's';
+      *(p + 4) = 0;
     }
+    TRACE2("  renaming %s to %s", binaryName, _environment->listingFileName);
+    BUILD_SAFE_MOVE(_environment, binaryName, _environment->listingFileName);
+  }
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *(p+1) = 'o';
-        *(p+2) = 0;
-    }
-    remove(binaryName);
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *(p + 1) = 'o';
+    *(p + 2) = 0;
+  }
+  remove(binaryName);
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *p = 0;
-        --p;
-        strcat( p, "_code_user.bin");
-    }
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *p = 0;
+    --p;
+    strcat(p, "_code_user.bin");
+  }
 
-    FILE * binaryFile = fopen( binaryName, "rb" );
-    fseek( binaryFile, 0, SEEK_END );
-    long size = ftell( binaryFile );
-    fseek( binaryFile, 0, SEEK_SET );
-    char * part = malloc( size );
-    (void)!fread( part, size, 1, binaryFile );
-    fclose( binaryFile );
+  FILE *binaryFile = fopen(binaryName, "rb");
+  fseek(binaryFile, 0, SEEK_END);
+  long size = ftell(binaryFile);
+  fseek(binaryFile, 0, SEEK_SET);
+  char *part = malloc(size);
+  (void)!fread(part, size, 1, binaryFile);
+  fclose(binaryFile);
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *p = 0;
-        --p;
-        strcat( p, ".bin");
-    }
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *p = 0;
+    --p;
+    strcat(p, ".bin");
+  }
 
-    binaryFile = fopen( binaryName, "wb" );
-    fwrite( part, size, 1, binaryFile );
-    fclose( binaryFile );
+  binaryFile = fopen(binaryName, "wb");
+  fwrite(part, size, 1, binaryFile);
+  fclose(binaryFile);
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *p = 0;
-        --p;
-        strcat( p, "_data_user.bin");
-    }
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *p = 0;
+    --p;
+    strcat(p, "_data_user.bin");
+  }
 
-    binaryFile = fopen( binaryName, "rb" );
-    fseek( binaryFile, 0, SEEK_END );
-    size = ftell( binaryFile );
-    fseek( binaryFile, 0, SEEK_SET );
-    part = malloc( size );
-    (void)!fread( part, size, 1, binaryFile );
-    fclose( binaryFile );
+  binaryFile = fopen(binaryName, "rb");
+  fseek(binaryFile, 0, SEEK_END);
+  size = ftell(binaryFile);
+  fseek(binaryFile, 0, SEEK_SET);
+  part = malloc(size);
+  (void)!fread(part, size, 1, binaryFile);
+  fclose(binaryFile);
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *p = 0;
-        --p;
-        strcat( p, ".bin");
-    }
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *p = 0;
+    --p;
+    strcat(p, ".bin");
+  }
 
-    binaryFile = fopen( binaryName, "a+b" );
-    fwrite( part, size, 1, binaryFile );
-    fclose( binaryFile );
+  binaryFile = fopen(binaryName, "a+b");
+  fwrite(part, size, 1, binaryFile);
+  fclose(binaryFile);
 
-    BUILD_SAFE_MOVE( _environment, binaryName, _environment->exeFileName );
+  BUILD_SAFE_MOVE(_environment, binaryName, _environment->exeFileName);
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        strcat( p, "_data_user.bin");
-    }
-    remove(binaryName);
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    strcat(p, "_data_user.bin");
+  }
+  remove(binaryName);
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        strcat( p, "_code_user.bin");
-    }
-    remove(binaryName);
-
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    strcat(p, "_code_user.bin");
+  }
+  remove(binaryName);
 }
 
+void target_cleanup(Environment *_environment) {
 
-void target_cleanup( Environment * _environment ) {
+  if (_environment->exeFileName) {
+    char binFileName[MAX_TEMPORARY_STORAGE];
 
-    if ( _environment->exeFileName ) {
-        char binFileName[MAX_TEMPORARY_STORAGE];
+    strcopy(binFileName, _environment->exeFileName);
+    char *p = strrchr(binFileName, '.');
+    memcpy(p, ".bin", 4);
 
-        strcopy( binFileName, _environment->exeFileName );
-        char * p = strrchr( binFileName, '.' );
-        memcpy( p, ".bin", 4 );
-
-        remove( _environment->configurationFileName );
-        remove( binFileName );
-        remove( _environment->asmFileName );
-
-        if ( _environment->analysis && _environment->listingFileName ) {
-            target_analysis( _environment );
-        }
-    }
-
+    remove(_environment->configurationFileName);
+    remove(binFileName);
+    remove(_environment->asmFileName);
+  }
 }

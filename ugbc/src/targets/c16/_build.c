@@ -29,70 +29,62 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_linkage( Environment * _environment ) {
+void target_linkage(Environment *_environment) {
 
-    char commandLine[8*MAX_TEMPORARY_STORAGE];
-    char executableName[MAX_TEMPORARY_STORAGE];
-    char listingFileName[MAX_TEMPORARY_STORAGE];
+  char commandLine[8 * MAX_TEMPORARY_STORAGE];
+  char executableName[MAX_TEMPORARY_STORAGE];
+  char listingFileName[MAX_TEMPORARY_STORAGE];
 
-    BUILD_SAFE_REMOVE( _environment, _environment->exeFileName );
+  BUILD_SAFE_REMOVE(_environment, _environment->exeFileName);
 
-    BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_PRG)
+  BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_PRG)
 
-    BUILD_TOOLCHAIN_CC65_GET_EXECUTABLE( _environment, executableName );
+  BUILD_TOOLCHAIN_CC65_GET_EXECUTABLE(_environment, executableName);
 
-    BUILD_TOOLCHAIN_CC65_GET_LISTING_FILE( _environment, listingFileName );
+  BUILD_TOOLCHAIN_CC65_GET_LISTING_FILE(_environment, listingFileName);
 
-    BUILD_TOOLCHAIN_CC65_EXEC( _environment, "c16", executableName, listingFileName, "-u __EXEHDR__" );
+  BUILD_TOOLCHAIN_CC65_EXEC(_environment, "c16", executableName,
+                            listingFileName, "-u __EXEHDR__");
 
-     if ( _environment->listingFileName ) {
+  if (_environment->listingFileName) {
 
-        if ( _environment->profileFileName && _environment->profileCycles ) {
-            if ( _environment->executerFileName ) {
-                sprintf(executableName, "%s", _environment->executerFileName );
-            } else if( access( "run6502.exe", F_OK ) == 0 ) {
-                sprintf(executableName, "%s", "run6502.exe" );
-            } else {
-                sprintf(executableName, "%s", "run6502" );
-            }
+    if (_environment->profileFileName && _environment->profileCycles) {
+      if (_environment->executerFileName) {
+        sprintf(executableName, "%s", _environment->executerFileName);
+      } else if (access("run6502.exe", F_OK) == 0) {
+        sprintf(executableName, "%s", "run6502.exe");
+      } else {
+        sprintf(executableName, "%s", "run6502");
+      }
 
-            sprintf( commandLine, "\"%s\" -X 0000 -R 100d -l 0fff \"%s\" -u \"%s\" -p \"%s\" %d",
-                executableName,
-                _environment->exeFileName,
-                _environment->listingFileName,
-                _environment->profileFileName,
-                _environment->profileCycles ? _environment->profileCycles : 1000000
-                );
+      sprintf(commandLine,
+              "\"%s\" -X 0000 -R 100d -l 0fff \"%s\" -u \"%s\" -p \"%s\" %d",
+              executableName, _environment->exeFileName,
+              _environment->listingFileName, _environment->profileFileName,
+              _environment->profileCycles ? _environment->profileCycles
+                                          : 1000000);
 
-            if ( system_call( _environment,  commandLine ) ) {
-                printf("The profiling of assembly program failed.\n\n");
-                return;
-            }; 
-
-        }
-    
+      if (system_call(_environment, commandLine)) {
+        printf("The profiling of assembly program failed.\n\n");
+        return;
+      };
     }
-   
+  }
 }
 
-void target_cleanup( Environment * _environment ) {
+void target_cleanup(Environment *_environment) {
 
-    remove( _environment->configurationFileName );
-    remove( _environment->asmFileName );
-
-    if ( _environment->analysis && _environment->listingFileName ) {
-        target_analysis( _environment );
-    }
-
+  remove(_environment->configurationFileName);
+  remove(_environment->asmFileName);
 }

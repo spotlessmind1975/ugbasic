@@ -29,47 +29,42 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_linkage( Environment * _environment ) {
+void target_linkage(Environment *_environment) {
 
-    char commandLine[8*MAX_TEMPORARY_STORAGE];
-    char executableName[MAX_TEMPORARY_STORAGE];
-    char binaryName[MAX_TEMPORARY_STORAGE];
-    char listingFileName[MAX_TEMPORARY_STORAGE];
-    
-    BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_COM)
+  char commandLine[8 * MAX_TEMPORARY_STORAGE];
+  char executableName[MAX_TEMPORARY_STORAGE];
+  char binaryName[MAX_TEMPORARY_STORAGE];
+  char listingFileName[MAX_TEMPORARY_STORAGE];
 
-    BUILD_SAFE_REMOVE( _environment, _environment->exeFileName );
+  BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_COM)
 
-    BUILD_TOOLCHAIN_NASM_GET_LISTING_FILE( _environment, listingFileName );
-    
-    BUILD_TOOLCHAIN_NASM_GET_EXECUTABLE( _environment, executableName );
+  BUILD_SAFE_REMOVE(_environment, _environment->exeFileName);
 
-    BUILD_TOOLCHAIN_NASM_EXEC( _environment, "pccga", executableName, listingFileName, "z80" );
+  BUILD_TOOLCHAIN_NASM_GET_LISTING_FILE(_environment, listingFileName);
 
+  BUILD_TOOLCHAIN_NASM_GET_EXECUTABLE(_environment, executableName);
+
+  BUILD_TOOLCHAIN_NASM_EXEC(_environment, "pccga", executableName,
+                            listingFileName, "z80");
 }
 
-void target_cleanup( Environment * _environment ) {
+void target_cleanup(Environment *_environment) {
 
-    if ( _environment->exeFileName ) {
-        char binFileName[MAX_TEMPORARY_STORAGE];
+  if (_environment->exeFileName) {
+    char binFileName[MAX_TEMPORARY_STORAGE];
 
-        remove( _environment->configurationFileName );
-        remove( _environment->asmFileName );
-
-        if ( _environment->analysis && _environment->listingFileName ) {
-            target_analysis( _environment );
-        }
-    }
-
+    remove(_environment->configurationFileName);
+    remove(_environment->asmFileName);
+  }
 }

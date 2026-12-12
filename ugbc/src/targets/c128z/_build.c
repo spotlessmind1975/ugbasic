@@ -29,75 +29,69 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_linkage( Environment * _environment ) {
+void target_linkage(Environment *_environment) {
 
-    char commandLine[8*MAX_TEMPORARY_STORAGE];
-    char executableName[MAX_TEMPORARY_STORAGE];
-    char binaryName[MAX_TEMPORARY_STORAGE];
-    char diskName[MAX_TEMPORARY_STORAGE];
-    char listingFileName[MAX_TEMPORARY_STORAGE];
-    char binaryName2[MAX_TEMPORARY_STORAGE];
-    
-    BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_PRG)
+  char commandLine[8 * MAX_TEMPORARY_STORAGE];
+  char executableName[MAX_TEMPORARY_STORAGE];
+  char binaryName[MAX_TEMPORARY_STORAGE];
+  char diskName[MAX_TEMPORARY_STORAGE];
+  char listingFileName[MAX_TEMPORARY_STORAGE];
+  char binaryName2[MAX_TEMPORARY_STORAGE];
 
-    BUILD_SAFE_REMOVE( _environment, _environment->exeFileName );
+  BUILD_CHECK_FILETYPE(_environment, OUTPUT_FILE_TYPE_PRG)
 
-    BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_Z80ASM( _environment, executableName );
+  BUILD_SAFE_REMOVE(_environment, _environment->exeFileName);
 
-    BUILD_TOOLCHAIN_Z88DK_GET_LISTING_FILE( _environment, listingFileName );
+  BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_Z80ASM(_environment, executableName);
 
-    BUILD_TOOLCHAIN_Z88DK_EXEC( _environment, "c128", executableName, listingFileName, "z80" );
+  BUILD_TOOLCHAIN_Z88DK_GET_LISTING_FILE(_environment, listingFileName);
 
-    char * p;
+  BUILD_TOOLCHAIN_Z88DK_EXEC(_environment, "c128", executableName,
+                             listingFileName, "z80");
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *(p+1) = 'b';
-        *(p+2) = 'i';
-        *(p+3) = 'n';
-        *(p+4) = 0;
-    }
-    TRACE2( "  renaming %s to %s", binaryName, _environment->exeFileName );
-    BUILD_SAFE_MOVE( _environment,  binaryName, _environment->exeFileName );
+  char *p;
 
-    strcopy( binaryName, _environment->asmFileName );
-    p = strstr( binaryName, ".asm" );
-    if ( p ) {
-        *(p+1) = 'o';
-        *(p+2) = 0;
-    }
-    system_remove_safe( _environment, binaryName );
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *(p + 1) = 'b';
+    *(p + 2) = 'i';
+    *(p + 3) = 'n';
+    *(p + 4) = 0;
+  }
+  TRACE2("  renaming %s to %s", binaryName, _environment->exeFileName);
+  BUILD_SAFE_MOVE(_environment, binaryName, _environment->exeFileName);
 
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    *(p + 1) = 'o';
+    *(p + 2) = 0;
+  }
+  system_remove_safe(_environment, binaryName);
 }
 
-void target_cleanup( Environment * _environment ) {
+void target_cleanup(Environment *_environment) {
 
-    if ( _environment->exeFileName ) {
-        // char binFileName[MAX_TEMPORARY_STORAGE];
+  if (_environment->exeFileName) {
+    // char binFileName[MAX_TEMPORARY_STORAGE];
 
-        // strcopy( binFileName, _environment->exeFileName );
-        // char * p = strrchr( binFileName, '.' );
-        // memcpy( p, ".bin", 4 );
+    // strcopy( binFileName, _environment->exeFileName );
+    // char * p = strrchr( binFileName, '.' );
+    // memcpy( p, ".bin", 4 );
 
-        // remove( binFileName );
-        // remove( _environment->asmFileName );
-
-        if ( _environment->analysis && _environment->listingFileName ) {
-            target_analysis( _environment );
-        }
-
-    }
-
+    // remove( binFileName );
+    // remove( _environment->asmFileName );
+  }
 }
