@@ -1,0 +1,73 @@
+name: C/C++ CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:        
+        submodules: 'true'
+    - name: make
+      run: make target=atari clean compiler
+    - name: make
+      run: make target=atarixl clean compiler
+    - name: make
+      run: make target=c128 clean compiler
+    - name: make
+      run: make target=c128z clean compiler
+    - name: make
+      run: make target=c16 clean compiler
+    - name: make
+      run: make target=c64 clean compiler
+    - name: make
+      run: make target=c64reu clean compiler
+    - name: make
+      run: make target=coco clean compiler
+    - name: make
+      run: make target=cocob clean compiler
+    - name: make
+      run: make target=coco3 clean compiler
+    - name: make
+      run: make target=coco3b clean compiler
+    - name: make
+      run: make target=coleco clean compiler
+    - name: make
+      run: make target=cpc clean compiler
+    - name: make
+      run: make target=d32 clean compiler
+    - name: make
+      run: make target=d32b clean compiler
+    - name: make
+      run: make target=d64 clean compiler
+    - name: make
+      run: make target=d64b clean compiler
+    - name: make
+      run: make target=gb clean compiler
+    - name: make
+      run: make target=mo5 clean compiler
+    - name: make
+      run: make target=msx1 clean compiler
+    - name: make
+      run: make target=pc128op clean compiler
+    - name: make
+      run: make target=pccga clean compiler
+    - name: make
+      run: make target=plus4 clean compiler
+    - name: make
+      run: make target=sc3000 clean compiler
+    - name: make
+      run: make target=sg1000 clean compiler
+    - name: make
+      run: make target=to8 clean compiler
+    - name: make
+      run: make target=vic20 clean compiler
+    - name: make
+      run: make target=zx clean compiler
