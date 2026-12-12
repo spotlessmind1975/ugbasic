@@ -11365,6 +11365,16 @@ char * test_get_asm_file( Environment * _environment ) {
 
 }
 
+void test_asm_file( char * _filename, char * _content ) {
+
+    FILE * fh = fopen( _filename, "wt" );
+    fputs("NOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\nNOP\n", fh);
+    fputs(_content, fh);
+    fputs("\n", fh);
+    fclose(fh);
+
+}
+
 void welcome( ) {
 
     printf("ugBASIC Compiler TESTER\n");

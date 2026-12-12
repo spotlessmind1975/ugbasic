@@ -37,6 +37,7 @@ Environment *test_source_file(char *_source);
 Environment *test_initialize_environment();
 char *test_get_asm_file(Environment *_environment);
 char *test_get_output_buffer(Environment *_environment);
+void test_asm_file(char *_filename, char *_content);
 
 int suite_utils();
 int suite_embed_utils();

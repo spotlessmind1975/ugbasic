@@ -208,8 +208,6 @@ void end_compilation(Environment *_environment) {
     }
   }
 
-  target_prepare_finalization(_environment);
-
   bank_cleanup(_environment);
   every_cleanup(_environment);
 
@@ -281,6 +279,7 @@ int test_end_compilation() {
 
 int test_target_initialization();
 int test_target_finalization();
+int test_target_peephole_optimizer();
 
 int suite_compiler() {
 
@@ -293,8 +292,11 @@ int suite_compiler() {
   // target_initialization
   test_target_initialization();
 
-  // test_target_finalization
+  // target_finalization
   test_target_finalization();
+
+  // target_peephole_optimizer
+  test_target_peephole_optimizer();
 }
 
 #endif

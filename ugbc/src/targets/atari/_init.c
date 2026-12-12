@@ -152,7 +152,7 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
   assert(environment->configurationFileName != NULL);
   assert(environment->configurationFile != NULL);
-  obtained = test_get_output_buffer(environment);
+  char *obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, "MATHPTR0 = $84") == NULL);
   assert(strstr(obtained, "ATARISTARTUP:") == NULL);
   assert(strstr(obtained, "JSR ATARISTARTUP") != NULL);
