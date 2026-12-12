@@ -280,6 +280,7 @@ int test_end_compilation() {
 }
 
 int test_target_initialization();
+int test_target_finalization();
 
 int suite_compiler() {
 
@@ -291,6 +292,9 @@ int suite_compiler() {
 
   // target_initialization
   test_target_initialization();
+
+  // test_target_finalization
+  test_target_finalization();
 }
 
 #endif

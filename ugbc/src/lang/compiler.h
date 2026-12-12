@@ -65,6 +65,7 @@ void buffered_push_output(Environment *_environment);
 
 void begin_compilation(Environment *_environment);
 void end_compilation(Environment *_environment);
+void target_finalization(Environment *_environment);
 void target_initialization(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
@@ -77,7 +78,6 @@ int yywarning(Environment *_ignored, const char *_message);
 
 void shell_injection(Environment *_environment);
 void target_prepare_finalization(Environment *_environment);
-void target_finalization(Environment *_environment);
 void target_analysis(Environment *_environment);
 void target_deep_analyzer(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);

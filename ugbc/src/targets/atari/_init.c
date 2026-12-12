@@ -139,16 +139,12 @@ void interleaved_instructions(Environment *_environment) {}
 int test_target_initialization() {
 
   Environment *environment = test_initialize_environment();
-  onment();
   target_initialization(environment);
-
   assert(environment->program.startingAddress == 0x2000);
   assert(environment->memoryAreas == NULL);
-
   assert(environment->audioConfig.async == 1);
   assert(environment->audioConfig.target == ADN_POKEY);
   assert(environment->variables != NULL);
-
   assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
   assert(variable_find(environment->variables, "COLORMAPADDRESS")->value ==
          0x0000);
@@ -156,36 +152,24 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
   assert(environment->configurationFileName != NULL);
   assert(environment->configurationFile != NULL);
-
-  FILE *output = tmpfile();
-  buffered_output(environment, output);
-  int expectedSize = ftell(output);
-  char *expected = malloc(expectedSize);
-  rewind(output);
-  (void)!fread(expected, 1, expectedSize, output);
-  fclose(output);
-
-  assert(strstr(expected, "MATHPTR0 = $84") == NULL);
-  assert(strstr(expected, "ATARISTARTUP:") == NULL);
-  assert(strstr(expected, "JSR ATARISTARTUP") != NULL);
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, "MATHPTR0 = $84") == NULL);
+  assert(strstr(obtained, "ATARISTARTUP:") == NULL);
+  assert(strstr(obtained, "JSR ATARISTARTUP") != NULL);
   environment_destroy(environment, 1);
 
   /////////////////////////////
 
   environment = test_initialize_environment();
-  onment();
   environment->tenLinerRulesEnforced = 1;
   environment->vestigialConfig.palettePreserve = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);
-
   assert(environment->program.startingAddress == 0x2000);
   assert(environment->memoryAreas == NULL);
-
   assert(environment->audioConfig.async == 1);
   assert(environment->audioConfig.target == ADN_POKEY);
   assert(environment->variables != NULL);
-
   assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
   assert(variable_find(environment->variables, "COLORMAPADDRESS")->value ==
          0x0000);
@@ -193,18 +177,10 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
   assert(environment->configurationFileName != NULL);
   assert(environment->configurationFile != NULL);
-
-  output = tmpfile();
-  buffered_output(environment, output);
-  expectedSize = ftell(output);
-  expected = malloc(expectedSize);
-  rewind(output);
-  (void)!fread(expected, 1, expectedSize, output);
-  fclose(output);
-
-  assert(strstr(expected, "MATHPTR0 = $84") == NULL);
-  assert(strstr(expected, "ATARISTARTUP:") == NULL);
-  assert(strstr(expected, "JSR ATARISTARTUP") != NULL);
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, "MATHPTR0 = $84") == NULL);
+  assert(strstr(obtained, "ATARISTARTUP:") == NULL);
+  assert(strstr(obtained, "JSR ATARISTARTUP") != NULL);
   environment_destroy(environment, 1);
 }
 
@@ -216,18 +192,14 @@ int test_target_initialization() {
 
   Environment *environment = test_initialize_environment();
   target_initialization(environment);
-  environment_destroy(environment, 1);
-
   assert(environment->program.startingAddress == 0x2000);
   assert(environment->memoryAreas != NULL);
   assert(environment->memoryAreas->type == MAT_RAM);
   assert(environment->memoryAreas->start == 0xd800);
   assert(environment->memoryAreas->end == 0xfff0);
-
   assert(environment->audioConfig.async == 1);
   assert(environment->audioConfig.target == ADN_POKEY);
   assert(environment->variables != NULL);
-
   assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
   assert(variable_find(environment->variables, "COLORMAPADDRESS")->value ==
          0x0000);
@@ -235,38 +207,26 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
   assert(environment->configurationFileName != NULL);
   assert(environment->configurationFile != NULL);
-
-  FILE *output = tmpfile();
-  buffered_output(environment, output);
-  int expectedSize = ftell(output);
-  char *expected = malloc(expectedSize);
-  rewind(output);
-  (void)!fread(expected, 1, expectedSize, output);
-  fclose(output);
-
-  assert(strstr(expected, "MATHPTR0 = $84") == NULL);
-  assert(strstr(expected, "ATARISTARTUP:") == NULL);
-  assert(strstr(expected, "JSR ATARISTARTUP") != NULL);
+  char *obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, "MATHPTR0 = $84") == NULL);
+  assert(strstr(obtained, "ATARISTARTUP:") == NULL);
+  assert(strstr(obtained, "JSR ATARISTARTUP") != NULL);
 
   /////////////////////////////
 
   environment = test_initialize_environment();
-  onment();
   environment->tenLinerRulesEnforced = 1;
   environment->vestigialConfig.palettePreserve = 1;
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);
-
   assert(environment->program.startingAddress == 0x2000);
   assert(environment->memoryAreas != NULL);
   assert(environment->memoryAreas->type == MAT_RAM);
   assert(environment->memoryAreas->start == 0xd800);
   assert(environment->memoryAreas->end == 0xfff0);
-
   assert(environment->audioConfig.async == 1);
   assert(environment->audioConfig.target == ADN_POKEY);
   assert(environment->variables != NULL);
-
   assert(variable_find(environment->variables, "COLORMAPADDRESS") != NULL);
   assert(variable_find(environment->variables, "COLORMAPADDRESS")->value ==
          0x0000);
@@ -274,18 +234,10 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
   assert(environment->configurationFileName != NULL);
   assert(environment->configurationFile != NULL);
-
-  output = tmpfile();
-  buffered_output(environment, output);
-  expectedSize = ftell(output);
-  expected = malloc(expectedSize);
-  rewind(output);
-  (void)!fread(expected, 1, expectedSize, output);
-  fclose(output);
-
-  assert(strstr(expected, "MATHPTR0 = $84") == NULL);
-  assert(strstr(expected, "ATARISTARTUP:") == NULL);
-  assert(strstr(expected, "JSR ATARISTARTUP") != NULL);
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, "MATHPTR0 = $84") == NULL);
+  assert(strstr(obtained, "ATARISTARTUP:") == NULL);
+  assert(strstr(obtained, "JSR ATARISTARTUP") != NULL);
   environment_destroy(environment, 1);
 }
 

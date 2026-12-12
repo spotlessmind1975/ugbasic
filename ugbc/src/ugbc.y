@@ -11330,6 +11330,26 @@ Environment * test_source_file( char * _source ) {
 
 }
 
+char * test_get_output_buffer( Environment * _environment ) {
+
+    while( _environment->currentBufferOutput ) {
+        buffered_prepend_output( _environment );
+    }
+
+    FILE * outputBufferFile = tmpfile();
+    buffered_output(_environment, outputBufferFile );
+    fseek( outputBufferFile, 0, SEEK_END );
+    int size = ftell( outputBufferFile );
+    fseek( outputBufferFile, 0, SEEK_SET );
+    char * outputBuffer = malloc( size + 1 );
+    memset( outputBuffer, 0, size + 1 );
+    (void)!fread( outputBuffer, 1, size, outputBufferFile );
+    fclose( outputBufferFile );
+
+    return outputBuffer;
+
+}
+
 char * test_get_asm_file( Environment * _environment ) {
 
     FILE * producedAsmFile = fopen( _environment->asmFileName, "rt" );
