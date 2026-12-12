@@ -29,35 +29,123 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-void target_prepare_finalization( Environment * _environment ) {
+void target_prepare_finalization(Environment *_environment) {}
 
+/**
+ * @brief Target finalization (`mo5`)
+ *
+ * This function concludes the assembly code generation phase for the
+ * Thomson MO5 target. It receives a pointer to the compilation
+ * context, and finalizes the assembly file in preparation for
+ * the assembly, linking, and binary/executable generation stages
+ * for the Thomson MO5. It Completes or emits the routines, tables,
+ * and hooks associated with the EF936x video controller that remained
+ * open or conditional during the program's compilation. It incorporates
+ * an assembly block containing symbols, constants, and definitions that
+ * are conditional upon the presence of specific features or options
+ * enabled (such as graphics, audio/buzzer support, input handling,
+ * or runtime structures). In this way, the assembler includes or
+ * excludes variables and their associated references based on what the
+ * program actually uses. If the program has used `DATA` statements,
+ * the function emits a small epilogue designed to ensure that the
+ * pointer/read stream correctly reaches the initial data (for example,
+ * by aligning or positioning the label/structure at the start of the
+ * `DATA` block immediately after the main code stream—preventing the
+ * code from accidentally "falling into" the data, and ensuring that
+ * `READ`/`RESTORE` routines locate the exact beginning of the table).
+ *
+ *  @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+void target_finalization(Environment *_environment) {
+
+  ef936x_finalization(_environment);
+
+  deploy(vars2, src_hw_mo5_vars2_asm);
+
+  if (_environment->dataSegment) {
+    outhead0("DATAPREPARATION");
+    outline0("LDD #DATAFIRSTSEGMENT");
+    outline0("STD DATAPTR");
+    outline0("RTS");
+  }
 }
 
-void target_finalization( Environment * _environment ) {
+void target_analysis(Environment *_environment) {}
 
-    ef936x_finalization( _environment );
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
 
-    deploy( vars2, src_hw_mo5_vars2_asm);
+#if defined(_TEST)
 
-    if ( _environment->dataSegment ) {
-        outhead0( "DATAPREPARATION" );
-        outline0( "LDD #DATAFIRSTSEGMENT" );
-        outline0( "STD DATAPTR" );
-        outline0( "RTS" );
-    }
+#include <assert.h>
+#include <stddef.h>
 
+int test_target_finalization() {
+
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  target_finalization(environment);
+  char *expected = "DATAPREPARATION\n"
+                   "\tLDD #DATAFIRSTSEGMENT\n"
+                   "\tSTD DATAPTR\n"
+                   "\tRTS\n";
+  char *obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, expected) == NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  target_initialization(environment);
+  environment->dataSegment = malloc(sizeof(DataSegment));
+  target_finalization(environment);
+  expected = "DATAPREPARATION\n"
+             "\tLDD #DATAFIRSTSEGMENT\n"
+             "\tSTD DATAPTR\n"
+             "\tRTS\n";
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, expected) != NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  environment->vestigialConfig.palettePreserve = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  target_finalization(environment);
+  expected = "DATAPREPARATION\n"
+             "\tLDD #DATAFIRSTSEGMENT\n"
+             "\tSTD DATAPTR\n"
+             "\tRTS\n";
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, expected) == NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  environment->vestigialConfig.palettePreserve = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  environment->dataSegment = malloc(sizeof(DataSegment));
+  target_finalization(environment);
+  expected = "DATAPREPARATION\n"
+             "\tLDD #DATAFIRSTSEGMENT\n"
+             "\tSTD DATAPTR\n"
+             "\tRTS\n";
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, expected) != NULL);
+  environment_destroy(environment, 1);
 }
 
-void target_analysis( Environment * _environment ) {
-    
-}
-
+#endif
