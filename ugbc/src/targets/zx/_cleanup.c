@@ -28,62 +28,106 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include "../../ugbc.h"
 
+void target_prepare_finalization(Environment *_environment) {
+
+  if (_environment->deployed.tiles) {
+
+  } else {
+    variable_delete(_environment, "TILEX");
+    variable_delete(_environment, "TILEY");
+    variable_delete(_environment, "TILEX2");
+    variable_delete(_environment, "TILET");
+    variable_delete(_environment, "TILEW");
+    variable_delete(_environment, "TILEH");
+    variable_delete(_environment, "TILEW2");
+    variable_delete(_environment, "TILEH2");
+    variable_delete(_environment, "TILEA");
+    variable_delete(_environment, "TILEO");
+  }
+
+  if (_environment->deployed.blitimage) {
+
+  } else {
+    variable_delete(_environment, "BLITIMAGEBLITTINGADDR");
+    variable_delete(_environment, "BLITTMPPTR");
+    variable_delete(_environment, "BLITTMPPTR2");
+  }
+
+  if (_environment->deployed.sliceimageextract) {
+
+  } else {
+    variable_delete(_environment, "SLICEX");
+    variable_delete(_environment, "SLICEY");
+    variable_delete(_environment, "SLICEDTARGET");
+  }
+}
+
+/**
+ * @brief
+ *
+ * This function concludes the assembly code emission phase for the
+ * ZX Spectrum 48K target (`zx`). It receives a pointer to the
+ * compilation context, and completes the assembly file prior to the
+ * assembly, linking, and generation of the binary/executable for the
+ * ZX Spectrum. It completes and emits routines, tables, and hooks
+ * that remained open or conditional during the compilation process
+ * for the ZX Spectrum 48K. If the compiled program does not define
+ * any multithreaded routines or procedures (managed by the
+ * runtime/scheduler), the function emits a small stub code (a
+ * minimal/empty routine that performs an immediate `RET`) for
+ * the symbols or hooks expected by the runtime or linker.
+ * This prevents linking errors caused by unresolved symbols.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+void target_finalization(Environment *_environment) {
+
+  zx_finalization(_environment);
+
+  if (!_environment->anyProtothread) {
+    outhead0("PROTOTHREADINIT:");
+    outline0("RET");
+  }
+}
+
+void target_analysis(Environment *_environment) {}
+
 /****************************************************************************
- * CODE SECTION 
+ * UNIT TEST SECTION
  ****************************************************************************/
 
-void target_prepare_finalization( Environment * _environment ) {
+#if defined(_TEST)
 
-    if ( _environment->deployed.tiles ) {
+#include <assert.h>
+#include <stddef.h>
 
-    } else {
-        variable_delete( _environment, "TILEX" );
-        variable_delete( _environment, "TILEY" );
-        variable_delete( _environment, "TILEX2" );
-        variable_delete( _environment, "TILET" );
-        variable_delete( _environment, "TILEW" );
-        variable_delete( _environment, "TILEH" );
-        variable_delete( _environment, "TILEW2" );
-        variable_delete( _environment, "TILEH2" );
-        variable_delete( _environment, "TILEA" );
-        variable_delete( _environment, "TILEO" );
-    }
+int test_target_finalization() {
 
-    if ( _environment->deployed.blitimage ) {
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  target_finalization(environment);
+  char *expected = "PROTOTHREADINIT:\n"
+                   "\tRET\n";
+  char *obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, expected) != NULL);
+  environment_destroy(environment, 1);
 
-    } else {
-        variable_delete( _environment, "BLITIMAGEBLITTINGADDR" );
-        variable_delete( _environment, "BLITTMPPTR" );
-        variable_delete( _environment, "BLITTMPPTR2" );
-    }
-
-    if ( _environment->deployed.sliceimageextract ) {
-
-    } else {
-        variable_delete( _environment, "SLICEX" );
-        variable_delete( _environment, "SLICEY" );
-        variable_delete( _environment, "SLICEDTARGET" );
-    }
-    
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  environment->vestigialConfig.palettePreserve = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  target_finalization(environment);
+  expected = "PROTOTHREADINIT:\n"
+             "\tRET\n";
+  obtained = test_get_output_buffer(environment);
+  assert(strstr(obtained, expected) != NULL);
+  environment_destroy(environment, 1);
 }
 
-void target_finalization( Environment * _environment ) {
-
-    zx_finalization( _environment );
-
-    if ( ! _environment->anyProtothread ) {
-        outhead0("PROTOTHREADINIT:" );
-        outline0("RET");
-    }
-
-}
-
-void target_analysis( Environment * _environment ) {
-    
-}
+#endif
