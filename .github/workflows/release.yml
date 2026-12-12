@@ -13,5 +13,7 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:        
+        submodules: 'true'
     - name: make
       run: make target=c64 clean compiler
