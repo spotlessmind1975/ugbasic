@@ -28,28 +28,66 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION 
- ****************************************************************************/
-
 #include "../../ugbc.h"
 
+void target_prepare_finalization(Environment *_environment) {}
+
+/**
+ * @brief Target finalization (`d32`)
+ *
+ * This function concludes the assembly code emission phase for the
+ * Dragon 32 (`d32`, based on the Motorola MC6809
+ * microprocessor). It receives a pointer to the compilation context
+ * and completes the assembly source code prior to the assembly, linking,
+ * and binary generation stages for the CoCo. It completes or emits
+ * routines, tables, and hooks associated with these two chips—elements
+ * that may have been left open or conditional during the compilation
+ * process: MC6847, where it finalizes video routines for alphanumeric,
+ * semi-graphic, and graphic modes covering resolutions, colors/CSS,
+ * frame buffer addressing, and the configuration of VDG pins/registers
+ * If necessary, it incorporates
+ * or generates an assembly (ASM) block containing symbols, constants,
+ * and conditional definitions—based on the state (such as active feature
+ * flags, utilized video/audio resources, or configuration parameters)—
+ * ensuring that the assembler includes only what is actually needed.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+void target_finalization(Environment *_environment) {
+
+  deploy(vars2, src_hw_d32_vars2_asm);
+
+  c6847_finalization(_environment);
+}
+
+void target_analysis(Environment *_environment) {}
+
 /****************************************************************************
- * CODE SECTION 
+ * UNIT TEST SECTION
  ****************************************************************************/
 
-void target_prepare_finalization( Environment * _environment ) {
+#if defined(_TEST)
 
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_finalization() {
+
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  target_finalization(environment);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  environment->vestigialConfig.palettePreserve = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  target_finalization(environment);
+  environment_destroy(environment, 1);
 }
 
-void target_finalization( Environment * _environment ) {
-
-    deploy( vars2, src_hw_d32_vars2_asm);
-
-    c6847_finalization( _environment );
-
-}
-
-void target_analysis( Environment * _environment ) {
-    
-}
+#endif
