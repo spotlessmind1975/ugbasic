@@ -106,6 +106,11 @@ void target_prepare_finalization(Environment *_environment) {
  * copy routine that transfers the initial values ​​of the variables
  * from the ROM to the working RAM before the program begins
  * execution.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
  */
 void target_finalization(Environment *_environment) {
 
