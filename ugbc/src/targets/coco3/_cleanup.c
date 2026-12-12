@@ -38,8 +38,6 @@
  * CODE SECTION
  ****************************************************************************/
 
-void target_prepare_finalization(Environment *_environment) {}
-
 /**
  * @brief Target finalization (`coco3`)
  *

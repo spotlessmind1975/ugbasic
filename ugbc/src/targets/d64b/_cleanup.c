@@ -54,8 +54,6 @@
  * support or palette preservation), variable/address tables, assembly modules,
  * linker configuration, and the code output buffer.
  */
-void target_prepare_finalization(Environment *_environment) {}
-
 void target_finalization(Environment *_environment) {
 
   deploy(vars2, src_hw_d64b_vars2_asm);

@@ -29,27 +29,40 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-void target_prepare_finalization( Environment * _environment ) {
+/**
+ * @brief Target finalization (`plus4`)
+ *
+ * This function concludes the assembly code generation phase for
+ * the Commodore 16 target (`plus4`). It receives a pointer to the
+ * compilation context and finalizes the assembly file in preparation
+ * for the assembly process and the creation of the binary for the PLUS/4.
+ * It completes or emits the routines, tables, and hooks related to
+ * the TED chip that were left open or conditional during the program's
+ * compilation. The code emitted is tailored to the specific features
+ * actually used in the program, ensuring the size of the generated code
+ * remains as compact as possible. It includes also conditional an ASM
+ * module for conditional variables.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 
+void target_finalization(Environment *_environment) {
+
+  ted_finalization(_environment);
+
+  deploy(vars2, src_hw_plus4_vars2_asm);
 }
 
-void target_finalization( Environment * _environment ) {
-
-    ted_finalization( _environment );
-
-    deploy( vars2, src_hw_plus4_vars2_asm);
-
-}
-
-void target_analysis( Environment * _environment ) {
-    
-}
+void target_analysis(Environment *_environment) {}
