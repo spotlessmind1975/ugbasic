@@ -2,6 +2,8 @@
 
 An **isomorphic BASIC** language compiler for retrocomputers by Marco Spedaletti (asimov@mclink.it)
 
+[![C/C++ CI](https://github.com/spotlessmind1975/ugbasic/actions/workflows/release.yml/badge.svg)](https://github.com/spotlessmind1975/ugbasic/actions/workflows/release.yml)
+
 ## ABOUT THIS SOFTWARE
 
 A cross compiler of BASIC dialect specialized in programs that are [very efficient "by design"](https://ugbasic.iwashere.eu/manual/isomorphism) on various [8-bit platforms](https://ugbasic.iwashere.eu/targets) (based on **[MOS 6502/6510](https://ugbasic.iwashere.eu/targets)**, **[Motorola 6809](https://ugbasic.iwashere.eu/targets)** and **[Zilog Z80](https://ugbasic.iwashere.eu/targets)**), without the need for "fine tuning" them and without compromises of other dev-kits.
