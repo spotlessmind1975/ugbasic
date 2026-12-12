@@ -29,18 +29,18 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit code for <strong>MOVING</strong>
- * 
+ *
  * @param _environment Current calling environment
  */
 /* <usermanual>
@@ -48,7 +48,7 @@
 
 @english
 
-This statement lets you know if there is a specific movement running 
+This statement lets you know if there is a specific movement running
 on a movable element.
 
 @italian
@@ -63,26 +63,25 @@ su un elemento spostabile.
 @example    MOVE wheel WITH moveRight
 @example ENDIF
 </usermanual> */
-Variable * moving( Environment * _environment, char * _prefix, char * _movement ) {
+Variable *moving(Environment *_environment, char *_prefix, char *_movement) {
 
 #if defined(__gb__)
-    Variable * false = variable_temporary( _environment, VT_SBYTE, 0 );
-    return false;
+  Variable *vfalse = variable_temporary(_environment, VT_SBYTE, 0);
+  return 0;
 #endif
 
-    char prefixMovement[MAX_TEMPORARY_STORAGE]; sprintf( prefixMovement, "%sMovement", _prefix );
+  char prefixMovement[MAX_TEMPORARY_STORAGE];
+  sprintf(prefixMovement, "%sMovement", _prefix);
 
-    if ( ! variable_exists( _environment, prefixMovement ) ) {
-        CRITICAL_CANNOT_USE_MOVING_WITHOUT_MOVEMENT(_prefix);
-    }
+  if (!variable_exists(_environment, prefixMovement)) {
+    CRITICAL_CANNOT_USE_MOVING_WITHOUT_MOVEMENT(_prefix);
+  }
 
-    Variable * prefixMovementVar = variable_retrieve( _environment, prefixMovement );
+  Variable *prefixMovementVar = variable_retrieve(_environment, prefixMovement);
 
-    if ( prefixMovementVar->type != VT_THREAD ) {
-        CRITICAL_CANNOT_USE_MOVING_WITHOUT_MOVEMENT(_prefix);
-    }
-    
-    return running( _environment, prefixMovementVar->name, _movement );
-    
+  if (prefixMovementVar->type != VT_THREAD) {
+    CRITICAL_CANNOT_USE_MOVING_WITHOUT_MOVEMENT(_prefix);
+  }
+
+  return running(_environment, prefixMovementVar->name, _movement);
 }
-
