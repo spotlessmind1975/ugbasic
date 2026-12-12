@@ -29,55 +29,52 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit ASM code for <b>= COLLISION([int]x)</b>
- * 
- * This function can be used to issue code aimed at verifying if a sprite has 
- * had a collision with another sprite. The result (0 = no collision, 0xff = 
+ *
+ * This function can be used to issue code aimed at verifying if a sprite has
+ * had a collision with another sprite. The result (0 = no collision, 0xff =
  * collision occurred) is returned in the output variable. This function
  * is used when a direct integer is used.
- * 
+ *
  * @param _environment Current calling environment
  * @param _sprite Integer with the bitmask of the sprites
- * @return Variable* Temporary variable with the result of collision (0 = no 
+ * @return Variable* Temporary variable with the result of collision (0 = no
  *                      collision, 1 = collision occurred)
  */
 /* <usermanual>
 @keyword COLLISION
 </usermanual> */
-Variable * collision_to( Environment * _environment, int _sprite ) {
+Variable *collision_to(Environment *_environment, int _sprite) {
 
-    Variable * false = variable_temporary( _environment, VT_SBYTE, 0 );
-    return false;
-
+  Variable *vfalse = variable_temporary(_environment, VT_SBYTE, 0);
+  return 0;
 }
 
 /**
  * @brief Emit ASM code for <b>= COLLISION([expression])</b>
- * 
- * This function can be used to issue code aimed at verifying if a sprite has 
- * had a collision with another sprite. The result (0 = no collision, 0xff = 
+ *
+ * This function can be used to issue code aimed at verifying if a sprite has
+ * had a collision with another sprite. The result (0 = no collision, 0xff =
  * collision occurred) is returned in the output variable. This function
  * is used when an expression is used.
- * 
+ *
  * @param _environment Current calling environment
  * @param _sprite Expression with the bitmask of the sprites
- * @return Variable* Temporary variable with the result of collision (0 = no 
+ * @return Variable* Temporary variable with the result of collision (0 = no
  *                      collision, 1 = collision occurred)
  */
-Variable * collision_to_vars( Environment * _environment, char * _sprite ) {
+Variable *collision_to_vars(Environment *_environment, char *_sprite) {
 
-    Variable * false = variable_temporary( _environment, VT_SBYTE, 0 );
-    return false;
-
+  Variable *vfalse = variable_temporary(_environment, VT_SBYTE, 0);
+  return 0;
 }
-

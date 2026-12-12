@@ -29,18 +29,18 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit code for <strong>RUN PARALLEL</strong>
- * 
+ *
  * @param _environment Current calling environment
  */
 /* <usermanual>
@@ -48,12 +48,12 @@
 
 @english
 
-This statement lets you know if there is a specific animation running 
+This statement lets you know if there is a specific animation running
 on an animatable element.
 
 @italian
 
-Questa istruzione permette di sapere se vi è una specifica animazione 
+Questa istruzione permette di sapere se vi è una specifica animazione
 in corso su un elemento animabile.
 
 @syntax = ANIMATING(prefix)
@@ -63,26 +63,27 @@ in corso su un elemento animabile.
 @example    ANIM wheel WITH animBrake
 @example ENDIF
 </usermanual> */
-Variable * animating( Environment * _environment, char * _prefix, char * _animation ) {
+Variable *animating(Environment *_environment, char *_prefix,
+                    char *_animation) {
 
 #if defined(__gb__)
-    Variable * false = variable_temporary( _environment, VT_SBYTE, 0 );
-    return false;
+  Variable *vfalse = variable_temporary(_environment, VT_SBYTE, 0);
+  return 0;
 #endif
 
-    char prefixAnimation[MAX_TEMPORARY_STORAGE]; sprintf( prefixAnimation, "%sAnimation", _prefix );
+  char prefixAnimation[MAX_TEMPORARY_STORAGE];
+  sprintf(prefixAnimation, "%sAnimation", _prefix);
 
-    if ( ! variable_exists( _environment, prefixAnimation ) ) {
-        CRITICAL_CANNOT_USE_ANIMATING_WITHOUT_ANIMATION(_prefix);
-    }
+  if (!variable_exists(_environment, prefixAnimation)) {
+    CRITICAL_CANNOT_USE_ANIMATING_WITHOUT_ANIMATION(_prefix);
+  }
 
-    Variable * prefixAnimationVar = variable_retrieve( _environment, prefixAnimation );
+  Variable *prefixAnimationVar =
+      variable_retrieve(_environment, prefixAnimation);
 
-    if ( prefixAnimationVar->type != VT_THREAD ) {
-        CRITICAL_CANNOT_USE_ANIMATING_WITHOUT_ANIMATION(_prefix);
-    }
-    
-    return running( _environment, prefixAnimationVar->name, _animation );
-    
+  if (prefixAnimationVar->type != VT_THREAD) {
+    CRITICAL_CANNOT_USE_ANIMATING_WITHOUT_ANIMATION(_prefix);
+  }
+
+  return running(_environment, prefixAnimationVar->name, _animation);
 }
-
