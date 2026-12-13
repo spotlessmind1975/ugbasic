@@ -83,14 +83,14 @@ void shell_injection(Environment *_environment); // untested
 /* LEXER / PARSER
 /*------------------------------------------------------------------------*/
 
-int yylinenoget();
-int yyerror(Environment *_ignored, const char *_message);
-int yywarning(Environment *_ignored, const char *_message);
+int yylinenoget();                                          // untested
+int yyerror(Environment *_ignored, const char *_message);   // untested
+int yywarning(Environment *_ignored, const char *_message); // untested
 
 void target_linkage(Environment *_environment);
 void target_finalize(Environment *_environment);
 void target_cleanup(Environment *_environment);
-void bank_cleanup(Environment *_environment);
+
 void gameloop_cleanup(Environment *_environment);
 void linker_cleanup(Environment *_environment);
 void linker_setup(Environment *_environment);
