@@ -11130,7 +11130,7 @@ int main( int _argc, char *_argv[] ) {
 
     if ( _environment->exeFileName ) {
         target_linkage( _environment );
-        target_finalize( _environment );
+        target_generate_additional_info( _environment );
         target_cleanup( _environment );
     }
 

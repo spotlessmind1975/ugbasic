@@ -1968,7 +1968,7 @@ void target_peephole_optimizer(Environment *_environment) {
   }
 }
 
-void target_finalize(Environment *_environment) {
+void target_generate_additional_info(Environment *_environment) {
 
   if (_environment->additionalInfoFile) {
 
