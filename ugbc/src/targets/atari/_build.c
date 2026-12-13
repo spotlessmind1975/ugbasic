@@ -338,9 +338,3 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
-
-void target_cleanup(Environment *_environment) {
-
-  remove(_environment->configurationFileName);
-  remove(_environment->asmFileName);
-}

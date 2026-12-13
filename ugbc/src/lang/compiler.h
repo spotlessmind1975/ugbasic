@@ -70,10 +70,6 @@ void target_initialization(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
-/* ASSEMBLER / LINKER
-/*------------------------------------------------------------------------*/
-
-/*------------------------------------------------------------------------*/
 /* 10 LINERS
 /*------------------------------------------------------------------------*/
 
@@ -89,7 +85,6 @@ int yywarning(Environment *_ignored, const char *_message); // untested
 
 void target_linkage(Environment *_environment);
 void target_finalize(Environment *_environment);
-void target_cleanup(Environment *_environment);
 
 void gameloop_cleanup(Environment *_environment);
 void linker_cleanup(Environment *_environment);

@@ -76,22 +76,28 @@ void target_linkage(Environment *_environment) {
   strcopy(binaryName, _environment->asmFileName);
   p = strstr(binaryName, ".asm");
   if (p) {
-    *(p + 1) = 'o';
-    *(p + 2) = 0;
+    memcpy(p, ".o");
+    system_remove_safe(_environment, binaryName);
   }
-  system_remove_safe(_environment, binaryName);
-}
 
-void target_cleanup(Environment *_environment) {
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    memcpy(p, ".def");
+    system_remove_safe(_environment, binaryName);
+  }
 
-  if (_environment->exeFileName) {
-    // char binFileName[MAX_TEMPORARY_STORAGE];
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    memcpy(p, ".map");
+    system_remove_safe(_environment, binaryName);
+  }
 
-    // strcopy( binFileName, _environment->exeFileName );
-    // char * p = strrchr( binFileName, '.' );
-    // memcpy( p, ".bin", 4 );
-
-    // remove( binFileName );
-    // remove( _environment->asmFileName );
+  strcopy(binaryName, _environment->asmFileName);
+  p = strstr(binaryName, ".asm");
+  if (p) {
+    memcpy(p, ".sym");
+    system_remove_safe(_environment, binaryName);
   }
 }

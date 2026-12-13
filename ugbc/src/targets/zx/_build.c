@@ -157,19 +157,3 @@ void target_linkage(Environment *_environment) {
     }
   }
 }
-
-void target_cleanup(Environment *_environment) {
-
-  if (_environment->exeFileName) {
-
-    char binFileName[MAX_TEMPORARY_STORAGE];
-
-    strcopy(binFileName, _environment->exeFileName);
-    char *p = strrchr(binFileName, '.');
-    memcpy(p, ".bin", 4);
-
-    // remove( _environment->configurationFileName );
-    // remove( binFileName );
-    // remove( _environment->asmFileName );
-  }
-}

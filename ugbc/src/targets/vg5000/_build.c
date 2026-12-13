@@ -171,8 +171,3 @@ void target_linkage(Environment *_environment) {
 
   convertbintok7(_environment);
 }
-
-void target_cleanup(Environment *_environment) {
-
-  remove(_environment->asmFileName);
-}

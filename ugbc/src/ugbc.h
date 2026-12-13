@@ -70,6 +70,8 @@
 
 #include "lang/compiler.h"
 
+#include "lang/builder.h"
+
 #include "lang/errors.h"
 #include "lang/warnings.h"
 

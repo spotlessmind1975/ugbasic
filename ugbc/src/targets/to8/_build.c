@@ -288,8 +288,3 @@ int mo5_convertbintok7_original(Environment *_environment) {
 
   return 0;
 }
-
-void target_cleanup(Environment *_environment) {
-
-  remove(_environment->asmFileName);
-}

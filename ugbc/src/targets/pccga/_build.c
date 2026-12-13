@@ -58,13 +58,3 @@ void target_linkage(Environment *_environment) {
   BUILD_TOOLCHAIN_NASM_EXEC(_environment, "pccga", executableName,
                             listingFileName, "z80");
 }
-
-void target_cleanup(Environment *_environment) {
-
-  if (_environment->exeFileName) {
-    char binFileName[MAX_TEMPORARY_STORAGE];
-
-    remove(_environment->configurationFileName);
-    remove(_environment->asmFileName);
-  }
-}

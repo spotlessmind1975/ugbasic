@@ -11366,6 +11366,13 @@ char * test_get_asm_file( Environment * _environment ) {
 
 }
 
+void test_touch_file( char * _filename ) {
+
+    FILE * fh = fopen( _filename, "wt" );
+    fclose(fh);
+
+}
+
 void test_asm_file( char * _filename, char * _content ) {
 
     FILE * fh = fopen( _filename, "wt" );
