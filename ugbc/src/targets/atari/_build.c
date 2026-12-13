@@ -358,10 +358,6 @@ void target_linkage(Environment *_environment) {
 
 int test_target_linkage() {
 
-  printf("=========================================\n");
-  printf("=========================================\n");
-  printf("=========================================\n");
-
   {
     Environment *environment = test_source_file("PRINT");
     environment->exeFileName = strdup("test.xex");
@@ -403,10 +399,6 @@ int test_target_linkage() {
     assert(access(environment->exeFileName, F_OK) == 0);
     environment_destroy(environment, 1);
   }
-
-  printf("=========================================\n");
-  printf("=========================================\n");
-  printf("=========================================\n");
 }
 
 #endif
