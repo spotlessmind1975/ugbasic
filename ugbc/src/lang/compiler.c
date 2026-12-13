@@ -228,8 +228,6 @@ void end_compilation(Environment *_environment) {
   buffered_output(_environment, _environment->asmFile);
 
   fclose(_environment->asmFile);
-
-  target_finalize(_environment);
 }
 
 /****************************************************************************
