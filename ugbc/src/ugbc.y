@@ -11129,8 +11129,9 @@ int main( int _argc, char *_argv[] ) {
     target_peephole_optimizer( _environment );
 
     if ( _environment->exeFileName ) {
-        begin_build( _environment );
-        end_build( _environment );
+        target_linkage( _environment );
+        target_finalize( _environment );
+        target_cleanup( _environment );
     }
 
     if ( _environment->additionalInfoFile ) {

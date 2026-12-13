@@ -70,6 +70,16 @@ void target_initialization(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
+/* ASSEMBLER / LINKER
+/*------------------------------------------------------------------------*/
+
+/*------------------------------------------------------------------------*/
+/* 10 LINERS
+/*------------------------------------------------------------------------*/
+
+void shell_injection(Environment *_environment); // untested
+
+/*------------------------------------------------------------------------*/
 /* LEXER / PARSER
 /*------------------------------------------------------------------------*/
 
@@ -77,12 +87,9 @@ int yylinenoget();
 int yyerror(Environment *_ignored, const char *_message);
 int yywarning(Environment *_ignored, const char *_message);
 
-void shell_injection(Environment *_environment);
-void begin_build(Environment *_environment);
 void target_linkage(Environment *_environment);
 void target_finalize(Environment *_environment);
 void target_cleanup(Environment *_environment);
-void end_build(Environment *_environment);
 void bank_cleanup(Environment *_environment);
 void gameloop_cleanup(Environment *_environment);
 void linker_cleanup(Environment *_environment);
