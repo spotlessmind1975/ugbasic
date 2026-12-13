@@ -304,6 +304,7 @@ void generate_atr(Environment *_environment) {
 #else
       sprintf(commandLine, "rm %s* %s", temporaryPath, pipes);
 #endif
+
       system_call(_environment, commandLine);
     }
   }
@@ -312,6 +313,13 @@ void generate_atr(Environment *_environment) {
   sprintf(commandLine, "del /f /q %s*.* %s", temporaryPath, pipes);
 #else
   sprintf(commandLine, "rm %s* %s", temporaryPath, pipes);
+#endif
+  system_call(_environment, commandLine);
+
+#ifdef _WIN32
+  sprintf(commandLine, "rmdir %s %s", temporaryPath, pipes);
+#else
+  sprintf(commandLine, "rm -rf %s %s", temporaryPath, pipes);
 #endif
   system_call(_environment, commandLine);
 
