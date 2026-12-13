@@ -75,6 +75,6 @@ Variable *collision_to(Environment *_environment, int _sprite) {
  */
 Variable *collision_to_vars(Environment *_environment, char *_sprite) {
 
-  Variable *false = variable_temporary(_environment, VT_SBYTE, 0);
-  return false;
+  Variable *vfalse = variable_temporary(_environment, VT_SBYTE, 0);
+  return 0;
 }
