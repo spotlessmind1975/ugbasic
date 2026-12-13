@@ -35,6 +35,7 @@
 /* BUILDER (assembler / linker)
 /*------------------------------------------------------------------------*/
 
+void target_generate_additional_info(Environment *_environment); // untested
 void target_cleanup(Environment *_environment);
 
 #endif
