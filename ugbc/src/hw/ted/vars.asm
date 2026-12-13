@@ -63,6 +63,8 @@ YSCROLL:            .byte 0
 IMAGE2:             .word $0
 IMAGEW2:            .word $0
 
+PORT = $71
+
 .feature force_range
 
 TEDFREQTABLE:    

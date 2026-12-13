@@ -28,15 +28,7 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
@@ -177,9 +169,35 @@ void generate_d64(Environment *_environment) {
 }
 
 /**
- * @brief Convert c128's assembly to executable
+ * @brief Link and package the final executable [`c128`]
  *
- * @param _environment
+ * This function constitutes the final linking and packaging
+ * phase of the compiler for the Commodore 128 (`c128`) target.
+ * Taking the generated assembly source code and any embedded
+ * resources as input, it produces the final executable or a
+ * disk image ready for use on actual hardware or an emulator.
+ * It receives the compilation context, which includes the `c128`
+ * target configuration, paths to source files and resources,
+ * output format options (`PRG` or `D64`), startup addresses/modes,
+ * and program metadata. It assembles the source code and links
+ * resources (graphics, audio, data) by assigning them specific
+ * memory addresses within the Commodore 128's memory space.
+ * It creates a native Commodore binary file (`PRG`) by prefixing
+ * the data/code with a 2-byte header containing the load address in
+ * little-endian format (`lo`, `hi`), as required by the Commodore
+ * loader. It produces a `D64` disk image file (for Commodore
+ * 1541/1571/128 drives), managing the track-and-sector structure,
+ * the BAM (Block Availability Map), and the disk directory into
+ * which the `PRG` file is placed. It aligns the packaging and
+ * loading/execution parameters with the specific requirements of
+ * the Commodore 128 (such as the base load address and the
+ * handling of C128-specific memory modes or areas, distinct
+ * from other 8-bit Commodore systems).
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
  */
 void target_linkage(Environment *_environment) {
 
@@ -196,3 +214,59 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.prg");
+    environment->outputFileType = OUTPUT_FILE_TYPE_PRG;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.d64");
+    environment->outputFileType = OUTPUT_FILE_TYPE_D64;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.prg");
+    environment->outputFileType = OUTPUT_FILE_TYPE_PRG;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.d64");
+    environment->outputFileType = OUTPUT_FILE_TYPE_D64;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

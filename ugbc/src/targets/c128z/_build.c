@@ -28,18 +28,38 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Link and package the final executable [`c128z`]
+ *
+ * This function constitutes the final linking and packaging
+ * phase of the compiler for the `c128z` target—that is, the
+ * Commodore 128 configuration based on the Zilog Z80
+ * processor. Taking the Z80 assembly source code and any
+ * embedded resources as input, it produces a `PRG` executable
+ * file ready for use on actual hardware or an emulator.
+ * It receives the compilation context, which includes the `c128z`
+ * target configuration, paths to Z80 assembly source files and
+ * resources, the output path and options for the `PRG` file,
+ * program entry points/parameters, and metadata. It assembles
+ * the Z80 source code and links resources (data, graphics, audio,
+ * tables) by assigning them specific addresses within the
+ * Commodore 128’s Z80 memory space. It creates a `PRG` binary file
+ * by prepending a 2-byte header—containing the load address in
+ * little-endian format (`lo`, `hi`)—to the data/code, ensuring
+ * compatibility with the Commodore loader. It aligns the binary
+ * layout, load/start addresses, and resource integration with
+ * the specific requirements of Z80 execution on the Commodore
+ * 128.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 void target_linkage(Environment *_environment) {
 
   char commandLine[8 * MAX_TEMPORARY_STORAGE];
@@ -101,3 +121,39 @@ void target_linkage(Environment *_environment) {
     system_remove_safe(_environment, binaryName);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.prg");
+    environment->outputFileType = OUTPUT_FILE_TYPE_PRG;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.prg");
+    environment->outputFileType = OUTPUT_FILE_TYPE_PRG;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

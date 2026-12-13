@@ -28,19 +28,11 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
 
 #include <errno.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 #include "../../../data/atari/dos25_bootcode.c"
 #include "../../../data/atari/dos25_dos_sys.c"
@@ -327,9 +319,37 @@ void generate_atr(Environment *_environment) {
 }
 
 /**
- * @brief Convert C64's assembly to executable
+ * @brief Link and package the final executable [`atari`/`atarixl`]
  *
- * @param _environment
+ * This function constitutes the final linking and packaging phase
+ * of the compiler for Atari 8-bit targets (`atari` and `atarixl`,
+ * compatible with the Atari 400/800/XL/XE family). Taking the
+ * generated 6502 assembly source code and embedded resources as
+ * input, it produces the final executable or a disk image ready
+ * for use on actual hardware or an emulator. It receives the
+ * compilation context, which includes the target configuration
+ * (`atari` or `atarixl`), paths to source files and resources,
+ * output options (format, filename, startup/autorun parameters),
+ * and program metadata. It translates 6502 assembly code and
+ * resources (graphics, audio, data) into binary segments mapped
+ * to the specific memory addresses required by the platform.
+ * It packages code and data segments into the native Atari
+ * DOS binary format (`XEX` / *Atari executable*), structured as
+ * blocks with start/end address headers and initialization/execution
+ * vectors (`INITAD` and `RUNAD`). Moreover, it can reate an
+ * `ATR` (*Atari Disk Image*) file, managing the disk header,
+ * sector geometry/density, and the inclusion of the executable
+ * file (typically configured for automatic startup via the
+ * DOS present on the disk).It adapts the memory layout and
+ *  system settings to the characteristics of the selected
+ * target (e.g., memory/ROM management and extended resources
+ * specific to the XL/XE series, as opposed to the base
+ * 400/800 models).
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
  */
 void target_linkage(Environment *_environment) {
 
