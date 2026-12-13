@@ -11317,7 +11317,8 @@ Environment * test_source_file( char * _source ) {
 
     Environment * environment = test_initialize_environment();
 
-    environment->asmFileName = strdup( tmpnam( NULL ) );
+    environment->asmFileName = test_temp_name("asm");
+
     remove( environment->asmFileName );
     
     begin_compilation( environment );
@@ -11383,6 +11384,12 @@ void test_asm_file( char * _filename, char * _content ) {
 
 }
 
+char * test_temp_name(char *_extension) {
+    char tempFileName[MAX_TEMPORARY_STORAGE];
+    sprintf(tempFileName, "%s.%s", tmpnam(NULL), _extension);
+    return strdup(tempFileName);
+}
+
 void welcome( ) {
 
     printf("ugBASIC Compiler TESTER\n");
@@ -11402,6 +11409,7 @@ int main( int _argc, char *_argv[] ) {
     suite_environment();
     suite_buffered();
     suite_compiler();
+    suite_builder();
 
     suite_option_dialect();
     suite_option_video_output();

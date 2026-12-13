@@ -242,7 +242,7 @@ void end_compilation(Environment *_environment) {
 int test_begin_compilation() {
 
   Environment *environment = test_initialize_environment();
-  environment->asmFileName = strdup(tmpnam(NULL));
+  environment->asmFileName = test_temp_name("asm");
   begin_compilation(environment);
   assert(environment->asmFile != NULL);
   assert(environment->debuggerLabelsFile == NULL);
@@ -250,7 +250,7 @@ int test_begin_compilation() {
   environment_destroy(environment, 1);
 
   environment = test_initialize_environment();
-  environment->asmFileName = strdup(tmpnam(NULL));
+  environment->asmFileName = test_temp_name("asm");
   environment->debuggerLabelsFileName = strdup("test.lbl");
   begin_compilation(environment);
   assert(environment->asmFile != NULL);
@@ -262,14 +262,14 @@ int test_begin_compilation() {
 int test_end_compilation() {
 
   Environment *environment = test_initialize_environment();
-  environment->asmFileName = strdup(tmpnam(NULL));
+  environment->asmFileName = test_temp_name("asm");
   begin_compilation(environment);
   environment->anyProtothread = 1;
   end_compilation(environment);
   environment_destroy(environment, 1);
 
   environment = test_initialize_environment();
-  environment->asmFileName = strdup(tmpnam(NULL));
+  environment->asmFileName = test_temp_name("asm");
   begin_compilation(environment);
   environment->finalReturn = 1;
   end_compilation(environment);

@@ -69,11 +69,12 @@ void target_cleanup(Environment *_environment) {
 
 int test_target_cleanup() {
   Environment *environment = test_initialize_environment();
-  environment->configurationFileName = tmpnam(NULL);
-  environment->asmFileName = tmpnam(NULL);
-  environment->exeFileName = tmpnam(NULL);
+  environment->configurationFileName = test_temp_name("cfg");
+  environment->asmFileName = test_temp_name("asm");
+  environment->exeFileName = test_temp_name("xex");
   test_touch_file(environment->configurationFileName);
   test_touch_file(environment->asmFileName);
+  test_touch_file(environment->exeFileName);
   target_cleanup(environment);
   assert(access(environment->configurationFileName, F_OK) != 0);
   assert(access(environment->asmFileName, F_OK) != 0);
@@ -81,10 +82,15 @@ int test_target_cleanup() {
   environment_destroy(environment, 1);
 }
 
+int test_target_linkage();
+
 int suite_builder() {
 
   // target_cleanup
   test_target_cleanup();
+
+  // target_linkage
+  test_target_linkage();
 }
 
 #endif

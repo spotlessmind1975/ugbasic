@@ -1063,9 +1063,9 @@ int test_environment_destroy() {
 
   Environment *environment = environment_create();
   environment->sourceFileName = strdup(tmpnam(NULL));
-  environment->asmFileName = strdup(tmpnam(NULL));
-  environment->exeFileName = strdup(tmpnam(NULL));
-  environment->configurationFileName = strdup(tmpnam(NULL));
+  environment->asmFileName = test_temp_name("asm");
+  environment->exeFileName = test_temp_name("xex");
+  environment->configurationFileName = test_temp_name("cfg");
   environment->debuggerLabelsFileName = strdup(tmpnam(NULL));
   environment->listingFileName = strdup(tmpnam(NULL));
   environment->profileFileName = strdup(tmpnam(NULL));

@@ -2142,7 +2142,7 @@ int test_target_peephole_optimizer() {
   // RULE: (JSR, RTS)->(JMP)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tJSR test\n"
                      "\tRTS\n";
     char *expected1 = "\tJMP test\n";
@@ -2158,7 +2158,7 @@ int test_target_peephole_optimizer() {
   // RULE: (LDA #, LDA #)->(LDA #)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA #$42\n"
                      "\tLDA #$84\n";
     char *expected1 = ";\tLDA #$42\n";
@@ -2174,7 +2174,7 @@ int test_target_peephole_optimizer() {
   // RULE: (LDA x, LDA x)->(LDA x) [1]
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo\n"
                      "\tLDA pluto\n";
     char *expected1 = ";\tLDA pippo\n";
@@ -2189,7 +2189,7 @@ int test_target_peephole_optimizer() {
 
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo,Y\n"
                      "\tLDA pluto\n";
     char *expected1 = "\tLDA pippo,Y\n";
@@ -2204,7 +2204,7 @@ int test_target_peephole_optimizer() {
 
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA $42\n"
                      "\tLDA pluto\n";
     char *expected1 = "\tLDA $42\n";
@@ -2220,7 +2220,7 @@ int test_target_peephole_optimizer() {
   // RULE: (LD x, |STx, LD y)->(LD y)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo\n"
                      "\tSTA pluto\n"
                      "\tLDA pippo\n";
@@ -2239,7 +2239,7 @@ int test_target_peephole_optimizer() {
   // RULE: (2) (LD x, |STx, LD y)->(LD y)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo\n"
                      "\tSTA pluto\n"
                      "\tSTA paperino\n"
@@ -2261,7 +2261,7 @@ int test_target_peephole_optimizer() {
   // RULE: (3) (LD x, |STx, LD y)->(LD y)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo\n"
                      "\tSTA pluto\n"
                      "\tSTA paperino\n"
@@ -2286,7 +2286,7 @@ int test_target_peephole_optimizer() {
   // RULE: (4) (LD x, |STx, LD y)->(LD y)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo\n"
                      "\tSTA pluto\n"
                      "\tSTA paperino\n"
@@ -2311,7 +2311,7 @@ int test_target_peephole_optimizer() {
   // RULE: (5) (LD x, |STx, LD y)->(LD y)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA pippo\n"
                      "\tSTA pluto\n"
                      "\tSTA paperino\n"
@@ -2339,7 +2339,7 @@ int test_target_peephole_optimizer() {
   // RULE: (STx y, LDx y)->()
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tSTA pippo\n"
                      "\tLDA pippo\n";
     ;
@@ -2356,7 +2356,7 @@ int test_target_peephole_optimizer() {
   // RULE: (STA boolean)->()
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tBNE pluto\n"
                      "\tLDA #$ff\n"
                      "\tSTA pippo\n"
@@ -2396,7 +2396,7 @@ int test_target_peephole_optimizer() {
   // RULE: (STA boolean)->()
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tBNE pluto\n"
                      "\tLDA #$ff\n"
                      "\tSTA pippo\n"
@@ -2435,7 +2435,7 @@ int test_target_peephole_optimizer() {
 
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tBEQ pluto\n"
                      "\tLDA #$ff\n"
                      "\tSTA pippo\n"
@@ -2475,7 +2475,7 @@ int test_target_peephole_optimizer() {
   // RULE: (copying 16 bit with temporary)->()
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA 42\n"
                      "\tSTA pippo\n"
                      "\tLDA 84\n"
@@ -2509,7 +2509,7 @@ int test_target_peephole_optimizer() {
   // RULE: (LDA x, STA y, LDA y, STz)->(LDA x, STA z)
   {
     Environment *environment = test_initialize_environment();
-    environment->asmFileName = strdup(tmpnam(NULL));
+    environment->asmFileName = test_temp_name("asm");
     char *original = "\tLDA 42\n"
                      "\tSTA pippo\n"
                      "\tLDA pippo\n"
