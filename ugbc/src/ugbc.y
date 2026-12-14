@@ -11429,6 +11429,8 @@ int main( int _argc, char *_argv[] ) {
 
     suite_builder();
 
+    suite_language();
+
     suite_option_dialect();
 
     suite_option_video_output();

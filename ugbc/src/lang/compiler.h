@@ -71,10 +71,11 @@ void target_peephole_optimizer(Environment *_environment);
 void end_compilation(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
-/* EMBEDDED LIBRARYES
+/* EMBEDDED LIBRARIES
 /*------------------------------------------------------------------------*/
 
-void setup_text_variables(Environment *_environment); // untested
+void setup_text_variables(Environment *_environment);    // untested
+void finalize_text_variables(Environment *_environment); // untested
 
 /*------------------------------------------------------------------------*/
 /* 10 LINERS
@@ -90,11 +91,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-void finalize_text_variables(Environment *_environment);
-ScreenMode *find_screen_mode_by_suggestion(Environment *_environment,
-                                           int _bitmap, int _width, int _height,
-                                           int _colors, int _tile_width,
-                                           int _tile_height);
 ScreenMode *find_screen_mode_by_id(Environment *_environment, int _id);
 int count_screen_mode_selected(Environment *_environment);
 int reset_screen_mode_selected(Environment *_environment);

@@ -68,6 +68,8 @@
 
 #include "lang/structures.h"
 
+#include "lang/language.h"
+
 #include "lang/compiler.h"
 
 #include "lang/builder.h"

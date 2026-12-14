@@ -13284,69 +13284,6 @@ int count_screen_mode_selected(Environment *_environment) {
   return result;
 }
 
-ScreenMode *find_screen_mode_by_suggestion(Environment *_environment,
-                                           int _bitmap, int _width, int _height,
-                                           int _colors, int _tile_width,
-                                           int _tile_height) {
-
-  ScreenMode *screenMode = _environment->screenModes;
-  ScreenMode *firstMode = NULL;
-
-  while (screenMode) {
-    if (screenMode->bitmap == _bitmap) {
-      firstMode = screenMode;
-      break;
-    }
-    screenMode = screenMode->next;
-  }
-
-  if (!_width && !_height && !_colors) {
-    return firstMode;
-  }
-
-  screenMode = _environment->screenModes;
-  ScreenMode *bestMode = NULL;
-
-  while (screenMode) {
-    if (screenMode->bitmap == _bitmap) {
-      screenMode->score = 1000;
-      if (_width < 0) {
-        screenMode->score -= abs(screenMode->width + _width);
-      } else if (_height < 0) {
-        screenMode->score -= abs(screenMode->width + _height);
-      } else {
-        screenMode->score -= (_width) ? (abs(_width - screenMode->width)) : 0;
-        screenMode->score -=
-            (_height) ? (abs(_height - screenMode->height)) : 0;
-        screenMode->score -=
-            (_colors) ? (abs(_colors - screenMode->colors) * 100) : 0;
-        screenMode->score -=
-            (_tile_width) ? (abs(_tile_width - screenMode->tileWidth) * 10) : 0;
-        screenMode->score -=
-            (_tile_height) ? (abs(_tile_height - screenMode->tileHeight) * 10)
-                           : 0;
-      }
-    } else {
-      screenMode->score = -1000;
-    }
-    screenMode = screenMode->next;
-  }
-
-  screenMode = _environment->screenModes;
-  bestMode = firstMode;
-
-  if (firstMode) {
-    while (screenMode) {
-      if (screenMode->score > bestMode->score) {
-        bestMode = screenMode;
-      }
-      screenMode = screenMode->next;
-    }
-  }
-
-  return bestMode;
-}
-
 ScreenMode *find_screen_mode_by_id(Environment *_environment, int _id) {
 
   ScreenMode *screenMode = _environment->screenModes;
