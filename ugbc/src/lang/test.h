@@ -48,7 +48,7 @@ int suite_environment();
 int suite_buffered();
 int suite_compiler();
 int suite_builder();
-
+int suite_banks();
 int suite_language();
 int suite_option_dialect();
 int suite_option_video_output();

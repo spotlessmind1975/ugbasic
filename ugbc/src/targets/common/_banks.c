@@ -448,3 +448,56 @@ int banks_store_data(Environment *_environment, char *_data, int _size) {
 
   return bank->id;
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_banks_init() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_initialize_environment();
+    char *expected = calloc(BANK_SIZE, 1);
+    banks_init(environment);
+    assert(environment->expansionBanks != NULL);
+    Bank *first = environment->expansionBanks;
+    int count = 0;
+    while (first) {
+      char bankName[MAX_TEMPORARY_STORAGE];
+      sprintf(bankName, "BANK%2.2x", BANK_COUNT - count - 1);
+      assert(first->address == 0);
+      assert(first->filename == NULL);
+      assert(first->id == count);
+      assert(strcmp(first->name, bankName) == 0);
+      assert(first->remains == BANK_SIZE);
+      assert(first->baseAddress == BANK_BASE_ADDRESS);
+      assert(first->data != NULL);
+      assert(memcmp(first->data, expected, BANK_SIZE) == 0);
+      assert(first->defaultResident == 1);
+      assert(environment->maxExpansionBankSize[first->id] == 0);
+      ++count;
+      first = first->next;
+    }
+    assert(count == BANK_COUNT);
+    environment_destroy(environment, 1);
+  }
+}
+
+int suite_banks() {
+
+  // banks_init
+  test_banks_init();
+}
+
+#endif

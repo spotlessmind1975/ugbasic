@@ -104,7 +104,6 @@ int define_audio_target_check(Environment *_environment, int _value);
 void console_calculate(Environment *_environment);
 void console_calculate_vars(Environment *_environment);
 
-void banks_init(Environment *_environment);
 void banks_init_extended(Environment *_environment, int *_allowed,
                          int _allowed_count, int _allowed_size);
 char *banks_get_address(Environment *_environment, int _bank);
