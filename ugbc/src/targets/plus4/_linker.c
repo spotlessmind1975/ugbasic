@@ -45,7 +45,7 @@
  *
  * @param _environment Current calling environment
  */
-void linker_setup(Environment *_environment) {
+void target_linker_setup(Environment *_environment) {
   cfghead0("FEATURES {");
   cfgline0("STARTADDRESS: default = $1001;");
   cfghead0("}");

@@ -45,4 +45,4 @@
  *
  * @param _environment Current calling environment
  */
-void linker_setup(Environment *_environment) {}
+void target_linker_setup(Environment *_environment) {}

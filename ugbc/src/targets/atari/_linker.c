@@ -45,7 +45,7 @@
  *
  * @param _environment Current calling environment
  */
-void linker_setup(Environment *_environment) {
+void target_linker_setup(Environment *_environment) {
 
   if (_environment->program.startingAddress < 0x2000) {
     CRITICAL_INVALID_PROGRAM_START(_environment->program.startingAddress);

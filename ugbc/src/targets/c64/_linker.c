@@ -38,8 +38,8 @@
  * CODE SECTION
  ****************************************************************************/
 
-static void linker_setup_variables_memory(Environment *_environment,
-                                          Variable *_variable) {
+static void target_linker_setup_variables_memory(Environment *_environment,
+                                                 Variable *_variable) {
 
   Variable *variable = _variable;
 
@@ -65,8 +65,8 @@ static void linker_setup_variables_memory(Environment *_environment,
   }
 }
 
-static void linker_setup_variables_segment(Environment *_environment,
-                                           Variable *_variable) {
+static void target_linker_setup_variables_segment(Environment *_environment,
+                                                  Variable *_variable) {
 
   Variable *variable = _variable;
 
@@ -99,7 +99,7 @@ static void linker_setup_variables_segment(Environment *_environment,
  *
  * @param _environment Current calling environment
  */
-void linker_setup(Environment *_environment) {
+void target_linker_setup(Environment *_environment) {
 
   if (_environment->program.startingAddress < 0x080e) {
     CRITICAL_INVALID_PROGRAM_START(_environment->program.startingAddress);
@@ -136,9 +136,10 @@ void linker_setup(Environment *_environment) {
     actual = actual->next;
   }
 
-  linker_setup_variables_memory(_environment, _environment->variables);
+  target_linker_setup_variables_memory(_environment, _environment->variables);
   for (int j = 0; j < (_environment->currentProcedure + 1); ++j) {
-    linker_setup_variables_memory(_environment, _environment->tempVariables[j]);
+    target_linker_setup_variables_memory(_environment,
+                                         _environment->tempVariables[j]);
   }
 
   cfghead0("}");
@@ -171,10 +172,10 @@ void linker_setup(Environment *_environment) {
     actual = actual->next;
   }
 
-  linker_setup_variables_segment(_environment, _environment->variables);
+  target_linker_setup_variables_segment(_environment, _environment->variables);
   for (int j = 0; j < (_environment->currentProcedure + 1); ++j) {
-    linker_setup_variables_segment(_environment,
-                                   _environment->tempVariables[j]);
+    target_linker_setup_variables_segment(_environment,
+                                          _environment->tempVariables[j]);
   }
   cfghead0("}");
 }

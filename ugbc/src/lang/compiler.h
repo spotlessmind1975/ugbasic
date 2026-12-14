@@ -65,6 +65,7 @@ void buffered_push_output(Environment *_environment);
 
 void begin_compilation(Environment *_environment);
 void end_compilation(Environment *_environment);
+void target_linker_setup(Environment *_environment);
 void target_finalization(Environment *_environment);
 void target_initialization(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
@@ -84,7 +85,6 @@ int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
 void gameloop_cleanup(Environment *_environment);
-void linker_setup(Environment *_environment);
 void setup_text_variables(Environment *_environment);
 void finalize_text_variables(Environment *_environment);
 ScreenMode *find_screen_mode_by_suggestion(Environment *_environment,

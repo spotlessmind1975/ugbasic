@@ -216,7 +216,7 @@ void end_compilation(Environment *_environment) {
   target_finalization(_environment);
 
   if (_environment->configurationFileName) {
-    linker_setup(_environment);
+    target_linker_setup(_environment);
     fclose(_environment->configurationFile);
   }
 
