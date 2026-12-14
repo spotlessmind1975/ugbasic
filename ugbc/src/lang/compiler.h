@@ -91,8 +91,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-Bank *bank_find(Bank *_first, char *_name);
-
 Type *type_find(Type *_first, char *_name);
 Field *field_find(Type *_type, char *_name);
 

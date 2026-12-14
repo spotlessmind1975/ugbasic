@@ -242,17 +242,6 @@ void memory_area_unassign(MemoryArea *_first, Variable *_variable) {
   }
 }
 
-Bank *bank_find(Bank *_first, char *_name) {
-  Bank *actual = _first;
-  while (actual) {
-    if (strcmp(actual->name, _name) == 0) {
-      break;
-    }
-    actual = actual->next;
-  }
-  return actual;
-}
-
 static void variable_reset_pool(Environment *_environment, Variable *_pool) {
   Variable *actual = _pool;
   while (actual) {
