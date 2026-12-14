@@ -28,15 +28,7 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
@@ -474,6 +466,38 @@ void generate_ram(Environment *_environment) {
   decb_free(handle);
 }
 
+/**
+ * @brief Link and package the final executable [`coco`]
+ *
+ * This function constitutes the final linking and packaging phase
+ * of the compiler for the `coco` target—specifically, the
+ * TRS-80 Color Computer 1/2 (based on the Motorola 6809
+ * microprocessor). Taking the generated 6809 assembly source
+ * code and any embedded resources as input, it produces a `BIN`
+ * binary file, a `DSK` disk image, or a `RAM` image, ready to be
+ * loaded onto the actual hardware or run via an emulator. It
+ * receives the compilation context, which includes the
+ * configuration for the `coco` (CoCo 1/2) target, paths to the
+ * 6809 assembly source files and resources, the selected output
+ * format (`BIN`, `DSK`, or `RAM` image), load/execution addresses,
+ * and program metadata. It assembles the Motorola 6809 source code
+ * and links resources (graphics, audio, data) by assigning them
+ * specific addresses within the Color Computer's memory space. It
+ * produces an executable in the native CoCo Disk BASIC binary
+ * format. It creates a `DSK` disk image (typically in JVC format,
+ * depending on the CoCo emulator/toolchain convention), managing
+ * tracks/sectors and the disk's FAT/directory structure, while
+ * incorporating the executable file (with optional auto-start
+ * functionality). It produces a direct dump/image of the RAM,
+ * intended for rapid loading within an emulator; this involves
+ * aligning the assembled segments with the specific memory
+ * addresses required by the CoCo system.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 void target_linkage(Environment *_environment) {
 
   switch (_environment->outputFileType) {
@@ -493,3 +517,79 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.bin");
+    environment->outputFileType = OUTPUT_FILE_TYPE_BIN;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.dsk");
+    environment->outputFileType = OUTPUT_FILE_TYPE_DSK;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.ram");
+    environment->outputFileType = OUTPUT_FILE_TYPE_RAM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.bin");
+    environment->outputFileType = OUTPUT_FILE_TYPE_BIN;
+    target_linkage(environment);
+    assert(access("test01.d64", F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.dsk");
+    environment->outputFileType = OUTPUT_FILE_TYPE_DSK;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.ram");
+    environment->outputFileType = OUTPUT_FILE_TYPE_RAM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

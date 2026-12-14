@@ -73,7 +73,7 @@ void target_finalization(Environment *_environment) {
 
   gime_finalization(_environment);
   if (!_environment->deployed.audio1startup) {
-    cpu_label(_environment, "coco3bBAUDIO1STARTUP");
+    cpu_label(_environment, "COCO3BAUDIO1STARTUP");
     cpu_return(_environment);
   }
   sn76489m_finalization(_environment);
@@ -97,7 +97,7 @@ int test_target_finalization() {
   Environment *environment = test_initialize_environment();
   target_initialization(environment);
   target_finalization(environment);
-  char *expected = "coco3bBAUDIO1STARTUP\n"
+  char *expected = "COCO3BAUDIO1STARTUP\n"
                    "\tRTS";
   char *obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, expected) != NULL);
@@ -109,7 +109,7 @@ int test_target_finalization() {
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);
   target_finalization(environment);
-  expected = "coco3bBAUDIO1STARTUP\n"
+  expected = "COCO3BAUDIO1STARTUP\n"
              "\tRTS";
   obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, expected) != NULL);

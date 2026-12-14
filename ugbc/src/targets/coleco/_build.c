@@ -40,6 +40,34 @@
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Link and package the final executable [`coleco`]
+ *
+ * This function constitutes the final linking and packaging phase of
+ * the compiler for the `coleco` target—specifically the ColecoVision
+ * console. Starting from the generated Z80 assembly source code and
+ * any embedded resources, it produces a ROM image file ready for
+ * execution on an emulator or via a physical cartridge/flashcart.
+ * It receives the compilation context, which includes the `coleco`
+ * target configuration, paths to Z80 assembly source files and
+ * resources, the output `ROM` file path and options, load/start
+ * addresses, and program metadata. It assembles the Z80 source code
+ * and links resources (graphics/tiles/sprites for the TMS9918A,
+ * audio, and data), assigning them to specific addresses within
+ * the ColecoVision’s memory/ROM space. It creates the binary
+ * cartridge file (`ROM`), adhering to the structure expected by the
+ * ColecoVision BIOS—such as the cartridge header, which contains
+ * the entry point (boot vector) and the parameters/flags required
+ * by the system upon startup. It organizes code, tables, and
+ * resources into the banks/offsets designated for ColecoVision
+ * cartridges, while accounting for Z80 CPU addressing conventions
+ * and system-specific resources.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 void target_linkage(Environment *_environment) {
 
   char commandLine[8 * MAX_TEMPORARY_STORAGE];
@@ -227,3 +255,39 @@ void target_linkage(Environment *_environment) {
   }
   remove(binaryName);
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.rom");
+    environment->outputFileType = OUTPUT_FILE_TYPE_ROM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.rom");
+    environment->outputFileType = OUTPUT_FILE_TYPE_ROM;
+    target_linkage(environment);
+    assert(access("test01.d64", F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

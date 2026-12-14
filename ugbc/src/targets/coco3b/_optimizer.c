@@ -3101,3 +3101,151 @@ void target_generate_additional_info(Environment *_environment) {
     (void)fclose(fileAsm);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_peephole_optimizer() {
+
+  // RULE: (CLEAR*,?,AND*)->(CLEAR*)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tCLRA\n"
+                     "\tANDA 42\n";
+    char *expected1 = "\tCLRA\n";
+    char *expected2 = ";\tANDA 42";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (LDB, LDB)->(LDB)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tLDB #$42\n"
+                     "\tLDB #$84\n";
+    char *expected1 = ";\tLDB #$42\n";
+    char *expected2 = "\tLDB #$84\n";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (CLRA,CLRB,LDA)->(CLRB,LDA)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tCLRA\n"
+                     "\tCLRB\n"
+                     "\tLDA pippo\n";
+    char *expected1 = ";\tCLRA\n";
+    char *expected2 = "\tCLRB\n";
+    char *expected3 = "\tLDA pippo\n";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    assert(strstr(obtained, expected3) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (LDB,LDX,LDB)->(LDX,LDB)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tLDA #$42\n"
+                     "\tLDB #$84\n";
+    char *expected1 = ";\tLDA #$42\n";
+    char *expected2 = ";\tLDB #$84\n";
+    char *expected3 = "\tLDD #(($42)&255)*256+(($84)&255)";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    assert(strstr(obtained, expected3) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (LDD, LDD)->(LDD)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tLDD pippo\n"
+                     "\tLDD pluto\n";
+    char *expected1 = ";\tLDD pippo\n";
+    char *expected2 = "\tLDD pluto\n";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (CLEAR*,?,STORE*)->(?,STORE*)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tCLR pippo\n"
+                     "\tLDA pluto\n"
+                     "\tSTA pippo\n";
+    char *expected1 = "\tCLR pippo\n";
+    char *expected2 = "\tLDA pluto\n";
+    char *expected3 = "\tSTA pippo\n";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    assert(strstr(obtained, expected3) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (LOAD#0)->(CLEAR)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tLDA #0\n";
+    char *expected1 = ";\tLDA #0\n";
+    char *expected2 = "\tCLRA\n";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    environment_destroy(environment, 1);
+  }
+
+  // RULE: (EOR#$FF)->(COM)
+  {
+    Environment *environment = test_initialize_environment();
+    environment->asmFileName = test_temp_name("asm");
+    char *original = "\tEORA #$ff\n";
+    char *expected1 = ";\tEORA #$ff\n";
+    char *expected2 = "\tCOMA\n";
+    test_asm_file(environment->asmFileName, original);
+    target_peephole_optimizer(environment);
+    char *obtained = test_get_asm_file(environment);
+    assert(strstr(obtained, expected1) != NULL);
+    assert(strstr(obtained, expected2) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

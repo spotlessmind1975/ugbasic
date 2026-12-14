@@ -186,7 +186,7 @@ void generate_d64(Environment *_environment) {
  * the data/code with a 2-byte header containing the load address in
  * little-endian format (`lo`, `hi`), as required by the Commodore
  * loader. It produces a `D64` disk image file (for Commodore
- * 1541/1571/128 drives), managing the track-and-sector structure,
+ * 1541/1571 drives), managing the track-and-sector structure,
  * the BAM (Block Availability Map), and the disk directory into
  * which the `PRG` file is placed. It aligns the packaging and
  * loading/execution parameters with the specific requirements of

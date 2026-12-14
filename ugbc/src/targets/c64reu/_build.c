@@ -28,19 +28,11 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void generate_prg(Environment *_environment) {
+static void generate_prg(Environment *_environment) {
 
   char commandLine[8 * MAX_TEMPORARY_STORAGE];
   char executableName[MAX_TEMPORARY_STORAGE];
@@ -89,7 +81,7 @@ void generate_prg(Environment *_environment) {
   }
 }
 
-void generate_d64(Environment *_environment) {
+static void generate_d64(Environment *_environment) {
 
   char *exeFileName = strdup(_environment->exeFileName);
   char *extension = strstr(exeFileName, ".d64");
@@ -279,7 +271,7 @@ void generate_d64(Environment *_environment) {
   }
 }
 
-void generate_reu(Environment *_environment) {
+static void generate_reu(Environment *_environment) {
 
   FILE *prgHandle = fopen(_environment->exeFileName, "rb");
   fseek(prgHandle, 0, SEEK_END);
@@ -439,10 +431,40 @@ void generate_reu(Environment *_environment) {
 }
 
 /**
- * @brief Convert C64's assembly to executable
+ * @brief Link and package the final executable [`c64reu`]
  *
- * @param _environment
+ * This function constitutes the final linking and packaging phase
+ * of the compiler for the `c64reu` target—that is, the Commodore 64
+ * configured with an REU (RAM Expansion Unit). Based on the
+ * generated assembly source code (MOS 6510) and any embedded
+ * resources, it produces either a `D64` disk image file or an
+ * image specifically for the `REU` expansion, ready for use on
+ * actual hardware or an emulator. It receives the compilation
+ * context, which includes the `c64reu` target configuration,
+ * paths to assembly source files and resources, the selected
+ * output format (`D64` or `REU` image), startup addresses/parameters,
+ * and program metadata. It assembles the 6510 source code and
+ * links resources (graphics, audio, data, and extended assets),
+ * distributing them between the Commodore 64’s main memory and the
+ * REU’s address space. It produces a `D64` disk image file (Commodore
+ * 1541 disk image), managing the track-and-sector structure, the BAM
+ * (Block Availability Map), and the disk directory, into which the
+ * program/loader for the C64-with-REU setup is placed. It creates a
+ * binary image specifically for the `REU` memory expansion,
+ * organizing data and resources into the banks and addresses of
+ * the expanded RAM so that the software running on the C64 can
+ * access or transfer them via the REU controller.
+ * Coordinates the integration between the resident binary/loader
+ * on the C64 and the content intended for the REU, adapting the
+ * packaging to the expanded memory capacity compared to a standard
+ * C64.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
  */
+
 void target_linkage(Environment *_environment) {
 
   switch (_environment->outputFileType) {
@@ -459,3 +481,59 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.d64");
+    environment->outputFileType = OUTPUT_FILE_TYPE_D64;
+    target_linkage(environment);
+    assert(access("test01.d64", F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.reu");
+    environment->outputFileType = OUTPUT_FILE_TYPE_REU;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.d64");
+    environment->outputFileType = OUTPUT_FILE_TYPE_D64;
+    target_linkage(environment);
+    assert(access("test01.d64", F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.reu");
+    environment->outputFileType = OUTPUT_FILE_TYPE_REU;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
