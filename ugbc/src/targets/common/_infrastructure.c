@@ -6227,7 +6227,8 @@ void variable_increment(Environment *_environment, char *_source) {
     return;
   }
 
-  Variable *source = variable_retrieve(_environment, _source);
+  Variable *source = variable_retrieve_or_define(
+      _environment, _source, _environment->defaultVariableType, 0);
 
   switch (VT_BITWIDTH(source->type)) {
   case 0:
