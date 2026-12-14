@@ -45,7 +45,7 @@ void environment_setup_retrohack(Environment *_environment);
 void environment_destroy(Environment *_environment, int _remove_files);
 
 /*------------------------------------------------------------------------*/
-/* BUFFERED
+/* BUFFERED OUTPUT
 /*------------------------------------------------------------------------*/
 
 void buffered_fprintf(Environment *_environment, FILE *_stream,
@@ -64,11 +64,17 @@ void buffered_push_output(Environment *_environment);
 /*------------------------------------------------------------------------*/
 
 void begin_compilation(Environment *_environment);
-void end_compilation(Environment *_environment);
 void target_finalization(Environment *_environment);
 void target_initialization(Environment *_environment);
 void target_linker_setup(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
+void end_compilation(Environment *_environment);
+
+/*------------------------------------------------------------------------*/
+/* EMBEDDED LIBRARYES
+/*------------------------------------------------------------------------*/
+
+void setup_text_variables(Environment *_environment); // untested
 
 /*------------------------------------------------------------------------*/
 /* 10 LINERS
@@ -84,7 +90,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-void setup_text_variables(Environment *_environment);
 void finalize_text_variables(Environment *_environment);
 ScreenMode *find_screen_mode_by_suggestion(Environment *_environment,
                                            int _bitmap, int _width, int _height,
