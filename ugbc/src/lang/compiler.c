@@ -91,7 +91,9 @@ void begin_compilation(Environment *_environment) {
 
 void end_compilation(Environment *_environment) {
 
-  gameloop_cleanup(_environment);
+  if (_environment->hasGameLoop) {
+    end_gameloop(_environment);
+  }
 
   if (_environment->anyProtothread) {
     begin_do_loop(_environment);
