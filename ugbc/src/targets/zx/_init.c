@@ -49,7 +49,7 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
  * `SCANCODEREAD`, `KEYBOARDPRESSED`, `KEYBOARDACTUAL`,
  * `KEYBOARDELAPSED`, `KEYBOARDASFSTATE`, `KEYBOARDQUEUEWPOS`,
  * `KEYBOARDQUEUERPOS`, `KEYBOARDQUEUE`, `KEYBOARDINKEY`,
- * `KEYBOARDSHIFT`, `DOJOERROR`, and `VBLSYNC`. Prepares the assembly
+ * `KEYBOARDSHIFT`, `and `VBLSYNC`. Prepares the assembly
  * modules associated with the target's startup routine for deployment.
  * If support for the "10-liner" competition is enabled, it generates
  * the corresponding runtime and subsequently re-initializes the
@@ -140,9 +140,6 @@ void target_initialization(Environment *_environment) {
   variable_import(_environment, "KEYBOARDSHIFT", VT_BYTE, 0);
   variable_global(_environment, "KEYBOARDSHIFT");
 
-  variable_import(_environment, "DOJOERROR", VT_BYTE, 0);
-  variable_global(_environment, "DOJOERROR");
-
   variable_import(_environment, "VBLSYNC", VT_BYTE, 0);
   variable_global(_environment, "VBLSYNC");
 
@@ -212,7 +209,6 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "KEYBOARDQUEUE") != NULL);
   assert(variable_find(environment->variables, "KEYBOARDINKEY") != NULL);
   assert(variable_find(environment->variables, "KEYBOARDSHIFT") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "VBLSYNC") != NULL);
   environment_destroy(environment, 1);
 
@@ -254,7 +250,6 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "KEYBOARDQUEUE") != NULL);
   assert(variable_find(environment->variables, "KEYBOARDINKEY") != NULL);
   assert(variable_find(environment->variables, "KEYBOARDSHIFT") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "VBLSYNC") != NULL);
   environment_destroy(environment, 1);
 }

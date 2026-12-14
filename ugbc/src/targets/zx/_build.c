@@ -28,17 +28,41 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
 
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
-
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
+
+/**
+ * @brief Link and package the final executable [`zx`]
+ *
+ * This function constitutes the final linking and packaging phase of
+ * the compiler for the `zx` target—specifically, the Sinclair ZX Spectrum
+ * 48K. Taking the generated Z80 assembly source code and any embedded
+ * resources as input, it produces a `TAP` file—a format representing a
+ * magnetic tape/cassette—ready for use on actual hardware, via audio
+ * interfaces/devices, or within an emulator. It receives the compilation
+ * context, which includes the `zx` target configuration, paths to Z80
+ * assembly source files and resources, the destination path and options
+ * for the output `TAP` file, load/execution addresses, and program
+ * metadata. It assembles the Z80 source code and links resources (such
+ * as graphics, screen data, UDG/sprites, audio/beeper data, etc.),
+ * assigning them to specific addresses within the ZX Spectrum’s 48 KB
+ * RAM memory space. It packages binary blocks into the `TAP` standard.
+ * Each block is preceded by a 2-byte length field (in little-endian
+ * format) and includes an initial flag, the actual data, and an XOR
+ * checksum byte. It typically organizes the file into a header and a
+ * data/machine-code block—optionally including a BASIC loader—so
+ * that the system’s `LOAD` command can correctly load and execute the
+ * program. It adheres to the ZX Spectrum 48K memory map (system ROM
+ * up to `0x3FFF` and user RAM from `0x4000` to `0xFFFF`, including
+ * the video/attribute area starting at `0x4000`), ensuring no overlaps
+ * occur between code, resources, the stack, and system areas.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 
 void target_linkage(Environment *_environment) {
 
@@ -157,3 +181,39 @@ void target_linkage(Environment *_environment) {
     }
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.tap");
+    environment->outputFileType = OUTPUT_FILE_TYPE_TAP;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.tap");
+    environment->outputFileType = OUTPUT_FILE_TYPE_TAP;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
