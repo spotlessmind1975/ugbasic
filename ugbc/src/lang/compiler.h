@@ -91,7 +91,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-int count_screen_mode_selected(Environment *_environment);
 int reset_screen_mode_selected(Environment *_environment);
 Bank *bank_find(Bank *_first, char *_name);
 

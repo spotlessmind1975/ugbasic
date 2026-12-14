@@ -13269,21 +13269,6 @@ int reset_screen_mode_selected(Environment *_environment) {
   }
 }
 
-int count_screen_mode_selected(Environment *_environment) {
-
-  int result = 0;
-  ScreenMode *screenMode = _environment->screenModes;
-
-  while (screenMode) {
-    if (screenMode->selected) {
-      ++result;
-    }
-    screenMode = screenMode->next;
-  }
-
-  return result;
-}
-
 /* <usermanual>
 @keyword MOD
 
