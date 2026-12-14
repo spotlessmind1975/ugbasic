@@ -11417,15 +11417,31 @@ int main( int _argc, char *_argv[] ) {
 
     welcome();
 
+    printf( " - suite_embed_utils\n");
     suite_embed_utils();
+
+    printf( " - suite_utils\n");
     suite_utils();
+
+    printf( "- suite_environment\n");
     suite_environment();
+
+    printf( "- suite_buffered\n");
     suite_buffered();
+
+    printf( "- suite_compiler\n");
     suite_compiler();
+
+    printf( "- suite_builder\n");
     suite_builder();
 
+    printf( "- suite_option_dialect\n");
     suite_option_dialect();
+
+    printf( "- suite_option_video_output\n");
     suite_option_video_output();
+
+    printf( "- suite_file_storage\n");
     suite_file_storage();
     
     printf( "Test suites executed successfully.\n\n");
