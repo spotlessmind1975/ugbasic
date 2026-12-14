@@ -89,7 +89,7 @@ void target_initialization(Environment *_environment) {
   }
 
   _environment->configurationFile =
-      fopen(_environment->configurationFileName, "wt");
+      fopen(_environment->configurationFileName, "w+b");
 
   if (!_environment->configurationFile) {
     fprintf(stderr, "Unable to open configuration file: %s\n",

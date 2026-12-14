@@ -65,9 +65,9 @@ void buffered_push_output(Environment *_environment);
 
 void begin_compilation(Environment *_environment);
 void end_compilation(Environment *_environment);
-void target_linker_setup(Environment *_environment);
 void target_finalization(Environment *_environment);
 void target_initialization(Environment *_environment);
+void target_linker_setup(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
 
 /*------------------------------------------------------------------------*/

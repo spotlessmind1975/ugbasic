@@ -40,6 +40,7 @@ char *test_get_output_buffer(Environment *_environment);
 void test_asm_file(char *_filename, char *_content);
 void test_touch_file(char *_filename);
 char *test_temp_name(char *_extension);
+char *test_get_configuration_content(Environment *_environment);
 
 int suite_utils();
 int suite_embed_utils();

@@ -135,6 +135,7 @@ void target_initialization(Environment *_environment) {
       outline1("LD SP, $%4.4x", _environment->stackStartAddress);
 
   deploy_preferred(cpcvars, src_hw_cpc_vars_asm);
+  deploy_preferred(cpcvarsGraphic, src_hw_cpc_vars_graphic_asm);
 
   cpu_init(_environment);
   _environment->program.startingAddress = 0x100;

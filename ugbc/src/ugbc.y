@@ -11352,6 +11352,19 @@ char * test_get_output_buffer( Environment * _environment ) {
 
 }
 
+char * test_get_configuration_content( Environment * _environment ) {
+
+    fseek( _environment->configurationFile, 0, SEEK_END );
+    int size = ftell( _environment->configurationFile );
+    fseek( _environment->configurationFile, 0, SEEK_SET );
+    char * outputBuffer = malloc( size + 1 );
+    memset( outputBuffer, 0, size + 1 );
+    (void)!fread( outputBuffer, 1, size, _environment->configurationFile );
+
+    return outputBuffer;
+
+}
+
 char * test_get_asm_file( Environment * _environment ) {
 
     FILE * producedAsmFile = fopen( _environment->asmFileName, "rt" );

@@ -46,3 +46,40 @@
  * @param _environment Current calling environment
  */
 void target_linker_setup(Environment *_environment) {}
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linker_setup() {
+
+  printf("-----------------------------\n");
+
+  {
+    Environment *environment = test_initialize_environment();
+    target_initialization(environment);
+    target_linker_setup(environment);
+    assert(environment->configurationFileName == NULL);
+    assert(environment->configurationFile == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_initialize_environment();
+    environment->tenLinerRulesEnforced = 1;
+    environment->vestigialConfig.palettePreserve = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    target_initialization(environment);
+    target_linker_setup(environment);
+    assert(environment->configurationFileName == NULL);
+    assert(environment->configurationFile == NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

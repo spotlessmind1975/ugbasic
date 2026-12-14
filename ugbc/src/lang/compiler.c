@@ -278,6 +278,7 @@ int test_end_compilation() {
 int test_target_initialization();
 int test_target_finalization();
 int test_target_peephole_optimizer();
+int test_target_linker_setup();
 
 int suite_compiler() {
 
@@ -295,6 +296,9 @@ int suite_compiler() {
 
   // target_peephole_optimizer
   test_target_peephole_optimizer();
+
+  // target_linker_setup
+  test_target_linker_setup();
 }
 
 #endif

@@ -96,28 +96,28 @@ void target_linkage(Environment *_environment) {
   strcopy(binaryName, _environment->asmFileName);
   p = strstr(binaryName, ".asm");
   if (p) {
-    memcpy(p, ".o");
+    strcpy(p, ".o");
     system_remove_safe(_environment, binaryName);
   }
 
   strcopy(binaryName, _environment->asmFileName);
   p = strstr(binaryName, ".asm");
   if (p) {
-    memcpy(p, ".def");
+    strcpy(p, ".def");
     system_remove_safe(_environment, binaryName);
   }
 
   strcopy(binaryName, _environment->asmFileName);
   p = strstr(binaryName, ".asm");
   if (p) {
-    memcpy(p, ".map");
+    strcpy(p, ".map");
     system_remove_safe(_environment, binaryName);
   }
 
   strcopy(binaryName, _environment->asmFileName);
   p = strstr(binaryName, ".asm");
   if (p) {
-    memcpy(p, ".sym");
+    strcpy(p, ".sym");
     system_remove_safe(_environment, binaryName);
   }
 }
