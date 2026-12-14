@@ -489,7 +489,7 @@ int ef9345_screen_mode_enable(Environment *_environment,
 void ef9345_bitmap_enable(Environment *_environment, int _width, int _height,
                           int _colors) {
 
-  ScreenMode *mode = screen_find_mode_by_suggestion(_environment, 1, _width,
+  ScreenMode *mode = screen_mode_find_by_suggestion(_environment, 1, _width,
                                                     _height, _colors, 8, 8);
 
   if (mode) {
@@ -516,7 +516,7 @@ void ef9345_bitmap_disable(Environment *_environment) {
 void ef9345_tilemap_enable(Environment *_environment, int _width, int _height,
                            int _colors, int _tile_width, int _tile_height) {
 
-  ScreenMode *mode = screen_find_mode_by_suggestion(
+  ScreenMode *mode = screen_mode_find_by_suggestion(
       _environment, 0, _width, _height, _colors, _tile_width, _tile_height);
 
   if (mode) {

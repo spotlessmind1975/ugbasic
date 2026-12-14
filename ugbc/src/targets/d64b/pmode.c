@@ -29,74 +29,73 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
- * @brief 
- * 
- * @param _environment 
- * @param _mode 
- * @param _start_page 
+ * @brief
+ *
+ * @param _environment
+ * @param _mode
+ * @param _start_page
  */
- /* <usermanual>
+/* <usermanual>
 @keyword PMODE
 @target d64b
 </usermanual> */
-void pmode( Environment * _environment, int _mode, int _start_page ) {
+void pmode(Environment *_environment, int _mode, int _start_page) {
 
-    int m = 0;
+  int m = 0;
 
-    switch( _mode ) {
-        // 0	128x96		BITMAP_MODE_RESOLUTION2
-        case 0:
-            m = BITMAP_MODE_RESOLUTION2;
-            break;
-        // 1	128x96		BITMAP_MODE_COLOR3
-        case 1:
-            m = BITMAP_MODE_COLOR3;
-            break;
-        // 2	192x128		BITMAP_MODE_RESOLUTION3
-        case 2:
-            m = BITMAP_MODE_RESOLUTION3;
-            break;
-        // 3	192x128		BITMAP_MODE_COLOR6
-        case 3:
-            m = BITMAP_MODE_COLOR6;
-            break;
-        // 4	256x192		BITMAP_MODE_RESOLUTION6        
-        case 4:
-            m = BITMAP_MODE_RESOLUTION6;
-            break;
-        default:
-            WARNING_SCREEN_MODE( _mode );
-            break;
+  switch (_mode) {
+  // 0	128x96		BITMAP_MODE_RESOLUTION2
+  case 0:
+    m = BITMAP_MODE_RESOLUTION2;
+    break;
+  // 1	128x96		BITMAP_MODE_COLOR3
+  case 1:
+    m = BITMAP_MODE_COLOR3;
+    break;
+  // 2	192x128		BITMAP_MODE_RESOLUTION3
+  case 2:
+    m = BITMAP_MODE_RESOLUTION3;
+    break;
+  // 3	192x128		BITMAP_MODE_COLOR6
+  case 3:
+    m = BITMAP_MODE_COLOR6;
+    break;
+  // 4	256x192		BITMAP_MODE_RESOLUTION6
+  case 4:
+    m = BITMAP_MODE_RESOLUTION6;
+    break;
+  default:
+    WARNING_SCREEN_MODE(_mode);
+    break;
+  }
+
+  if (m) {
+
+    ScreenMode *mode = screen_mode_find_by_id(_environment, m);
+
+    if (mode) {
+
+      c6847b_screen_mode_enable(_environment, mode);
+
+      _environment->currentMode = mode->id;
+      _environment->currentTileMode = mode->bitmap ? 0 : 1;
+
+      cpu_store_8bit(_environment, "CURRENTMODE", _environment->currentMode);
+      cpu_store_8bit(_environment, "CURRENTTILEMODE",
+                     _environment->currentTileMode);
+
+    } else {
+      WARNING_SCREEN_MODE(_mode);
     }
-
-    if ( m ) {
-
-        ScreenMode * mode = find_screen_mode_by_id( _environment, m );
-
-        if ( mode ) {
-            
-            c6847b_screen_mode_enable( _environment, mode );    
-
-            _environment->currentMode = mode->id;
-            _environment->currentTileMode = mode->bitmap ? 0 : 1;
-
-            cpu_store_8bit( _environment, "CURRENTMODE", _environment->currentMode );
-            cpu_store_8bit( _environment, "CURRENTTILEMODE", _environment->currentTileMode );
-
-        } else {
-            WARNING_SCREEN_MODE( _mode );
-        }
-
-    }
-
+  }
 }

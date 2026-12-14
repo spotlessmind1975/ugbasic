@@ -29,48 +29,48 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit ASM code for <b>SCREEN [mode]</b>
- * 
+ *
  * This function outputs assembly code to change the current mode.
- * 
+ *
  * @param _environment Current calling environment
  * @param _mode Mode to change to
  */
-void screen_mode( Environment * _environment, int _mode ) {
+void screen_mode(Environment *_environment, int _mode) {
 
-    ScreenMode * mode = find_screen_mode_by_id( _environment, _mode );
+  ScreenMode *mode = screen_mode_find_by_id(_environment, _mode);
 
-    if ( mode ) {
-        vic1_screen_mode_enable( _environment, mode );    
+  if (mode) {
+    vic1_screen_mode_enable(_environment, mode);
 
-        _environment->currentMode = mode->id;
-        _environment->currentTileMode = mode->bitmap ? 0 : 1;
+    _environment->currentMode = mode->id;
+    _environment->currentTileMode = mode->bitmap ? 0 : 1;
 
-        cpu_store_8bit( _environment, "CURRENTMODE", _environment->currentMode );
-        cpu_store_8bit( _environment, "CURRENTTILEMODE", _environment->currentTileMode );
+    cpu_store_8bit(_environment, "CURRENTMODE", _environment->currentMode);
+    cpu_store_8bit(_environment, "CURRENTTILEMODE",
+                   _environment->currentTileMode);
 
-    } else {
-        WARNING_SCREEN_MODE( _mode );
-    }
-    
+  } else {
+    WARNING_SCREEN_MODE(_mode);
+  }
 }
 
-void screen_type_color_set( Environment * _environment, int _type, int _color_set ) {
+void screen_type_color_set(Environment *_environment, int _type,
+                           int _color_set) {
 
-    if ( _type == 0 ) {
-        tilemap_enable( _environment, 0, 0, 0, 0, 0 );
-    } else {
-        bitmap_enable( _environment, 0, 0, 0 );
-    }
-
+  if (_type == 0) {
+    tilemap_enable(_environment, 0, 0, 0, 0, 0);
+  } else {
+    bitmap_enable(_environment, 0, 0, 0);
+  }
 }

@@ -29,20 +29,20 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit ASM code for <b>CAN SCREEN [mode]</b>
- * 
+ *
  * This function outputs assembly code to check if the given mode is available.
- * 
+ *
  * @param _environment Current calling environment
  * @param _mode Mode to check
  */
@@ -51,13 +51,13 @@
 
 @english
 This instruction allows you to check if a certain screen mode is available or
-not. If that mode is available, the instruction will return the value ''TRUE''. 
+not. If that mode is available, the instruction will return the value ''TRUE''.
 Otherwise, the statement will return ''FALSE''.
 
 @italian
-Questa istruzione consente di verificare se una determinata modalità dello 
-schermo è disponibile o meno. Se lo è, l'istruzione restituirà il valore ''TRUE''.
-In caso contrario, l'istruzione restituirà ''FALSE''.
+Questa istruzione consente di verificare se una determinata modalità dello
+schermo è disponibile o meno. Se lo è, l'istruzione restituirà il valore
+''TRUE''. In caso contrario, l'istruzione restituirà ''FALSE''.
 
 @syntax = CAN SCREEN mode
 
@@ -69,19 +69,17 @@ In caso contrario, l'istruzione restituirà ''FALSE''.
 
 @deprecated
  </usermanual> */
-Variable * screen_can( Environment * _environment, int _mode ) {
+Variable *screen_can(Environment *_environment, int _mode) {
 
-    ScreenMode * mode = find_screen_mode_by_id( _environment, _mode );
+  ScreenMode *mode = screen_mode_find_by_id(_environment, _mode);
 
-    Variable * result = variable_temporary( _environment, VT_SBYTE, "(can screen)" );
-    
-    if ( mode ) {
-        cpu_store_8bit( _environment, result->realName, 0xff );
-    } else {
-        cpu_store_8bit( _environment, result->realName, 0x0 );
-    }
+  Variable *result = variable_temporary(_environment, VT_SBYTE, "(can screen)");
 
-    return result;
-    
+  if (mode) {
+    cpu_store_8bit(_environment, result->realName, 0xff);
+  } else {
+    cpu_store_8bit(_environment, result->realName, 0x0);
+  }
+
+  return result;
 }
-

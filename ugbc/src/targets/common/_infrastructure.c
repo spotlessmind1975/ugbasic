@@ -13284,22 +13284,6 @@ int count_screen_mode_selected(Environment *_environment) {
   return result;
 }
 
-ScreenMode *find_screen_mode_by_id(Environment *_environment, int _id) {
-
-  ScreenMode *screenMode = _environment->screenModes;
-  ScreenMode *firstMode = NULL;
-
-  while (screenMode) {
-    if (screenMode->id == _id) {
-      firstMode = screenMode;
-      break;
-    }
-    screenMode = screenMode->next;
-  }
-
-  return firstMode;
-}
-
 /* <usermanual>
 @keyword MOD
 

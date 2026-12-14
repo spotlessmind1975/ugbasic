@@ -29,20 +29,20 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit ASM code for <b>SCREEN [mode]</b>
- * 
+ *
  * This function outputs assembly code to change the current mode.
- * 
+ *
  * @param _environment Current calling environment
  * @param _mode Mode to change to
  */
@@ -51,13 +51,13 @@
 
 @english
 
-The ''SCREEN'' command allows you to switch mode, from text mode 
-(where you can display only characters) to graphics mode, 
+The ''SCREEN'' command allows you to switch mode, from text mode
+(where you can display only characters) to graphics mode,
 where you can draw points, lines, and complex shapes on the screen.
 
-Most games use graphics mode to display characters, scenery, and 
-animations. You can create slide shows and presentations with 
-eye-catching visuals, and you will have access to canvas 
+Most games use graphics mode to display characters, scenery, and
+animations. You can create slide shows and presentations with
+eye-catching visuals, and you will have access to canvas
 to create digital art.
 
 The ''mode'' parameter represent a specific graphic mode, different
@@ -65,15 +65,15 @@ from target to target.
 
 @italian
 
-Il comando ''SCREEN'' ti consente di cambiare modalità, dalla 
-modalità testo (dove puoi visualizzare solo caratteri) alla modalità 
+Il comando ''SCREEN'' ti consente di cambiare modalità, dalla
+modalità testo (dove puoi visualizzare solo caratteri) alla modalità
 grafica, dove puoi disegnare punti, linee e forme complesse sullo schermo.
 
-La maggior parte dei giochi usa la modalità grafica per visualizzare 
-personaggi, scenari e animazioni. Puoi creare presentazioni e slideshow 
+La maggior parte dei giochi usa la modalità grafica per visualizzare
+personaggi, scenari e animazioni. Puoi creare presentazioni e slideshow
 con immagini accattivanti e avrai accesso a canvas per creare arte digitale.
 
-Il parametro ''mode'' rappresenta una modalità grafica specifica, diversa 
+Il parametro ''mode'' rappresenta una modalità grafica specifica, diversa
 da target a target.
 
 @syntax SCREEN [#]mode
@@ -88,31 +88,31 @@ da target a target.
 
 </usermanual> */
 
-void screen_mode( Environment * _environment, int _mode ) {
+void screen_mode(Environment *_environment, int _mode) {
 
-    ScreenMode * mode = find_screen_mode_by_id( _environment, _mode );
+  ScreenMode *mode = screen_mode_find_by_id(_environment, _mode);
 
-    if ( mode ) {
-        vic2_screen_mode_enable( _environment, mode );    
+  if (mode) {
+    vic2_screen_mode_enable(_environment, mode);
 
-        _environment->currentMode = mode->id;
-        _environment->currentTileMode = mode->bitmap ? 0 : 1;
+    _environment->currentMode = mode->id;
+    _environment->currentTileMode = mode->bitmap ? 0 : 1;
 
-        cpu_store_8bit( _environment, "CURRENTMODE", _environment->currentMode );
-        cpu_store_8bit( _environment, "CURRENTTILEMODE", _environment->currentTileMode );
+    cpu_store_8bit(_environment, "CURRENTMODE", _environment->currentMode);
+    cpu_store_8bit(_environment, "CURRENTTILEMODE",
+                   _environment->currentTileMode);
 
-    } else {
-        WARNING_SCREEN_MODE( _mode );
-    }
-    
+  } else {
+    WARNING_SCREEN_MODE(_mode);
+  }
 }
 
-void screen_type_color_set( Environment * _environment, int _type, int _color_set ) {
+void screen_type_color_set(Environment *_environment, int _type,
+                           int _color_set) {
 
-    if ( _type == 0 ) {
-        tilemap_enable( _environment, 0, 0, 0, 0, 0 );
-    } else {
-        bitmap_enable( _environment, 0, 0, 0 );
-    }
-
+  if (_type == 0) {
+    tilemap_enable(_environment, 0, 0, 0, 0, 0);
+  } else {
+    bitmap_enable(_environment, 0, 0, 0);
+  }
 }

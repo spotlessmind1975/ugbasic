@@ -706,7 +706,7 @@ int cpc_screen_mode_enable(Environment *_environment,
 void cpc_bitmap_enable(Environment *_environment, int _width, int _height,
                        int _colors) {
 
-  ScreenMode *mode = screen_find_mode_by_suggestion(_environment, 1, _width,
+  ScreenMode *mode = screen_mode_find_by_suggestion(_environment, 1, _width,
                                                     _height, _colors, 8, 8);
 
   if (mode) {
@@ -732,7 +732,7 @@ void cpc_bitmap_disable(Environment *_environment) {}
 void cpc_tilemap_enable(Environment *_environment, int _width, int _height,
                         int _colors, int _tile_width, int _tile_height) {
 
-  ScreenMode *mode = screen_find_mode_by_suggestion(
+  ScreenMode *mode = screen_mode_find_by_suggestion(
       _environment, 0, _width, _height, _colors, _tile_width, _tile_height);
 
   if (mode) {
@@ -1146,7 +1146,7 @@ void cpc_initialization(Environment *_environment) {
     bitmapModeDefault = BITMAP_MODE_GRAPHIC1;
   }
   cpc_screen_mode_enable(
-      _environment, find_screen_mode_by_id(_environment, bitmapModeDefault));
+      _environment, screen_mode_find_by_id(_environment, bitmapModeDefault));
 
   font_descriptors_init(_environment, 0);
 
