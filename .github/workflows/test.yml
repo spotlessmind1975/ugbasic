@@ -16,7 +16,7 @@ jobs:
       with:        
         submodules: 'true'
     - name: Unit tests for ATARI 400/800
-      run: make target=atari test
+      run: make target=atari debug=1 test
     - name: Unit tests for ATARI XESG/XL
       run: make target=atarixl test
     - name: Unit tests for Commodore 128 (CPU 8501)
