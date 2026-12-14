@@ -29,33 +29,20 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit tail of linker's configuration file lines
- * 
+ *
  * This function emit the header of linker's configuration file.
- * 
+ *
  * @param _environment Current calling environment
  */
-void linker_setup( Environment * _environment ) {
-
-}
-
-/**
- * @brief Emit tail of linker's configuration file lines
- * 
- * This function emit the tail of linker's configuration file.
- * 
- * @param _environment Current calling environment
- */
-void linker_cleanup( Environment * _environment ) {
-    
-}
+void linker_setup(Environment *_environment) {}

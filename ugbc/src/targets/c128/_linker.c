@@ -29,145 +29,153 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-static void linker_setup_variables_memory( Environment * _environment, Variable * _variable ) {
+static void linker_setup_variables_memory(Environment *_environment,
+                                          Variable *_variable) {
 
-    Variable * variable = _variable;
+  Variable *variable = _variable;
 
-    while( variable ) {
+  while (variable) {
 
-        if ( (variable->memoryArea && variable->bankAssigned != -1 && !variable->assigned) || ( !variable->assigned || ( variable->assigned && !variable->temporary ) ) && !variable->imported && !variable->memoryArea ) {
-            switch( variable->type ) {
-                case VT_MUSIC:
-                    if ( variable->sidFile ) {
-                        if ( variable->sidFile->loadAddress ) {
-                            //cfgline3("MEM%s:     file = \"\", start = $%4.4x,     size = $%4.4x;", variable->name, variable->sidFile->loadAddress, variable->sidFile->size );
-                        }
-                    }
-            }
+    if ((variable->memoryArea && variable->bankAssigned != -1 &&
+         !variable->assigned) ||
+        (!variable->assigned || (variable->assigned && !variable->temporary)) &&
+            !variable->imported && !variable->memoryArea) {
+      switch (variable->type) {
+      case VT_MUSIC:
+        if (variable->sidFile) {
+          if (variable->sidFile->loadAddress) {
+            // cfgline3("MEM%s:     file = \"\", start = $%4.4x,     size =
+            // $%4.4x;", variable->name, variable->sidFile->loadAddress,
+            // variable->sidFile->size );
+          }
         }
-
-        variable = variable->next;
-
+      }
     }
 
+    variable = variable->next;
+  }
 }
 
-static void linker_setup_variables_segment( Environment * _environment, Variable * _variable ) {
+static void linker_setup_variables_segment(Environment *_environment,
+                                           Variable *_variable) {
 
-    Variable * variable = _variable;
+  Variable *variable = _variable;
 
-    while( variable ) {
+  while (variable) {
 
-        if ( (variable->memoryArea && variable->bankAssigned != -1 && !variable->assigned) || ( !variable->assigned || ( variable->assigned && !variable->temporary ) ) && !variable->imported && !variable->memoryArea ) {
-            switch( variable->type ) {
-                case VT_MUSIC:
-                    if ( variable->sidFile ) {
-                        if ( variable->sidFile->loadAddress ) {
-                            cfgline2("%s:  load = MAIN, type = overwrite,  optional = yes, start = $%4.4x;", variable->name, variable->sidFile->loadAddress );
-                        }
-                    }
-            }
+    if ((variable->memoryArea && variable->bankAssigned != -1 &&
+         !variable->assigned) ||
+        (!variable->assigned || (variable->assigned && !variable->temporary)) &&
+            !variable->imported && !variable->memoryArea) {
+      switch (variable->type) {
+      case VT_MUSIC:
+        if (variable->sidFile) {
+          if (variable->sidFile->loadAddress) {
+            cfgline2("%s:  load = MAIN, type = overwrite,  optional = yes, "
+                     "start = $%4.4x;",
+                     variable->name, variable->sidFile->loadAddress);
+          }
         }
-
-        variable = variable->next;
-
+      }
     }
 
+    variable = variable->next;
+  }
 }
 
 /**
  * @brief Emit tail of linker's configuration file lines
- * 
+ *
  * This function emit the header of linker's configuration file.
- * 
+ *
  * @param _environment Current calling environment
  */
-void linker_setup( Environment * _environment ) {
+void linker_setup(Environment *_environment) {
 
-    if ( _environment->program.startingAddress < 0x1c0e ) {
-        CRITICAL_INVALID_PROGRAM_START( _environment->program.startingAddress );
+  if (_environment->program.startingAddress < 0x1c0e) {
+    CRITICAL_INVALID_PROGRAM_START(_environment->program.startingAddress);
+  }
+
+  cfghead0("FEATURES {");
+  cfgline0("STARTADDRESS: default = $1c01;");
+  cfghead0("}");
+  cfghead0("MEMORY {");
+  cfgline0("ZP:       file = \"\", start = $0002,  size = $00FE,      define = "
+           "yes;");
+  // cfgline0("LOADADDR: file = %O, start = %S - 2, size = $0002;");
+
+  MemoryArea *actual = _environment->memoryAreas;
+  int maxAddress = 0xFBFF - 4096;
+  while (actual) {
+    int realMaxAddress = 0x800 + actual->start + (actual->end - actual->start);
+    if (actual->type != MAT_RAM && realMaxAddress > maxAddress) {
+      maxAddress = realMaxAddress;
     }
+    actual = actual->next;
+  }
 
-    cfghead0("FEATURES {");
-    cfgline0("STARTADDRESS: default = $1c01;");
-    cfghead0("}");
-    cfghead0("MEMORY {");
-    cfgline0("ZP:       file = \"\", start = $0002,  size = $00FE,      define = yes;");
-    // cfgline0("LOADADDR: file = %O, start = %S - 2, size = $0002;");
+  cfgline1("MAIN:     file = %%O, start = %%S-2,     size = $%4.4x - %%S;",
+           (unsigned short)maxAddress);
 
-    MemoryArea * actual = _environment->memoryAreas;
-    int maxAddress = 0xFBFF - 4096;
-    while( actual ) {
-        int realMaxAddress = 0x800 + actual->start + ( actual->end - actual->start );
-        if ( actual->type != MAT_RAM && realMaxAddress > maxAddress ) {
-            maxAddress = realMaxAddress;
-        }
-        actual = actual->next;
+  actual = _environment->memoryAreas;
+  while (actual) {
+    if (actual->type == MAT_RAM) {
+      cfgline3("RAM%3.3x:     file = \"\", start = $%4.4x,     size = $%4.4x;",
+               actual->id, (unsigned short)actual->start,
+               (unsigned short)(actual->end - actual->start));
     }
+    actual = actual->next;
+  }
 
-    cfgline1("MAIN:     file = %%O, start = %%S-2,     size = $%4.4x - %%S;", (unsigned short)maxAddress);
+  linker_setup_variables_memory(_environment, _environment->variables);
+  for (int j = 0; j < (_environment->currentProcedure + 1); ++j) {
+    linker_setup_variables_memory(_environment, _environment->tempVariables[j]);
+  }
 
-    actual = _environment->memoryAreas;
-    while( actual ) {
-        if ( actual->type == MAT_RAM  ) {
-            cfgline3("RAM%3.3x:     file = \"\", start = $%4.4x,     size = $%4.4x;", actual->id, (unsigned short)actual->start, (unsigned short)(actual->end - actual->start) );
-        }
-        actual = actual->next;
+  cfghead0("}");
+  cfghead0("SEGMENTS {");
+  cfgline0("ZEROPAGE: load = ZP,       type = zp,  optional = yes;");
+  // cfgline0("LOADADDR: load = LOADADDR, type = ro;");
+  // cfgline0("EXEHDR:   load = MAIN,     type = ro,  optional = yes;");
+
+  cfgline0("BASIC:    load = MAIN,     type = ro,  optional = no;");
+  cfgline1("CODE:     load = MAIN,     type = rw,  start = $%4.4x;",
+           _environment->program.startingAddress);
+  cfgline0("RODATA:   load = MAIN,     type = ro,  optional = yes;");
+  cfgline0("DATA:     load = MAIN,     type = rw,  optional = yes;");
+  cfgline0(
+      "BSS:      load = MAIN,     type = bss, optional = yes, define = yes;");
+  cfgline0("UDCCHAR:  load = MAIN, type = overwrite,  optional = yes, start = "
+           "$9800;");
+
+  actual = _environment->memoryAreas;
+  while (actual) {
+    if (actual->type == MAT_RAM) {
+      cfgline3("MA%3.3x:  load = RAM%3.3x, type = overwrite,  optional = yes, "
+               "start = $%4.4x;",
+               actual->id, actual->id, actual->start);
+    } else {
+      cfgline2("MA%3.3x:  load = MAIN, type = overwrite,  optional = yes, "
+               "start = $%4.4x;",
+               actual->id, actual->start);
     }
+    actual = actual->next;
+  }
 
-    linker_setup_variables_memory( _environment, _environment->variables );
-    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-        linker_setup_variables_memory( _environment, _environment->tempVariables[j] );
-    }
+  linker_setup_variables_segment(_environment, _environment->variables);
+  for (int j = 0; j < (_environment->currentProcedure + 1); ++j) {
+    linker_setup_variables_segment(_environment,
+                                   _environment->tempVariables[j]);
+  }
 
-    cfghead0("}");
-    cfghead0("SEGMENTS {");
-    cfgline0("ZEROPAGE: load = ZP,       type = zp,  optional = yes;");
-    // cfgline0("LOADADDR: load = LOADADDR, type = ro;");
-    // cfgline0("EXEHDR:   load = MAIN,     type = ro,  optional = yes;");
-
-    cfgline0("BASIC:    load = MAIN,     type = ro,  optional = no;");
-    cfgline1("CODE:     load = MAIN,     type = rw,  start = $%4.4x;", _environment->program.startingAddress );
-    cfgline0("RODATA:   load = MAIN,     type = ro,  optional = yes;");
-    cfgline0("DATA:     load = MAIN,     type = rw,  optional = yes;");
-    cfgline0("BSS:      load = MAIN,     type = bss, optional = yes, define = yes;");
-    cfgline0("UDCCHAR:  load = MAIN, type = overwrite,  optional = yes, start = $9800;");
-
-    actual = _environment->memoryAreas;
-    while( actual ) {
-        if ( actual->type == MAT_RAM ) {
-            cfgline3("MA%3.3x:  load = RAM%3.3x, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->id, actual->start);
-        } else {
-            cfgline2("MA%3.3x:  load = MAIN, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->start);
-        }        
-        actual = actual->next;
-    }
-
-    linker_setup_variables_segment( _environment, _environment->variables );
-    for( int j=0; j< (_environment->currentProcedure+1); ++j ) {
-        linker_setup_variables_segment( _environment, _environment->tempVariables[j] );
-    }
-    
-}
-
-/**
- * @brief Emit tail of linker's configuration file lines
- * 
- * This function emit the tail of linker's configuration file.
- * 
- * @param _environment Current calling environment
- */
-void linker_cleanup( Environment * _environment ) {
- 
-    cfghead0("}");
-    
+  cfghead0("}");
 }

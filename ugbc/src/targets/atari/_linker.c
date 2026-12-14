@@ -29,109 +29,108 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit tail of linker's configuration file lines
- * 
+ *
  * This function emit the header of linker's configuration file.
- * 
+ *
  * @param _environment Current calling environment
  */
-void linker_setup( Environment * _environment ) {
+void linker_setup(Environment *_environment) {
 
-    if ( _environment->program.startingAddress < 0x2000 ) {
-        CRITICAL_INVALID_PROGRAM_START( _environment->program.startingAddress );
+  if (_environment->program.startingAddress < 0x2000) {
+    CRITICAL_INVALID_PROGRAM_START(_environment->program.startingAddress);
+  }
+
+  int size =
+      _environment->frameBufferStart - _environment->program.startingAddress;
+
+  if (size < 0) {
+    CRITICAL_INVALID_PROGRAM_START(_environment->program.startingAddress);
+  }
+
+  cfghead0("FEATURES {");
+  cfgline1("STARTADDRESS: default = $%4.4x;",
+           _environment->program.startingAddress);
+  cfghead0("}");
+
+  cfghead0("SYMBOLS {");
+  cfghead0("}");
+
+  cfghead0("MEMORY {");
+  cfgline0("ZP:      	start = $0096, size = $007E, type = rw, define = yes;");
+  cfgline0("HEADER:  	start = $0000, size = $0006, file = %O;");
+  cfgline1("MAIN:     start = %%S,    size = $%4.4x, file = %%O;", size);
+  cfgline0("TRAILER:	start = $0000, size = $0006, file = %O;");
+
+  MemoryArea *actual = _environment->memoryAreas;
+  while (actual) {
+    if (actual->type == MAT_RAM) {
+      cfgline3("RAM%3.3x:     file = \"\", start = $%4.4x,     size = $%4.4x;",
+               actual->id, (unsigned short)actual->start,
+               (unsigned short)(actual->end - actual->start));
     }
+    actual = actual->next;
+  }
 
-    int size = _environment->frameBufferStart - _environment->program.startingAddress;
+  cfghead0("}");
 
-    if ( size < 0 ) {
-        CRITICAL_INVALID_PROGRAM_START( _environment->program.startingAddress );
+  cfghead0("FEATURES {");
+  cfgline0("CONDES: segment = INIT,");
+  cfgline0("   type = constructor,");
+  cfgline0("   label = __CONSTRUCTOR_TABLE__,");
+  cfgline0("   count = __CONSTRUCTOR_COUNT__;");
+  cfgline0("CONDES: segment = RODATA,");
+  cfgline0("   type = destructor,");
+  cfgline0("   label = __DESTRUCTOR_TABLE__,");
+  cfgline0("   count = __DESTRUCTOR_COUNT__;");
+  cfgline0("CONDES: type = interruptor,");
+  cfgline0("   segment = RODATA,");
+  cfgline0("   label = __INTERRUPTOR_TABLE__,");
+  cfgline0("count = __INTERRUPTOR_COUNT__;");
+  cfghead0("}");
+
+  cfghead0("SEGMENTS {");
+  cfgline0("EXEHDR:   load = HEADER,  type = ro;");
+  cfgline0(
+      "STARTUP:  load = MAIN,     type = ro, define = yes, optional = yes;");
+  cfgline0(
+      "LOWCODE:  load = MAIN,     type = ro, define = yes, optional = yes;");
+  cfgline0(
+      "INIT:     load = MAIN,     type = ro,               optional = yes;");
+  cfgline0("CODE:     load = MAIN,     type = ro, define = yes;");
+  cfgline0("RODATA:   load = MAIN,     type = ro;");
+  cfgline0("DATA:     load = MAIN,     type = rw;");
+  cfgline0(
+      "ZPSAVE:   load = MAIN,     type = bss, define = yes, optional = yes;");
+  cfgline0("BSS:      load = MAIN,     type = bss, define = yes;");
+
+  actual = _environment->memoryAreas;
+  actual = _environment->memoryAreas;
+  while (actual) {
+    if (actual->type == MAT_RAM) {
+      cfgline3("MA%3.3x:  load = RAM%3.3x, type = overwrite,  optional = yes, "
+               "start = $%4.4x;",
+               actual->id, actual->id, actual->start);
+    } else {
+      cfgline2("MA%3.3x:  load = MAIN, type = overwrite,  optional = yes, "
+               "start = $%4.4x;",
+               actual->id, actual->start);
     }
-
-    cfghead0("FEATURES {");
-    cfgline1("STARTADDRESS: default = $%4.4x;", _environment->program.startingAddress);
-    cfghead0("}");
-
-    cfghead0("SYMBOLS {");
-    cfghead0("}");
-
-    cfghead0("MEMORY {");
-    cfgline0("ZP:      	start = $0096, size = $007E, type = rw, define = yes;");
-    cfgline0("HEADER:  	start = $0000, size = $0006, file = %O;");
-    cfgline1("MAIN:     start = %%S,    size = $%4.4x, file = %%O;", size);
-    cfgline0("TRAILER:	start = $0000, size = $0006, file = %O;");
-
-    MemoryArea * actual = _environment->memoryAreas;
-    while( actual ) {
-        if ( actual->type == MAT_RAM  ) {
-            cfgline3("RAM%3.3x:     file = \"\", start = $%4.4x,     size = $%4.4x;", actual->id, (unsigned short)actual->start, (unsigned short)(actual->end - actual->start) );
-        }
-        actual = actual->next;
-    }
-
-    cfghead0("}");
-
-    cfghead0("FEATURES {");
-    cfgline0("CONDES: segment = INIT,");
-    cfgline0("   type = constructor,");
-    cfgline0("   label = __CONSTRUCTOR_TABLE__,");
-    cfgline0("   count = __CONSTRUCTOR_COUNT__;");
-    cfgline0("CONDES: segment = RODATA,");
-    cfgline0("   type = destructor,");
-	cfgline0("   label = __DESTRUCTOR_TABLE__,");
-	cfgline0("   count = __DESTRUCTOR_COUNT__;");
-    cfgline0("CONDES: type = interruptor,");
-    cfgline0("   segment = RODATA,");
-	cfgline0("   label = __INTERRUPTOR_TABLE__,");
-    cfgline0("count = __INTERRUPTOR_COUNT__;");
-    cfghead0("}");
-
-    cfghead0("SEGMENTS {");
-    cfgline0("EXEHDR:   load = HEADER,  type = ro;");
-    cfgline0("STARTUP:  load = MAIN,     type = ro, define = yes, optional = yes;");
-    cfgline0("LOWCODE:  load = MAIN,     type = ro, define = yes, optional = yes;");
-    cfgline0("INIT:     load = MAIN,     type = ro,               optional = yes;");
-    cfgline0("CODE:     load = MAIN,     type = ro, define = yes;");
-    cfgline0("RODATA:   load = MAIN,     type = ro;");
-    cfgline0("DATA:     load = MAIN,     type = rw;");
-    cfgline0("ZPSAVE:   load = MAIN,     type = bss, define = yes, optional = yes;");
-    cfgline0("BSS:      load = MAIN,     type = bss, define = yes;");
-    
-    actual = _environment->memoryAreas;
-    actual = _environment->memoryAreas;
-    while( actual ) {
-        if ( actual->type == MAT_RAM ) {
-            cfgline3("MA%3.3x:  load = RAM%3.3x, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->id, actual->start);
-        } else {
-            cfgline2("MA%3.3x:  load = MAIN, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->start);
-        }        
-        actual = actual->next;
-    }
-    cfgline0("HEAP:     load = MAIN,     type = bss, optional = yes; # must sit just below stack");
-    cfgline0("ZEROPAGE: load = ZP,      type = zp;");
-    cfgline0("AUTOSTRT: load = TRAILER,	type = ro;");
- 
-}
-
-
-/**
- * @brief Emit tail of linker's configuration file lines
- * 
- * This function emit the tail of linker's configuration file.
- * 
- * @param _environment Current calling environment
- */
-void linker_cleanup( Environment * _environment ) {
- 
-    cfghead0("}");
-    
+    actual = actual->next;
+  }
+  cfgline0("HEAP:     load = MAIN,     type = bss, optional = yes; # must sit "
+           "just below stack");
+  cfgline0("ZEROPAGE: load = ZP,      type = zp;");
+  cfgline0("AUTOSTRT: load = TRAILER,	type = ro;");
+  cfghead0("}");
 }

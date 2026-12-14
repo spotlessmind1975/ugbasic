@@ -29,53 +29,44 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit tail of linker's configuration file lines
- * 
+ *
  * This function emit the header of linker's configuration file.
- * 
+ *
  * @param _environment Current calling environment
  */
-void linker_setup( Environment * _environment ) {
+void linker_setup(Environment *_environment) {
 
-    cfghead0("FEATURES {");
-    cfgline0("STARTADDRESS: default = $11FF;");
-    cfghead0("}");
+  cfghead0("FEATURES {");
+  cfgline0("STARTADDRESS: default = $11FF;");
+  cfghead0("}");
 
-    cfghead0("MEMORY {");
-    cfgline0("ZP:    start = $0000, size = $0100, type = rw;");
-    cfgline0("RAM0:  start = $0400, size = $0C00, type = rw;");
-    cfgline0("MAIN:  start = $11FF, size = $5E01, type = rw, fill = yes, fillVal = $00;");
-    cfghead0("}");
+  cfghead0("MEMORY {");
+  cfgline0("ZP:    start = $0000, size = $0100, type = rw;");
+  cfgline0("RAM0:  start = $0400, size = $0C00, type = rw;");
+  cfgline0("MAIN:  start = $11FF, size = $5E01, type = rw, fill = yes, fillVal "
+           "= $00;");
+  cfghead0("}");
 
-    cfghead0("SEGMENTS {");
-    cfgline0("ZEROPAGE: load = ZP,   type = zp,  optional = yes;");
-    cfgline0("BASIC:    load = MAIN,  type = rw,  optional = no ;");
-    cfgline0("DATA:     load = MAIN,  type = rw,  optional = yes;");
-    cfgline0("BSS:      load = MAIN,  type = bss, optional = yes;");
-    cfgline0("UDCCHAR:  load = MAIN, type = overwrite,  optional = yes, start = $1800;");
-    cfgline1("CODE:     load = MAIN,  type = overwrite,  optional = yes, start = $%4.4x;", _environment->program.startingAddress);
-
-}
-
-/**
- * @brief Emit tail of linker's configuration file lines
- * 
- * This function emit the tail of linker's configuration file.
- * 
- * @param _environment Current calling environment
- */
-void linker_cleanup( Environment * _environment ) {
- 
-    cfghead0("}");
-    
+  cfghead0("SEGMENTS {");
+  cfgline0("ZEROPAGE: load = ZP,   type = zp,  optional = yes;");
+  cfgline0("BASIC:    load = MAIN,  type = rw,  optional = no ;");
+  cfgline0("DATA:     load = MAIN,  type = rw,  optional = yes;");
+  cfgline0("BSS:      load = MAIN,  type = bss, optional = yes;");
+  cfgline0("UDCCHAR:  load = MAIN, type = overwrite,  optional = yes, start = "
+           "$1800;");
+  cfgline1("CODE:     load = MAIN,  type = overwrite,  optional = yes, start = "
+           "$%4.4x;",
+           _environment->program.startingAddress);
+  cfghead0("}");
 }
