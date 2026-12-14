@@ -13259,16 +13259,6 @@ Variable *variable_bit(Environment *_environment, char *_value,
   return result;
 }
 
-int reset_screen_mode_selected(Environment *_environment) {
-
-  ScreenMode *screenMode = _environment->screenModes;
-
-  while (screenMode) {
-    screenMode->selected = 0;
-    screenMode = screenMode->next;
-  }
-}
-
 /* <usermanual>
 @keyword MOD
 

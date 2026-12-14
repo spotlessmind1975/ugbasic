@@ -1985,7 +1985,7 @@ void gtia_initialization(Environment *_environment) {
 
   gtia_tilemap_enable(_environment, 40, 24, 1, 8, 8);
 
-  reset_screen_mode_selected(_environment);
+  screen_mode_selected_reset(_environment);
 
   if (_environment->vestigialConfig.clsImplicit) {
     gtia_cls(_environment);

@@ -1588,7 +1588,7 @@ void tms9918_initialization(Environment *_environment) {
   variable_global(_environment, "CONSOLEWB");
 
   // tms9918_tilemap_enable( _environment, 40, 24, 1, 8, 8 );
-  // reset_screen_mode_selected( _environment );
+  // screen_mode_selected_reset( _environment );
 
   _environment->currentMode = 1;
   _environment->fontWidth = 8;
