@@ -544,6 +544,36 @@ void generate_dsk(Environment *_environment) {
   remove(binaryName);
 }
 
+/**
+ * @brief Link and package the final executable [`msx1`]
+ *
+ * This function constitutes the final linking and packaging phase of the
+ * compiler for the `msx1` target—that is, the MSX home computer standard.
+ * Taking the generated Z80 assembly source code and any embedded resources
+ * as input, it produces either a valid ROM cartridge image or a `DSK` disk
+ * image, ready for use on actual hardware or an emulator. It receives the
+ * compilation context, which includes the `msx1` target configuration,
+ * paths to Z80 assembly source files and resources, the selected output
+ * format (`ROM` or `DSK`), startup addresses/parameters, and program
+ * metadata. It assembles the Z80 source code and links resources (tiles,
+ * sprites, patterns, audio, data), assigning them to specific addresses
+ * within the MSX system's memory space, slots, or banks. It creates a
+ * binary cartridge file (`ROM`) that complies with the MSX
+ * standard—including the `AB` cartridge signature/header at the start
+ * of the ROM page (typically `0x4000`) and the initialization/startup
+ * pointers required by the MSX BIOS upon power-up. It produces a `DSK`
+ * disk image (typically 720 KB or with a geometry compatible with
+ * MSX-DOS), managing the boot sector, FAT, and disk directory
+ * structure where the executable (along with any necessary startup
+ * files) is placed. It adapts the memory layout (16 KB slots/pages,
+ * RAM/ROM) and resource placement to the hardware and software
+ * specifications of the original MSX standard.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 void target_linkage(Environment *_environment) {
 
   switch (_environment->outputFileType) {
@@ -560,3 +590,59 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.rom");
+    environment->outputFileType = OUTPUT_FILE_TYPE_ROM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.dsk");
+    environment->outputFileType = OUTPUT_FILE_TYPE_DSK;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.rom");
+    environment->outputFileType = OUTPUT_FILE_TYPE_ROM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.dsk");
+    environment->outputFileType = OUTPUT_FILE_TYPE_DSK;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

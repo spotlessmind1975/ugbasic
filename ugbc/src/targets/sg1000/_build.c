@@ -40,6 +40,34 @@
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Link and package the final executable [`sg1000`]
+ *
+ * This function constitutes the final linking and packaging phase of the
+ * compiler for the `sg1000` target—specifically the SEGA SG-1000. Taking
+ * the generated Z80 assembly source code and any embedded resources as
+ * input, it produces a valid ROM image file for a cartridge, ready for
+ * use on actual hardware, a flashcart, or an emulator. It receives the
+ * compilation context, which includes the `sg1000` target configuration,
+ * paths to Z80 assembly source files and resources, the output `ROM` file
+ * path and options, boot addresses/vectors, and program metadata. It
+ * assembles the Z80 source code and links resources (such as
+ * graphics/tiles/sprites for the TMS9918A, audio, and other data),
+ * assigning them to the appropriate addresses and banks within the
+ * SEGA SG-1000's address space. It constructs the binary cartridge file
+ * (`ROM`) by aligning the code, reset/interrupt vectors, and
+ * data/resources according to the memory map expected by the system
+ * upon startup (typically starting at `0x0000` or within the cartridge's
+ * mapped ROM space). It adapts the binary layout, ROM size/paging, and
+ * resource placement to the specific requirements of the SEGA SG-1000
+ * (Z80 memory map, system RAM, keyboard/I/O, and graphics/sound resources).
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+
 void target_linkage(Environment *_environment) {
 
   char commandLine[8 * MAX_TEMPORARY_STORAGE];
@@ -55,7 +83,7 @@ void target_linkage(Environment *_environment) {
 
   BUILD_TOOLCHAIN_Z88DK_GET_LISTING_FILE(_environment, listingFileName);
 
-  BUILD_TOOLCHAIN_Z88DK_EXEC(_environment, "sc3000", executableName,
+  BUILD_TOOLCHAIN_Z88DK_EXEC(_environment, "sg1000", executableName,
                              listingFileName, "z80");
 
   char *p;
@@ -153,3 +181,39 @@ void target_linkage(Environment *_environment) {
   }
   remove(binaryName);
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.rom");
+    environment->outputFileType = OUTPUT_FILE_TYPE_ROM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.rom");
+    environment->outputFileType = OUTPUT_FILE_TYPE_ROM;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

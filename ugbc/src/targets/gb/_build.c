@@ -307,146 +307,38 @@ void generate_gb(Environment *_environment) {
   binaryFile = fopen(_environment->exeFileName, "wb");
   fwrite(cartridge, size, 1, binaryFile);
   fclose(binaryFile);
-
-  //     strcopy( binaryName, _environment->asmFileName );
-  //     p = strstr( binaryName, ".asm" );
-  //     if ( p ) {
-  //         strcat( p, "_data_user.bin");
-  //     }
-  //     remove(binaryName);
-
-  //     strcopy( binaryName, _environment->asmFileName );
-  //     p = strstr( binaryName, ".asm" );
-  //     if ( p ) {
-  //         strcat( p, "_code_user.bin");
-  //     }
-  //     remove(binaryName);
-
-  // }
-
-  // void generate_rom( Environment * _environment ) {
-
-  //     char commandLine[8*MAX_TEMPORARY_STORAGE];
-  //     char executableName[MAX_TEMPORARY_STORAGE];
-  //     char binaryName[MAX_TEMPORARY_STORAGE];
-  //     char listingFileName[MAX_TEMPORARY_STORAGE];
-
-  //     char * p;
-
-  //     strcopy( binaryName, _environment->asmFileName );
-  //     p = strstr( binaryName, ".asm" );
-  //     if ( p ) {
-  //         *p = 0;
-  //         --p;
-  //         strcat( p, ".bin");
-  //     }
-
-  //     BUILD_TOOLCHAIN_Z88DK_GET_EXECUTABLE_APPMAKE( _environment,
-  //     executableName );
-
-  //     char pipes[256];
-
-  //     #ifdef _WIN32
-  //         strcopy( pipes, ">nul 2>nul");
-  //     #else
-  //         strcopy( pipes, ">/dev/null 2>/dev/null");
-  //     #endif
-
-  //     sprintf( commandLine, "\"%s\" +msxrom -b \"%s\" %s",
-  //         executableName,
-  //         binaryName,
-  //         pipes );
-
-  //     p = strstr( binaryName, ".bin" );
-  //     if ( p ) {
-  //         *(p+1) = 'r';
-  //         *(p+2) = 'o';
-  //         *(p+3) = 'm';
-  //     }
-
-  //     if ( system_call( _environment,  commandLine ) ) {
-  //         printf("The compilation of assembly program failed.\n\n");
-  //         return;
-  //     };
-
-  //     remove( _environment->exeFileName );
-
-  //     BUILD_SAFE_MOVE( _environment, binaryName, _environment->exeFileName );
-
-  //     char symbolName[MAX_TEMPORARY_STORAGE];
-  //     strcopy( symbolName, _environment->exeFileName );
-  //     p = strstr( symbolName, ".rom" );
-  //     if ( p ) {
-  //         *p = 0;
-  //         --p;
-  //         strcat( p, ".sym");
-
-  //         strcopy( binaryName, _environment->asmFileName );
-  //         p = strstr( binaryName, ".asm" );
-  //         if ( p ) {
-  //             *p = 0;
-  //             --p;
-  //             strcat( p, ".sym");
-  //             BUILD_SAFE_MOVE( _environment, binaryName, symbolName );
-  //         }
-  //     }
-
-  //     if ( _environment->listingFileName ) {
-  //         strcopy( binaryName, _environment->asmFileName );
-  //         p = strstr( binaryName, ".asm" );
-  //         if ( p ) {
-  //             *p = 0;
-  //             --p;
-  //             strcat( p, ".lis");
-  //             BUILD_SAFE_MOVE( _environment, binaryName,
-  //             _environment->listingFileName );
-  //         }
-
-  //         if ( _environment->profileFileName && _environment->profileCycles )
-  //         {
-  //             strcopy( binaryName, _environment->profileFileName );
-  //             if ( _environment->executerFileName ) {
-  //                 sprintf(executableName, "%s",
-  //                 _environment->executerFileName );
-  //             } else if( access( "runz80.exe", F_OK ) == 0 ) {
-  //                 sprintf(executableName, "%s", "runz80.exe" );
-  //             } else {
-  //                 sprintf(executableName, "%s", "runz80" );
-  //             }
-
-  //             sprintf( commandLine, "\"%s\" -m -p \"%s\" %d -l 4000 \"%s\" -R
-  //             4010 -u \"%s\" \"%s\"",
-  //                 executableName,
-  //                 binaryName,
-  //                 _environment->profileCycles ? _environment->profileCycles :
-  //                 1000000, _environment->exeFileName,
-  //                 _environment->listingFileName,
-  //                 pipes );
-
-  //             if ( system_call( _environment,  commandLine ) ) {
-  //                 printf("The profiling of assembly program failed.\n\n");
-  //                 return;
-  //             };
-
-  //         }
-
-  //     }
-
-  //     strcopy( binaryName, _environment->asmFileName );
-  //     p = strstr( binaryName, ".asm" );
-  //     if ( p ) {
-  //         strcat( p, "_data_user.bin");
-  //     }
-  //     remove(binaryName);
-
-  //     strcopy( binaryName, _environment->asmFileName );
-  //     p = strstr( binaryName, ".asm" );
-  //     if ( p ) {
-  //         strcat( p, "_code_user.bin");
-  //     }
-  //     remove(binaryName);
 }
 
+/**
+ * @brief Link and package the final executable [`gb`]
+ *
+ * This function constitutes the final linking and packaging phase of
+ * the compiler for the `gb` target—that is, the Nintendo Game Boy
+ * Based on the generated assembly source code and any embedded
+ * resources, it produces a complete, signed ROM image (`GB` file),
+ * ready for execution on an emulator or via a physical
+ * cartridge/flashcart. It receives the compilation context, which
+ * includes the `gb` target configuration, paths to assembly source
+ * files and resources, the output `ROM` file path and options,
+ * cartridge/boot parameters, and program metadata. It assembles the
+ * source code and links resources (such as tiles, sprites, and maps
+ * for the Game Boy PPU, as well as audio and general data), assigning
+ * appropriate addresses and memory banks within the ROM/cartridge
+ * address space. It constructs the `GB` image file by populating the
+ * cartridge header (typically located in the `0x0100–0x014F` range).
+ * This includes setting the entry point, the Nintendo logo, the
+ * title and hardware flags, and the cartridge/MBC type, as well as
+ * calculating the required signature/integrity checksums (header checksum
+ * and global checksum) necessary for the ROM to boot and pass validation.
+ * Finally, it adapts the bank layout, the starting address (typically
+ * `0x0100`), and the placement of resources to conform to the Game Boy’s
+ * specific ROM/RAM mapping rules.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 void target_linkage(Environment *_environment) {
 
   switch (_environment->outputFileType) {
@@ -458,3 +350,39 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.gb");
+    environment->outputFileType = OUTPUT_FILE_TYPE_GB;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.gb");
+    environment->outputFileType = OUTPUT_FILE_TYPE_GB;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

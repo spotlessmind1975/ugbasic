@@ -116,9 +116,6 @@ void target_initialization(Environment *_environment) {
   variable_import(_environment, "A8BANK", VT_BYTE, 4);
   variable_global(_environment, "A8BANK");
 
-  variable_import(_environment, "DOJOERROR", VT_BYTE, 0);
-  variable_global(_environment, "DOJOERROR");
-
   variable_import(_environment, "DLOADERR", VT_BYTE, 0);
   variable_global(_environment, "DLOADERR");
   variable_import(_environment, "DSAVEERR", VT_BYTE, 0);
@@ -255,7 +252,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -301,7 +297,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -347,7 +342,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -393,7 +387,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -438,7 +431,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -486,7 +478,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -534,7 +525,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);
@@ -582,7 +572,6 @@ int test_target_initialization() {
          0xf08e - environment->program.startingAddress);
   assert(environment->stackStartAddress == 0xf08e);
   assert(variable_find(environment->variables, "A8BANK") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   assert(variable_find(environment->variables, "DLOADERR") != NULL);
   assert(variable_find(environment->variables, "DSAVEERR") != NULL);
   assert(variable_find(environment->variables, "TIMERRUNNING") != NULL);

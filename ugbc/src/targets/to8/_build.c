@@ -44,6 +44,35 @@
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
+/**
+ * @brief Link and package the final executable [`to8`]
+ *
+ * This function constitutes the final linking and packaging phase of the
+ * compiler for the `to8` target—specifically the Thomson TO8. Taking
+ * the generated 6809E assembly source code and any embedded resources
+ * as input, it produces a file in `K7` format, which functions as a
+ * cassette/tape medium for loading onto actual hardware or via an
+ * emulator. It receives the compilation context, which includes the
+ * `to8` target configuration, paths to the 6809E assembly source files
+ * and resources, the destination path and options for the output `K7`
+ * file, as well as loading/execution addresses and program metadata.
+ * It assembles the Motorola 6809E source code and links the necessary
+ * resources (such as TO8 graphics/screen data, audio, and other data),
+ * assigning them to specific addresses within the system's memory space.
+ * It packages the binary code and resources into the block/record structure
+ * characteristic of the Thomson TO8 `K7` cassette format. This includes the
+ * file/program header, data/memory blocks, checksums/end-of-file delimiters,
+ * and the loading or execution addresses required by the system. It adjusts
+ * the memory layout, block segmentation, and loading parameters to align
+ * with the specific architecture of the Thomson TO8 (including its RAM/ROM
+ * map, tape-loading conventions, and graphics/audio resource requirements).
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+
 void target_linkage(Environment *_environment) {
 
   char commandLine[8 * MAX_TEMPORARY_STORAGE];
@@ -150,7 +179,7 @@ static void crc(unsigned char *data, int l, unsigned int *old) {
 
 static unsigned char cmpl(unsigned int n) { return 0x100 - ((unsigned char)n); }
 
-int mo5_convertbintok7_original(Environment *_environment) {
+int to8_convertbintok7_original(Environment *_environment) {
   // if(argc==1)
   // {
   // 	printf("Missing arguments !!!!!!\n"
@@ -288,3 +317,59 @@ int mo5_convertbintok7_original(Environment *_environment) {
 
   return 0;
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_NEW;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_ORIGINAL;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_NEW;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_ORIGINAL;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

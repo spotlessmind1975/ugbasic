@@ -28,21 +28,47 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
+
+/**
+ * @brief Link and package the final executable [`pc128op`]
+ *
+ * This function constitutes the final linking and packaging phase of
+ * the compiler for the `pc128op` target—that is, the Olivetti Prodest
+ * PC128. Based on the generated 6809E assembly source code and any
+ * embedded resources, it produces either a file in `K7` format
+ * (representing a cassette tape) or an image for SDDRIVE (an
+ * SD-card-based memory/storage expansion developed by Dino Florenzi
+ * for Thomson/Olivetti systems). It receives the compilation context,
+ * which includes the `pc128op` target configuration, paths to the
+ * 6809E assembly source files and resources, the selected output format
+ * (`K7` or an SDDRIVE image), program entry points/parameters, and
+ * metadata. It assembles the Motorola 6809E source code and links the
+ * resources (graphics, audio, data), assigning them to the appropriate
+ * addresses and memory banks within the Olivetti Prodest PC128's
+ * memory space. It packages the binary code and resources into the
+ * block/record structure characteristic of the `K7` cassette format.
+ * This includes the program header, data blocks, load/execution
+ * addresses, and the markers and checksums required by the system
+ * and its emulators. Moreover, it produces an image ready for the
+ * SDDRIVE interface/expansion, structuring data and files in a way
+ * that is compatible with SD card access and the loading/booting of
+ * the program on the actual hardware or an emulator. It adapts the
+ * memory layout—including the RAM management and paging specific to the
+ * PC128 (as opposed to simpler systems like the MO5)—and the placement
+ * of resources to the machine's specific requirements.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
 
 void target_linkage(Environment *_environment) {
 
@@ -1013,3 +1039,79 @@ int convertbintosddrive(Environment *_environment) {
   fclose(sddrive);
   remove(temporaryFileName);
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_NEW;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_ORIGINAL;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->exeFileName = strdup("test.sddrive");
+    environment->outputFileType = OUTPUT_FILE_TYPE_SDDRIVE;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_NEW;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.k7");
+    environment->outputFileType = OUTPUT_FILE_TYPE_K7_ORIGINAL;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment->exeFileName = strdup("test.sddrive");
+    environment->outputFileType = OUTPUT_FILE_TYPE_SDDRIVE;
+    target_linkage(environment);
+    assert(access(environment->exeFileName, F_OK) == 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

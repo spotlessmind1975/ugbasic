@@ -153,6 +153,18 @@ void generate_ram(Environment *_environment) {
   fclose(fin);
 }
 
+/**
+ * @brief Link and package the final executable [`pc1403`] [incomplete]
+ *
+ * This function constitutes the final linking and packaging phase of
+ * the compiler for the `pc1403` target—that is, the Sharp PC1403.
+ *
+ * @param _environment Pointer to the compilation context/environment,
+ * containing the target configuration, active options (such as "10-liner"
+ * support or palette preservation), variable/address tables, assembly modules,
+ * linker configuration, and the code output buffer.
+ */
+
 void target_linkage(Environment *_environment) {
 
   switch (_environment->outputFileType) {
@@ -165,3 +177,31 @@ void target_linkage(Environment *_environment) {
         OUTPUT_FILE_TYPE_AS_STRING[_environment->outputFileType]);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_linkage() {
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment_destroy(environment, 1);
+  }
+
+  /////////////////////////////
+
+  {
+    Environment *environment = test_source_file("PRINT");
+    environment->tenLinerRulesEnforced = 1;
+    variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif

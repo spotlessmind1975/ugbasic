@@ -48,7 +48,7 @@ extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
  * the environment: `COLORMAPADDRESS`, `TEXTADDRESS`, `TILESADDRESS`,
  * `USING`, `COPYOFBITMAPADDRESS`, `COPYOFCOLORMAPADDRESS`,
  * `COPYOFTEXTADDRESS`, `COPYOFTILESADDRESS`, `PCCGATIMER`, `IRQVECTOR`,
- * `IRQVECTORREADY`, `DATAPTR`, and `DOJOERROR`. Prepares the assembly
+ * `IRQVECTORREADY`, and `DATAPTR`. It prepares the assembly
  * modules associated with the target's startup routine for deployment.
  * Initializes support for the CGA (Color Graphics Adapter) video
  * controller, configuring the video mode, screen/attribute memory, and
@@ -90,9 +90,6 @@ void target_initialization(Environment *_environment) {
 
   variable_import(_environment, "DATAPTR", VT_ADDRESS, 0);
   variable_global(_environment, "DATAPTR");
-
-  variable_import(_environment, "DOJOERROR", VT_BYTE, 0);
-  variable_global(_environment, "DOJOERROR");
 
   deploy_preferred(startup, src_hw_pccga_startup_asm);
   // deploy_preferred( startup2, src_hw_pccga_startup2_asm);
@@ -143,7 +140,6 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "IRQVECTOR") != NULL);
   assert(variable_find(environment->variables, "IRQVECTORREADY") != NULL);
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   environment_destroy(environment, 1);
 
   environment = test_initialize_environment();
@@ -163,7 +159,6 @@ int test_target_initialization() {
   assert(variable_find(environment->variables, "IRQVECTOR") != NULL);
   assert(variable_find(environment->variables, "IRQVECTORREADY") != NULL);
   assert(variable_find(environment->variables, "DATAPTR") != NULL);
-  assert(variable_find(environment->variables, "DOJOERROR") != NULL);
   environment_destroy(environment, 1);
 }
 
