@@ -349,11 +349,8 @@ compiler:
 # for automatic rule application.
 #
 test:
-	@cd ugbc && $(MAKE) target=$(target) test
-	@echo "--- START TEST ---"
-	@ugbc/exe-test/ugbc.$(target)$(UGBCEXESUFFIX)
-	@echo
-	@echo "--- END TEST ---"
+	@cd ugbc && $(MAKE) -j $(threads) target=$(target) debug=$(debug) test=1 fast=$(fast) all
+	@ugbc/exe/ugbc.$(target)$(UGBCEXESUFFIX)
 
 #------------------------------------------------ 
 # clean: 
