@@ -66,3 +66,30 @@ void target_finalization(Environment *_environment) {
 }
 
 void target_analysis(Environment *_environment) {}
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_finalization() {
+
+  Environment *environment = test_initialize_environment();
+  target_initialization(environment);
+  target_finalization(environment);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->tenLinerRulesEnforced = 1;
+  environment->vestigialConfig.palettePreserve = 1;
+  variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
+  target_initialization(environment);
+  target_finalization(environment);
+  environment_destroy(environment, 1);
+}
+
+#endif
