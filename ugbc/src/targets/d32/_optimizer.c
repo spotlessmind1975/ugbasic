@@ -2424,12 +2424,12 @@ static void optim_remove_unused_temporary(Environment *_environment) {
             // printf( "found!\n\n" );
             // printf(" APPLIED #1\n");
             // optim( buf[0], RULE "unused temporary", NULL );
-            optim(buf[0], RULE "unused temporary", "\tST%s %s", v1->str,
-                  v6->str);
-            optim(buf[1], RULE "unused temporary", NULL);
-            optim(buf[2], RULE "unused temporary", NULL);
-            ++_environment->removedAssemblyLines;
-            ++_environment->removedAssemblyLines;
+            // optim(buf[0], RULE "unused temporary", "\tST%s %s", v1->str,
+            //       v6->str);
+            // optim(buf[1], RULE "unused temporary", NULL);
+            // optim(buf[2], RULE "unused temporary", NULL);
+            // ++_environment->removedAssemblyLines;
+            // ++_environment->removedAssemblyLines;
           }
         } else if (((po_buf_match(buf[0], " LDA #*", v1) ||
                      po_buf_match(buf[0], " CLRA")) &&
