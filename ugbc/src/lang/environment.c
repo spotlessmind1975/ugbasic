@@ -336,6 +336,9 @@ void environment_parse_command_line(Environment *_environment, int _argc,
     case 'g': {
       char *p = strtok(optarg, ",");
       while (p) {
+        if (strcmp(p, "PRINT_RAW") == 0) {
+          ((struct _Environment *)_environment)->printRaw = 1;
+        }
         if (strcmp(p, "CLS_IMPLICIT") == 0) {
           ((struct _Environment *)_environment)->vestigialConfig.clsImplicit =
               1;
