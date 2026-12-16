@@ -70,10 +70,27 @@ void linker_setup( Environment * _environment ) {
     cfgline1("MAIN:     start = %%S,    size = $%4.4x, file = %%O;", size);
     cfgline0("TRAILER:	start = $0000, size = $0006, file = %O;");
 
+    int bottomAddress = 0x0000;
     MemoryArea * actual = _environment->memoryAreas;
     while( actual ) {
-        if ( actual->type == MAT_RAM  ) {
+        if ( actual->type == MAT_DIRECT ) {
+            if ( ( bottomAddress == 0 ) || ( bottomAddress > actual->start ) ) {
+                bottomAddress = actual->start;
+            }
+        }
+        actual = actual->next;
+    }
+
+    if ( bottomAddress ) {
+        cfgline2("BANK:     start = $%4.4x,    size = $%4.4x, file = \"\";", _environment->frameBufferStart, bottomAddress - _environment->frameBufferStart );
+    }
+    actual = _environment->memoryAreas;
+    while( actual ) {
+        if ( actual->type == MAT_RAM ) {
             cfgline3("RAM%3.3x:     file = \"\", start = $%4.4x,     size = $%4.4x;", actual->id, (unsigned short)actual->start, (unsigned short)(actual->end - actual->start) );
+        } else if ( actual->type == MAT_DIRECT ) {
+            cfgline1("HDR%3.3x:     file = %%O, start = $0000,     size = $4;", actual->id );
+            cfgline3("RAM%3.3x:     file = %%O, start = $%4.4x,     size = $%4.4x;", actual->id, (unsigned short)actual->start, (unsigned short)(actual->end - actual->start) );
         }
         actual = actual->next;
     }
@@ -101,21 +118,27 @@ void linker_setup( Environment * _environment ) {
     cfgline0("LOWCODE:  load = MAIN,     type = ro, define = yes, optional = yes;");
     cfgline0("INIT:     load = MAIN,     type = ro,               optional = yes;");
     cfgline0("CODE:     load = MAIN,     type = ro, define = yes;");
+
+    actual = _environment->memoryAreas;
+    while( actual ) {
+        if ( actual->type == MAT_DIRECT ) {
+            cfgline2("LHDR%3.3x:    load = HDR%3.3x,     type = ro;", actual->id, actual->id );
+            cfgline2("MA%3.3x:    load = RAM%3.3x,     type = ro;", actual->id, actual->id );
+        }
+        actual = actual->next;
+    }
+
     cfgline0("RODATA:   load = MAIN,     type = ro;");
     cfgline0("DATA:     load = MAIN,     type = rw;");
     cfgline0("ZPSAVE:   load = MAIN,     type = bss, define = yes, optional = yes;");
     cfgline0("BSS:      load = MAIN,     type = bss, define = yes;");
     
-    actual = _environment->memoryAreas;
-    actual = _environment->memoryAreas;
-    while( actual ) {
-        if ( actual->type == MAT_RAM ) {
-            cfgline3("MA%3.3x:  load = RAM%3.3x, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->id, actual->start);
-        } else {
-            cfgline2("MA%3.3x:  load = MAIN, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->start);
-        }        
-        actual = actual->next;
-    }
+    // actual = _environment->memoryAreas;
+    // actual = _environment->memoryAreas;
+    // while( actual ) {
+    //     cfgline3("MA%3.3x:  load = RAM%3.3x, type = overwrite,  optional = yes, start = $%4.4x;", actual->id, actual->id, actual->start);
+    //     actual = actual->next;
+    // }
     cfgline0("HEAP:     load = MAIN,     type = bss, optional = yes; # must sit just below stack");
     cfgline0("ZEROPAGE: load = ZP,      type = zp;");
     cfgline0("AUTOSTRT: load = TRAILER,	type = ro;");
