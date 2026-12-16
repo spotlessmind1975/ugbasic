@@ -53,6 +53,16 @@ void target_finalization( Environment * _environment ) {
     outhead0("MAINEND:");
     outhead0(".endproc");
 
+    MemoryArea * actual = _environment->memoryAreas;
+    while( actual ) {
+        if ( actual->type == MAT_DIRECT ) {
+            outhead1(".SEGMENT \"LHDR%3.3x\"", actual->id );
+            outhead1(".word   $%4.4x", actual->start );
+            outhead1(".word   $%4.4x", actual->end - actual->start );
+        }
+        actual = actual->next;
+    }
+
     outhead0(".SEGMENT \"EXEHDR\"");
     outhead0(".word   $FFFF");
     outhead0(".word   MAINENTRY");
