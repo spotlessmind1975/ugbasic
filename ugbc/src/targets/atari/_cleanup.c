@@ -71,19 +71,24 @@ void target_finalization(Environment *_environment) {
 
   deploy(vars2, src_hw_atari_vars2_asm);
 
-  outhead0(".segment \"CODE\"");
   outhead0("MAINEND:");
-  outhead0(".endproc");
 
   outhead0(".SEGMENT \"EXEHDR\"");
   outhead0(".word   $FFFF");
-  outhead0(".word   MAINENTRY");
-  outhead0(".word   MAINENTRY::MAINEND - 1");
+  // MemoryArea * actual = _environment->memoryAreas;
+  // while( actual ) {
+  //     if ( actual->type == MAT_DIRECT ) {
+  //         outhead1(".SEGMENT \"RAM%3.3xSTAGING\"", actual->id );
+  //         outhead1(".word   MA%3.3xSTAGESTART", actual->id );
+  //         outhead1(".word   MA%3.3xSTAGEEND - 1", actual->id );
+  //     }
+  //     actual = actual->next;
+  // }
 
   outhead0(".segment \"AUTOSTRT\"");
-  outhead0(".word   $02E0");
-  outhead0(".word   $02E1");
-  outhead0(".word   MAINENTRY");
+  outhead0(".word   RUNAD");
+  outhead0(".word   RUNAD+1");
+  outhead0(".word   CODESTART");
 }
 
 void target_analysis(Environment *_environment) {}
