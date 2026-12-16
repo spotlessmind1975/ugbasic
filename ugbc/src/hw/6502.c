@@ -8016,7 +8016,7 @@ void emit_segment_if_enough_space(Environment *_environment, int _space) {
   int id = 0;
   while (actual) {
     if (actual->size > _space) {
-      outhead1(".segment \"MA%3.3x\"", id);
+      outhead1(".segment \"RAM%3.3xSTAGING\"", id);
       actual->size -= _space;
       break;
     }
@@ -8032,39 +8032,39 @@ void cpu_dstring_vars(Environment *_environment) {
   int space = _environment->dstring.space == 0 ? DSTRING_DEFAULT_SPACE
                                                : _environment->dstring.space;
 
-  emit_segment_if_enough_space(_environment, 1);
+  // emit_segment_if_enough_space( _environment, 1 );
   outhead1("stringscount =                 %d", count);
   outhead1("stringsspace =                 %d", space);
   outhead0("MAXSTRINGS:                   .BYTE stringscount");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, count);
+  // emit_segment_if_enough_space( _environment, count );
   outhead0("DESCRIPTORS_STATUS:           .RES stringscount,0");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, count);
+  // emit_segment_if_enough_space( _environment, count );
   outhead0("DESCRIPTORS_ADDRESS_LO:       .RES stringscount,0");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, count);
+  // emit_segment_if_enough_space( _environment, count );
   outhead0("DESCRIPTORS_ADDRESS_HI:       .RES stringscount,0");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, count);
+  // emit_segment_if_enough_space( _environment, count );
   outhead0("DESCRIPTORS_SIZE:             .RES stringscount,0");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, space);
+  // emit_segment_if_enough_space( _environment, space );
   outhead0("WORKING:                      .RES stringsspace,0");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, space);
+  // emit_segment_if_enough_space( _environment, space );
   outhead0("TEMPORARY:                    .RES stringsspace,0");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 
-  emit_segment_if_enough_space(_environment, 2);
+  // emit_segment_if_enough_space( _environment, 2 );
   outhead0("FREE_STRING:                  .WORD (stringsspace-1)");
-  outhead0(".segment \"CODE\"");
+  // outhead0(".segment \"CODE\"" );
 }
 
 void cpu_protothread_vars(Environment *_environment) {
