@@ -29,52 +29,42 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-void target_prepare_finalization( Environment * _environment ) {
+void target_prepare_finalization(Environment *_environment) {}
 
+void target_finalization(Environment *_environment) {
+
+  gtia_finalization(_environment);
+  pokey_finalization(_environment);
+
+  deploy(vars2, src_hw_atari_vars2_asm);
+
+  outhead0("MAINEND:");
+
+  outhead0(".SEGMENT \"EXEHDR\"");
+  outhead0(".word   $FFFF");
+  // MemoryArea * actual = _environment->memoryAreas;
+  // while( actual ) {
+  //     if ( actual->type == MAT_DIRECT ) {
+  //         outhead1(".SEGMENT \"RAM%3.3xSTAGING\"", actual->id );
+  //         outhead1(".word   MA%3.3xSTAGESTART", actual->id );
+  //         outhead1(".word   MA%3.3xSTAGEEND - 1", actual->id );
+  //     }
+  //     actual = actual->next;
+  // }
+
+  outhead0(".segment \"AUTOSTRT\"");
+  outhead0(".word   RUNAD");
+  outhead0(".word   RUNAD+1");
+  outhead0(".word   CODESTART");
 }
 
-void target_finalization( Environment * _environment ) {
-
-    gtia_finalization( _environment );
-    pokey_finalization( _environment );
-
-    deploy( vars2, src_hw_atari_vars2_asm);
-
-    outhead0(".segment \"CODE\"");
-    outhead0("MAINEND:");
-    outhead0(".endproc");
-
-    MemoryArea * actual = _environment->memoryAreas;
-    while( actual ) {
-        if ( actual->type == MAT_DIRECT ) {
-            outhead1(".SEGMENT \"LHDR%3.3x\"", actual->id );
-            outhead1(".word   $%4.4x", actual->start );
-            outhead1(".word   $%4.4x", actual->end - actual->start );
-        }
-        actual = actual->next;
-    }
-
-    outhead0(".SEGMENT \"EXEHDR\"");
-    outhead0(".word   $FFFF");
-    outhead0(".word   MAINENTRY");
-    outhead0(".word   MAINENTRY::MAINEND - 1");
-
-    outhead0(".segment \"AUTOSTRT\"");
-    outhead0(".word   $02E0");
-    outhead0(".word   $02E1");
-    outhead0(".word   MAINENTRY");
-
-}
-
-void target_analysis( Environment * _environment ) {
-    
-}
+void target_analysis(Environment *_environment) {}

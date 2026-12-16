@@ -35,6 +35,14 @@
 ;*                                                                             *
 ;* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 
+PORTB   = $D301
+NMIEN   = $D40E
+INITAD  = $02E2
+RUNAD   = $02E0
+
+SRCPTR = $80
+DSTPTR = $82
+
 IOCB_OPEN           = $03       ; open
 IOCB_GETREC         = $05       ; get record
 IOCB_GETCHR         = $07       ; get character(s)
