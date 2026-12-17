@@ -4913,16 +4913,14 @@ int cpu_register_decode(Environment *_environment, char *_register) {
 
     if (strcmp(_register, "PC") == 0) {
       if (!_environment->emptyProcedure) {
-        result = -1;
-      } else {
-        result = REGISTER_PC;
+        CRITICAL_UNSETTABLE_CPU_REGISTER(_register);
       }
+      result = REGISTER_PC;
     } else if (strcmp(_register, "S") == 0) {
       if (!_environment->emptyProcedure) {
-        result = -1;
-      } else {
-        result = REGISTER_S;
+        CRITICAL_UNSETTABLE_CPU_REGISTER(_register);
       }
+      result = REGISTER_S;
     } else if (strcmp(_register, "A") == 0) {
       result = REGISTER_A;
     } else if (strcmp(_register, "X") == 0) {

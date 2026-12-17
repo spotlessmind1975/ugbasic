@@ -995,7 +995,7 @@ void gb_text(Environment *_environment, char *_text, char *_text_size,
 
     // deploy( clsGraphic, src_hw_gb_cls_graphic_asm );
     // deploy( textEncodedAt, src_hw_gb_text_asm );
-    // deploy( textEncodedAtGraphicRaw, src_hw_gb_text_at_raw_asm );
+    deploy(textEncodedAtGraphicRaw, src_hw_gb_text_at_raw_asm);
     outline0("CALL TEXTATBITMAPMODERAW");
 
   } else {
