@@ -35,7 +35,7 @@
 ;*                                                                             *
 ;* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 
-WRITECHAR:
+TEXTATWRITECHAR:
     LD HL, (TEXTADDRESS)
     LD D, 0
     LD A, (YCURSYS)
@@ -281,7 +281,7 @@ TEXTATBMPRINT:
     PUSH BC
 
     LD C, A
-    CALL WRITECHAR
+    CALL TEXTATWRITECHAR
 
     POP BC
     POP DE
