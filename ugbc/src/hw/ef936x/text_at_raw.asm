@@ -29,7 +29,7 @@
 ;  ****************************************************************************/
 ;* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
 ;*                                                                             *
-;*                      RAW TEXT AT GIVEN POSITION ON EF936X                   *
+;*                      TEXT AT GIVEN POSITION ON EF936X                       *
 ;*                                                                             *
 ;*                             by Marco Spedaletti                             *
 ;*                                                                             *
@@ -43,7 +43,7 @@ TEXTATRAWDECODE
 TEXTATRAWDECODEX1F
     CMPA #$40
     BHS TEXTATRAWDECODEX39
-    SUBA #$40
+    ; SUBA #$40
     JMP TEXTATRAWDECODE0
 TEXTATRAWDECODEX39
     CMPA #$5F
@@ -74,21 +74,12 @@ TEXTATRAWGO
     LDA DOUBLEBUFFERENABLED
     CMPA #0
     LBEQ TEXTATRAWGOORIG
-
     JMP TEXTATRAWGODB
-    
-; ----------------------------------------------
-; Version active on double buffering ON
-; ----------------------------------------------
 
-; **********************************************************************************
-; **********************************************************************************
-; **********************************************************************************
-; **********************************************************************************
-; **********************************************************************************
-; **********************************************************************************
-
-TEXTATRAWDBBMDRAW
+TEXTATRAWDBBMSP0DRAW
+; ----------------------------------------------------
+; ----------------------------------------------------
+; ----------------------------------------------------
 
     PSHS D,Y,X
 
@@ -100,6 +91,201 @@ TEXTATRAWDBBMDRAW
     LDB #8
     MUL
     LEAY D, Y
+
+;     LDA CURRENTMODE
+;     CMPA #0
+;     BNE TEXTATRAWDBBMSP00X
+;     JMP TEXTATRAWDBBMSP00
+; TEXTATRAWDBBMSP00X
+;     CMPA #1
+;     BNE TEXTATRAWDBBMSP01X
+;     JMP TEXTATRAWDBBMSP01
+; TEXTATRAWDBBMSP01X
+;     CMPA #2
+;     BNE TEXTATRAWDBBMSP02X
+;     JMP TEXTATRAWDBBMSP02
+; TEXTATRAWDBBMSP02X
+;     CMPA #3
+;     BNE TEXTATRAWDBBMSP03X
+;     JMP TEXTATRAWDBBMSP03
+; TEXTATRAWDBBMSP03X
+;     CMPA #4
+;     BNE TEXTATRAWDBBMSP04X
+;     JMP TEXTATRAWDBBMSP04
+; TEXTATRAWDBBMSP04X
+;     JMP TEXTATRAWDBBMSP0E
+
+; TEXTATRAWDBBMSP00
+; TEXTATRAWDBBMSP01
+; TEXTATRAWDBBMSP04
+
+; TEXTATRAWDBBMSP0L1
+
+; @IF TO8
+
+;     LDA BASE_SEGMENT+$c3
+;     ORA #$01
+;     STA BASE_SEGMENT+$c3
+
+; @ELSE
+
+;     LDA BASE_SEGMENT+$c0
+;     ORA #$01
+;     STA BASE_SEGMENT+$c0
+
+; @ENDIF
+
+;     LDA ,Y
+;     STA ,X
+
+; @IF TO8
+
+;     LDA BASE_SEGMENT+$c3
+;     ANDA #$fe
+;     STA BASE_SEGMENT+$c3
+
+; @ELSE
+
+;     LDA BASE_SEGMENT+$c0
+;     ANDA #$fe
+;     STA BASE_SEGMENT+$c0
+
+; @ENDIF
+
+;     LDA <MATHPTR5
+;     STA ,X
+
+;     JMP TEXTATRAWDBBMSP0L1M2
+
+; TEXTATRAWDBBMSP0L1M
+
+;     PSHS X
+
+;     LDX <MATHPTR5
+
+;     LDA ,Y
+
+;     ANDA #$F0
+;     LSRA
+;     LSRA
+;     LSRA
+;     LSRA
+
+;     LDA A, X
+
+;     PULS X
+
+;     STA , X
+
+;     LEAX 1, X
+
+;     PSHS X
+
+;     LDX <MATHPTR5
+
+;     LDA ,Y
+
+;     ANDA #$0F
+
+;     LDA A, X
+
+;     PULS X
+
+;     STA , X
+
+;     JMP TEXTATRAWDBBMSP0L1M2
+
+; TEXTATRAWDBBMSP0L1M2
+    
+;     LDA #CURRENTSL
+;     LEAX A, X 
+
+;     LEAY 1, Y
+
+;     LEAU 1, U
+;     CMPU #8
+;     BEQ TEXTATRAWDBBMSP0L1X
+;     JMP TEXTATRAWDBBMSP0L1
+
+; TEXTATRAWDBBMSP0L1X
+;     LDA #1
+;     JMP TEXTATRAWDBBMSP0E
+
+; TEXTATRAWDBBMSP02
+
+; TEXTATRAWDBBMSP02L1
+
+; @IF TO8
+
+;     LDA BASE_SEGMENT+$c3
+;     ANDA #$fe
+;     STA BASE_SEGMENT+$c3
+
+; @ELSE
+
+;     LDA BASE_SEGMENT+$c0
+;     ORA #$01
+;     STA BASE_SEGMENT+$c0
+
+; @ENDIF
+
+;     LDA _PEN
+;     ANDA #$01
+;     CMPA #$01
+;     BEQ TEXTATRAWDBBMSP02L1NO
+;     LDA ,Y
+;     STA ,X
+;     JMP TEXTATRAWDBBMSP02L1DONE
+
+; TEXTATRAWDBBMSP02L1NO
+;     LDA #0
+;     STA ,X
+
+; TEXTATRAWDBBMSP02L1DONE
+
+; @IF TO8
+
+;     LDA BASE_SEGMENT+$c3
+;     ORA #$01
+;     STA BASE_SEGMENT+$c3
+
+; @ELSE
+
+;     LDA BASE_SEGMENT+$c0
+;     ANDA #$fe
+;     STA BASE_SEGMENT+$c0
+
+; @ENDIF
+
+;     LDA _PEN
+;     ANDA #$02
+;     CMPA #$02
+;     BEQ TEXTATRAWDBBMSP02L2NO
+;     LDA ,Y
+;     STA ,X
+;     JMP TEXTATRAWDBBMSP02L2DONE
+
+; TEXTATRAWDBBMSP02L2NO
+;     LDA #0
+;     STA ,X
+
+; TEXTATRAWDBBMSP02L2DONE
+
+;     LDA #CURRENTSL
+;     LEAX A, X 
+
+;     LEAY 1, Y
+
+;     LEAU 1, U
+;     CMPU #8
+;     BEQ TEXTATRAWDBBMSP02L1X
+;     JMP TEXTATRAWDBBMSP02L1
+
+; TEXTATRAWDBBMSP02L1X
+;     LDA #1
+;     JMP TEXTATRAWDBBMSP0E
+
+;
 
 TEXTATRAWDBBMSP03
 
@@ -128,6 +314,7 @@ TEXTATRAWDBBMSP03
     ORA <MATHPTR0
     STA <MATHPTR0
     PULS D, Y
+
 
     PSHS U
     LDU #2
@@ -244,14 +431,60 @@ TEXTATRAWDBBMSP0E
 
     PULS D,Y,X
 
-    RTS
+; ----------------------------------------------------
+; ----------------------------------------------------
+; ----------------------------------------------------
+
+; ----------------------------------------------
+; Version active on double buffering ON
+; ----------------------------------------------
+
+; **********************************************************************************
+; **********************************************************************************
+; **********************************************************************************
+; **********************************************************************************
+; **********************************************************************************
+; **********************************************************************************
 
 TEXTATRAWGODB
     
     LDY TEXTADDRESS
     STY <COPYOFTEXTADDRESS
+    LDA #0
+    STA <TABSTODRAW
 
     LDY <TEXTPTR
+;     LDA CURRENTMODE
+;     CMPA #0
+;     BNE TEXTATRAWDB0X
+;     JMP TEXTATRAWDB0
+; TEXTATRAWDB0X
+;     CMPA #1
+;     BNE TEXTATRAWDB1X
+;     JMP TEXTATRAWDB1
+; TEXTATRAWDB1X
+;     CMPA #2
+;     BNE TEXTATRAWDB2X
+;     JMP TEXTATRAWDB2
+; TEXTATRAWDB2X
+;     CMPA #3
+;     BNE TEXTATRAWDB3X
+;     JMP TEXTATRAWDB3
+; TEXTATRAWDB3X
+;     CMPA #4
+;     BNE TEXTATRAWDB4X
+;     JMP TEXTATRAWDB4
+; TEXTATRAWDB4X
+;     RTS
+    
+; TEXTATRAWDBBITMAPMODE
+
+; TEXTATRAWDB0
+; TEXTATRAWDB1
+; TEXTATRAWDB2
+; TEXTATRAWDB3
+; TEXTATRAWDB4
+
     LDA <XCURSYS
     STA <MATHPTR2
     LDA <YCURSYS
@@ -264,6 +497,8 @@ TEXTATRAWGODB
     ADDD BITMAPADDRESS
     TFR D, X
     PULS D
+
+    ; JMP TEXTATRAWDBCOMMON
 
 TEXTATRAWDBCOMMON
 
@@ -284,23 +519,39 @@ TEXTATRAWDBCOMMON
     LDY <TEXTPTR
 TEXTATRAWDBBMLOOP2
 
-    LDA ,Y
-    STA <SCREENCODE
-    DECB
+    LDA <TABSTODRAW
+    BEQ TEXTATRAWDBBMNSKIPTAB
+    JMP TEXTATRAWDBBMSKIPTAB
 
+TEXTATRAWDBBMNSKIPTAB
+    LDA ,Y+
+    DECB
+    STA <SCREENCODE
+
+TEXTATRAWDBBMXCC
     JSR TEXTATRAWDECODE
 
-    JSR TEXTATRAWDBBMDRAW
+    JSR TEXTATRAWDBBMSP0DRAW
 
     LDA CURRENTMODE
     CMPA #3
     BEQ TEXTATRAWDBBMSP0E3
+
+    ; LEAX 1, X
+
+    ; JMP TEXTATRAWDBBMINCX
 
 TEXTATRAWDBBMSP0E3
     LEAX 2, X
 
     JMP TEXTATRAWDBBMINCX
 
+TEXTATRAWDBBMSKIPTAB
+    INC <XCURSYS
+    DEC <TABSTODRAW
+    LDA <TABSTODRAW
+    CMPA #0
+    BNE TEXTATRAWDBBMSKIPTAB2
     LDA <XCURSYS
     STA <MATHPTR2
     LDA <YCURSYS
@@ -314,12 +565,13 @@ TEXTATRAWDBBMSP0E3
     PULS D
 
 TEXTATRAWDBBMSKIPTAB2
-    JMP TEXTATRAWDBBMINCX
+    JMP TEXTATRAWDBBMINCX2
 
 TEXTATRAWDBBMINCX
     INC <XCURSYS
     CMPB #0
     BEQ TEXTATRAWDBBMEND2
+TEXTATRAWDBBMINCX2
     LDA <XCURSYS
     CMPA CONSOLEX2
     BGT TEXTATRAWDBBMNEXT2
@@ -340,8 +592,23 @@ TEXTATRAWDBBMNEXT2
     LEAX A, X
     LEAX A, X
     LEAX A, X
-    LEAX A, X
+    LEAX A, X    
     INC <YCURSYS
+
+    PSHS D
+    LDB CONSOLEW
+    LDA #0
+    NEGB
+    LDA #$FF
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    PULS D
+
 TEXTATRAWDBBMNEXT2A
     LDA <YCURSYS
     CMPA CONSOLEY2
@@ -368,7 +635,10 @@ TEXTATRAWDBBMNEXT3
     PULS D
 
 TEXTATRAWDBBMNEXT
-    LEAY 1,Y
+    LDA <TABSTODRAW
+    BEQ TEXTATRAWDBBMXLOOP2
+    JMP TEXTATRAWDBBMLOOP2
+TEXTATRAWDBBMXLOOP2
     JMP TEXTATRAWDBBMLOOP2
 TEXTATRAWDBBMEND2
 TEXTATRAWDBBMEND
@@ -382,8 +652,12 @@ TEXTATRAWDBBMEND
 ; **********************************************************************************
 ; **********************************************************************************
 
+; ----------------------------------------------
+; Version active on double buffering OFF
+; ----------------------------------------------
+
 TEXTATRAWBMSP0DRAW
-    
+
     PSHS D,Y,X
 
     LDU #0
@@ -637,7 +911,7 @@ TEXTATRAWBMSP03L1
 @IF TO8
 
     LDB BASE_SEGMENT+$c3
-    ANDB #$fe
+    ORB #$01
     STB BASE_SEGMENT+$c3
 
 @ELSE
@@ -668,7 +942,7 @@ TEXTATRAWBMSP03L1
 @IF TO8
 
     LDB BASE_SEGMENT+$c3
-    ORB #$01
+    ANDB #$fe
     STB BASE_SEGMENT+$c3
 
 @ELSE
@@ -715,9 +989,7 @@ TEXTATRAWBMSP0E
 
     PULS D,Y,X
 
-; ----------------------------------------------
-; Version active on double buffering OFF
-; ----------------------------------------------
+    RTS
 
 TEXTATRAWGOORIG
 
@@ -786,16 +1058,20 @@ TEXTATRAWCOMMON
     LDY <TEXTPTR
 TEXTATRAWBMLOOP2
 
-    LDA ,Y
-    STA <SCREENCODE
-    DECB
+    LDA <TABSTODRAW
+    BEQ TEXTATRAWBMNSKIPTAB
+    JMP TEXTATRAWBMSKIPTAB
 
+TEXTATRAWBMNSKIPTAB
+    LDA ,Y+
+    DECB
+    STA <SCREENCODE
+
+TEXTATRAWBMXCC
     JSR TEXTATRAWDECODE
 
-TEXTATRAWBMSP0
-
     JSR TEXTATRAWBMSP0DRAW
-
+    
     LDA CURRENTMODE
     CMPA #3
     BEQ TEXTATRAWBMSP0E3
@@ -807,10 +1083,27 @@ TEXTATRAWBMSP0
 TEXTATRAWBMSP0E3
     LEAX 2, X
 
+    JMP TEXTATRAWBMINCX
+
+TEXTATRAWBMSKIPTAB
+    INC <XCURSYS
+    DEC <TABSTODRAW
+    LDA <TABSTODRAW
+    CMPA #0
+    BNE TEXTATRAWBMSKIPTAB2
+    LDA <XCURSYS
+    STA <MATHPTR2
+    LDA <YCURSYS
+    STA <MATHPTR3
+    JSR TEXTATCALCPOS
+TEXTATRAWBMSKIPTAB2
+    JMP TEXTATRAWBMINCX2
+
 TEXTATRAWBMINCX
     INC <XCURSYS
     CMPB #0
     LBEQ TEXTATRAWBMEND2
+TEXTATRAWBMINCX2
     LDA <XCURSYS
     CMPA CONSOLEX2
     BGT TEXTATRAWBMNEXT2
@@ -832,6 +1125,21 @@ TEXTATRAWBMNEXT2
     LEAX A, X
     LEAX A, X
     LEAX A, X
+
+    PSHS D
+    LDB CONSOLEWB
+    LDA #0
+    NEGB
+    LDA #$FF
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    LEAX D, X
+    PULS D
+
     INC <YCURSYS
 TEXTATRAWBMNEXT2A
     LDA <YCURSYS
@@ -853,7 +1161,10 @@ TEXTATRAWBMNEXT3
     JSR TEXTATCALCPOS
 
 TEXTATRAWBMNEXT
-    LEAY 1,Y
+    LDA <TABSTODRAW
+    BEQ TEXTATRAWBMXLOOP2
+    JMP TEXTATRAWBMLOOP2
+TEXTATRAWBMXLOOP2
     CMPB #0
     BEQ TEXTATRAWBMEND
     JMP TEXTATRAWBMLOOP2
