@@ -236,8 +236,8 @@ CONSOLEY1 = 0
 CONSOLESA = TEXTADDRESS
 @ENDIF
 
-CONSOLEX2:    .byte 31        ; <-- recalculated (chars)
-CONSOLEY2:    .byte 15        ; <-- recalculated (chars)
+CONSOLEX2:    .byte 21        ; <-- recalculated (chars)
+CONSOLEY2:    .byte 22        ; <-- recalculated (chars)
 CONSOLEW:     .byte 22        ; <-- calculated (chars)
 CONSOLEH:     .byte 23        ; <-- calculated (chars)
 ;
