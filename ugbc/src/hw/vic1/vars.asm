@@ -238,14 +238,14 @@ CONSOLESA = TEXTADDRESS
 
 CONSOLEX2:    .byte 31        ; <-- recalculated (chars)
 CONSOLEY2:    .byte 15        ; <-- recalculated (chars)
-CONSOLEW:     .byte 32        ; <-- calculated (chars)
-CONSOLEH:     .byte 16        ; <-- calculated (chars)
+CONSOLEW:     .byte 22        ; <-- calculated (chars)
+CONSOLEH:     .byte 23        ; <-- calculated (chars)
 ;
 ; Graphic mode
 ;
 CONSOLECA:    .word 0         ; <-- calculated (address)
-CONSOLEWB:    .byte 32        ; <-- calculated (bytes)
-CONSOLEHB:    .byte 16        ; <-- calculated (bytes)
+CONSOLEWB:    .byte 22        ; <-- calculated (bytes)
+CONSOLEHB:    .byte 23        ; <-- calculated (bytes)
 ;
 
 @IF consoleUsed
