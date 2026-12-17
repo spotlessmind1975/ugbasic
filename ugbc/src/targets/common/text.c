@@ -29,70 +29,70 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-void text_text( Environment * _environment, char * _text, int _raw ) {
+void text_text(Environment *_environment, char *_text, int _raw) {
 
-    Variable * text = variable_retrieve( _environment, _text );
-    Variable * pen = variable_retrieve( _environment, "PEN" );
-    Variable * paper = variable_retrieve( _environment, "PAPER" );
+  Variable *text = variable_retrieve(_environment, _text);
+  Variable *pen = variable_retrieve(_environment, "PEN");
+  Variable *paper = variable_retrieve(_environment, "PAPER");
 
-    text_encoded( _environment, text->name, pen->name, paper->name, _raw );
-    
+  text_encoded(_environment, text->name, pen->name, paper->name, _raw);
 }
 
-void text_newline( Environment * _environment ) {
+void text_newline(Environment *_environment) {
 
-    MAKE_LABEL
+  MAKE_LABEL
 
-    deploy_begin( text_newline );
+  deploy_begin(text_newline);
 
-        if ( _environment->consoleUsed ) {
-            cpu_move_8bit( _environment, "CONSOLEX1", "XCURSYS" );
-        } else {
-            cpu_store_8bit( _environment, "XCURSYS", 0 );
-        }
+  if (_environment->consoleUsed) {
+    cpu_move_8bit(_environment, "CONSOLEX1", "XCURSYS");
+  } else {
+    cpu_store_8bit(_environment, "XCURSYS", 0);
+  }
 
-        variable_increment( _environment, "YCURSYS" );
+  variable_increment(_environment, "YCURSYS");
 
-        Variable * result = variable_greater_than( _environment, "YCURSYS", "CONSOLEY2", 0 );
+  Variable *result =
+      variable_greater_than(_environment, "YCURSYS", "CONSOLEY2", 0);
 
-        char endLabel[MAX_TEMPORARY_STORAGE]; sprintf(endLabel, "%send", label);
-        char scrollLabel[MAX_TEMPORARY_STORAGE]; sprintf(scrollLabel, "%sscroll", label);
+  char endLabel[MAX_TEMPORARY_STORAGE];
+  sprintf(endLabel, "%send", label);
+  char scrollLabel[MAX_TEMPORARY_STORAGE];
+  sprintf(scrollLabel, "%sscroll", label);
 
-        cpu_bvneq( _environment, result->realName, scrollLabel );
+  cpu_bvneq(_environment, result->realName, scrollLabel);
 
-        cpu_jump( _environment, endLabel );
+  cpu_jump(_environment, endLabel);
 
-        cpu_label( _environment, scrollLabel );
+  cpu_label(_environment, scrollLabel);
 
-        text_vscroll_screen( _environment, -1, 0 );
+  text_vscroll_screen(_environment, -1, 0);
 
-        variable_move( _environment, "CONSOLEY2", "YCURSYS" );
+  variable_move(_environment, "CONSOLEY2", "YCURSYS");
 
-        cpu_label( _environment, endLabel );
+  cpu_label(_environment, endLabel);
 
-        cpu_return( _environment );
+  cpu_return(_environment);
 
-    deploy_end( text_newline );
+  deploy_end(text_newline);
 
-    cpu_call( _environment, "lib_text_newline");
-    
+  cpu_call(_environment, "lib_text_newline");
 }
 
-void text_tab( Environment * _environment ) {
+void text_tab(Environment *_environment) {
 
-    Variable * tab = get_tab( _environment );
+  Variable *tab = get_tab(_environment);
 
-    text_text( _environment, tab->name, 0 );
-    
+  text_text(_environment, tab->name, 0);
 }
 
 /* <usermanual>
@@ -100,11 +100,13 @@ void text_tab( Environment * _environment ) {
 
 @english
 
-The ''TEXT'' command allows you to write text at a certain position on the screen.
+The ''TEXT'' command allows you to write text at a certain position on the
+screen.
 
 @italian
 
-Il comando ''TEXT'' permette di scrivere un testo ad una certa posizione sullo schermo.
+Il comando ''TEXT'' permette di scrivere un testo ad una certa posizione sullo
+schermo.
 
 @syntax TEXT [AT] x, y, string
 
@@ -113,38 +115,36 @@ Il comando ''TEXT'' permette di scrivere un testo ad una certa posizione sullo s
 
 </usermanual> */
 
-void text_at( Environment * _environment, char * _x, char * _y, char * _text ) {
+void text_at(Environment *_environment, char *_x, char *_y, char *_text) {
 
-    setup_text_variables( _environment );
+  setup_text_variables(_environment);
 
-    locate( _environment, _x, _y );
+  locate(_environment, _x, _y);
 
-    text_text( _environment, _text, 0 );
-    
+  text_text(_environment, _text, 0);
 }
 
-Variable * text_get_xcurs( Environment * _environment ) {
-    
-    return variable_retrieve( _environment, "XCURSYS");
+Variable *text_get_xcurs(Environment *_environment) {
 
+  return variable_retrieve(_environment, "XCURSYS");
 }
 
-Variable * text_get_ycurs( Environment * _environment ) {
-    
-    return variable_retrieve( _environment, "YCURSYS");
+Variable *text_get_ycurs(Environment *_environment) {
 
+  return variable_retrieve(_environment, "YCURSYS");
 }
 
-void text_question_mark( Environment * _environment ) {
+void text_question_mark(Environment *_environment) {
 
-    Variable * questionMark = variable_temporary( _environment, VT_STRING, "(question mark)" );
+  Variable *questionMark =
+      variable_temporary(_environment, VT_STRING, "(question mark)");
 
-    char resultString[MAX_TEMPORARY_STORAGE]; sprintf( resultString, "?" );
+  char resultString[MAX_TEMPORARY_STORAGE];
+  sprintf(resultString, "?");
 
-    variable_store_string(_environment, questionMark->name, resultString );
+  variable_store_string(_environment, questionMark->name, resultString);
 
-    text_text( _environment, questionMark->name, 0 );
-
+  text_text(_environment, questionMark->name, 0);
 }
 
 /* <usermanual>
@@ -178,16 +178,17 @@ verso il basso di una singola riga.
 
 @english
 
-The effect of summoning up the special control character ''CDOWN$'' is exactly the 
-same as printing after a ''CDOWN'' command. The advantage of this alternative is 
-that several text cursor movements can be combined in a single string, using ''CDOWN$''.
+The effect of summoning up the special control character ''CDOWN$'' is exactly
+the same as printing after a ''CDOWN'' command. The advantage of this
+alternative is that several text cursor movements can be combined in a single
+string, using ''CDOWN$''.
 
 @italian
 
-L'effetto dell'uso del carattere di controllo speciale ''CDOWN$'' è esattamente lo
-stesso della stampa dopo un comando ''CDOWN''. Il vantaggio di questa alternativa
-è che diversi movimenti del cursore di testo possono essere combinati
-in una singola stringa, utilizzando ''CDOWN$''.
+L'effetto dell'uso del carattere di controllo speciale ''CDOWN$'' è esattamente
+lo stesso della stampa dopo un comando ''CDOWN''. Il vantaggio di questa
+alternativa è che diversi movimenti del cursore di testo possono essere
+combinati in una singola stringa, utilizzando ''CDOWN$''.
 
 @syntax CDOWN$
 
@@ -202,7 +203,6 @@ in una singola stringa, utilizzando ''CDOWN$''.
 @seeAlso CRIGHT$
 @target all
 </usermanual> */
-
 
 /* <usermanual>
 @keyword CUP (instruction)
@@ -232,9 +232,10 @@ verso l'alto di una singola riga.
 @keyword CUP (function)
 
 @english
-The effect of summoning up the special control character ''CUP$'' is exactly the 
-same as printing after a ''CUP'' command. The advantage of this alternative is 
-that several text cursor movements can be combined in a single string, using ''CUP$''.
+The effect of summoning up the special control character ''CUP$'' is exactly the
+same as printing after a ''CUP'' command. The advantage of this alternative is
+that several text cursor movements can be combined in a single string, using
+''CUP$''.
 
 @italian
 L'effetto dell'uso del carattere di controllo speciale ''CUP$'' è esattamente lo
@@ -256,12 +257,12 @@ in una singola stringa, utilizzando ''CUP$''.
 @target all
 </usermanual> */
 
-
 /* <usermanual>
 @keyword CRIGHT (instruction)
 
 @english
-By using the ''CRIGHT'' command you can force the text cursor right by a single character.
+By using the ''CRIGHT'' command you can force the text cursor right by a single
+character.
 
 @italian
 Utilizzando il comando ''CRIGHT'' è possibile forzare il cursore del testo
@@ -285,15 +286,16 @@ verso destra di un singolo carattere.
 @keyword CRIGHT (function)
 
 @english
-The effect of summoning up the special control character ''CRIGHT$'' is exactly the 
-same as printing after a ''CRIGHT'' command. The advantage of this alternative is 
-that several text cursor movements can be combined in a single string, using ''CRIGHT$''.
+The effect of summoning up the special control character ''CRIGHT$'' is exactly
+the same as printing after a ''CRIGHT'' command. The advantage of this
+alternative is that several text cursor movements can be combined in a single
+string, using ''CRIGHT$''.
 
 @italian
-L'effetto dell'uso del carattere di controllo speciale ''CRIGHT$'' è esattamente lo
-stesso della stampa dopo un comando ''CRIGHT''. Il vantaggio di questa alternativa
-è che diversi movimenti del cursore di testo possono essere combinati
-in una singola stringa, utilizzando ''CRIGHT$''.
+L'effetto dell'uso del carattere di controllo speciale ''CRIGHT$'' è esattamente
+lo stesso della stampa dopo un comando ''CRIGHT''. Il vantaggio di questa
+alternativa è che diversi movimenti del cursore di testo possono essere
+combinati in una singola stringa, utilizzando ''CRIGHT$''.
 
 @syntax CRIGHT$
 
@@ -313,7 +315,8 @@ in una singola stringa, utilizzando ''CRIGHT$''.
 @keyword CLEFT (instruction)
 
 @english
-By using the ''CLEFT'' command you can force the text cursor left by a single character.
+By using the ''CLEFT'' command you can force the text cursor left by a single
+character.
 
 @italian
 Utilizzando il comando ''CLEFT'' è possibile forzare il cursore del testo
@@ -337,15 +340,16 @@ verso sinistra di un singolo carattere.
 @keyword CLEFT (function)
 
 @english
-The effect of summoning up the special control character ''CLEFT$'' is exactly the 
-same as printing after a ''CLEFT'' command. The advantage of this alternative is 
-that several text cursor movements can be combined in a single string, using ''CLEFT$''.
+The effect of summoning up the special control character ''CLEFT$'' is exactly
+the same as printing after a ''CLEFT'' command. The advantage of this
+alternative is that several text cursor movements can be combined in a single
+string, using ''CLEFT$''.
 
 @italian
-L'effetto dell'uso del carattere di controllo speciale ''CLEFT$'' è esattamente lo
-stesso della stampa dopo un comando ''CLEFT''. Il vantaggio di questa alternativa
-è che diversi movimenti del cursore di testo possono essere combinati
-in una singola stringa, utilizzando ''CLEFT$''.
+L'effetto dell'uso del carattere di controllo speciale ''CLEFT$'' è esattamente
+lo stesso della stampa dopo un comando ''CLEFT''. Il vantaggio di questa
+alternativa è che diversi movimenti del cursore di testo possono essere
+combinati in una singola stringa, utilizzando ''CLEFT$''.
 
 @syntax CLEFT$
 
