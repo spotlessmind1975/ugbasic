@@ -29,80 +29,74 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 #include <libgen.h>
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char OUTPUT_FILE_TYPE_AS_STRING[][16];
 
-void target_initialization( Environment * _environment ) {
+void target_initialization(Environment *_environment) {
 
-    variable_import( _environment, "COLORMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COLORMAPADDRESS" );
-    variable_import( _environment, "TEXTADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "TEXTADDRESS" );    
-    variable_import( _environment, "TILESADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "TILESADDRESS" );    
-    variable_import( _environment, "USING", VT_BYTE, 0 );
+  variable_import(_environment, "COLORMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COLORMAPADDRESS");
+  variable_import(_environment, "TEXTADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "TEXTADDRESS");
+  variable_import(_environment, "TILESADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "TILESADDRESS");
+  variable_import(_environment, "USING", VT_BYTE, 0);
 
-    variable_import( _environment, "COPYOFBITMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFBITMAPADDRESS" );
-    variable_import( _environment, "COPYOFCOLORMAPADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFCOLORMAPADDRESS" );
-    variable_import( _environment, "COPYOFTEXTADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFTEXTADDRESS" );    
-    variable_import( _environment, "COPYOFTILESADDRESS", VT_ADDRESS, 0x0000 );
-    variable_global( _environment, "COPYOFTILESADDRESS" );    
+  variable_import(_environment, "COPYOFBITMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFBITMAPADDRESS");
+  variable_import(_environment, "COPYOFCOLORMAPADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFCOLORMAPADDRESS");
+  variable_import(_environment, "COPYOFTEXTADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFTEXTADDRESS");
+  variable_import(_environment, "COPYOFTILESADDRESS", VT_ADDRESS, 0x0000);
+  variable_global(_environment, "COPYOFTILESADDRESS");
 
-    variable_import( _environment, "CONTROLLER_BUFFER", VT_BUFFER, 12 );
-    variable_global( _environment, "CONTROLLER_BUFFER" );    
+  variable_import(_environment, "CONTROLLER_BUFFER", VT_BUFFER, 12);
+  variable_global(_environment, "CONTROLLER_BUFFER");
 
-    variable_import( _environment, "COLECOTIMER", VT_WORD, 0 );
-    variable_global( _environment, "COLECOTIMER" );    
+  variable_import(_environment, "COLECOTIMER", VT_WORD, 0);
+  variable_global(_environment, "COLECOTIMER");
 
-    variable_import( _environment, "IRQVECTOR", VT_BUFFER, 3 );
-    variable_global( _environment, "IRQVECTOR" );   
-    variable_import( _environment, "IRQVECTORREADY", VT_BYTE, 0 );
-    variable_global( _environment, "IRQVECTORREADY" );   
+  variable_import(_environment, "IRQVECTOR", VT_BUFFER, 3);
+  variable_global(_environment, "IRQVECTOR");
+  variable_import(_environment, "IRQVECTORREADY", VT_BYTE, 0);
+  variable_global(_environment, "IRQVECTORREADY");
 
-    variable_import( _environment, "DATAPTR", VT_ADDRESS, 0 );
-    variable_global( _environment, "DATAPTR" );
+  variable_import(_environment, "DATAPTR", VT_ADDRESS, 0);
+  variable_global(_environment, "DATAPTR");
 
-    variable_import( _environment, "DOJOERROR", VT_BYTE, 0 );
-    variable_global( _environment, "DOJOERROR" );
-    
-    bank_define( _environment, "VARIABLES", BT_VARIABLES, 0x5000, NULL );
-    bank_define( _environment, "TEMPORARY", BT_TEMPORARY, 0x5100, NULL );
+  bank_define(_environment, "VARIABLES", BT_VARIABLES, 0x5000, NULL);
+  bank_define(_environment, "TEMPORARY", BT_TEMPORARY, 0x5100, NULL);
 
-    deploy_preferred( startup, src_hw_pccga_startup_asm);
-    // deploy_preferred( startup2, src_hw_pccga_startup2_asm);
+  deploy_preferred(startup, src_hw_pccga_startup_asm);
+  // deploy_preferred( startup2, src_hw_pccga_startup2_asm);
 
-    outhead0("CODESTART:")
+  outhead0("CODESTART:")
 
-    cpu_init( _environment );
+      cpu_init(_environment);
 
-    outline0("CALL PROTOTHREADINIT" );
+  outline0("CALL PROTOTHREADINIT");
 
-    setup_text_variables( _environment );
+  setup_text_variables(_environment);
 
-    cga_initialization( _environment );
-    // sn76489z_initialization( _environment );
+  cga_initialization(_environment);
+  // sn76489z_initialization( _environment );
 
-    outline0("CALL PCCGASTARTUP");
+  outline0("CALL PCCGASTARTUP");
 
-    if ( _environment->tenLinerRulesEnforced ) {
-        shell_injection( _environment );
-        cpu_call( _environment, "VARINIT" );
-    }
-
+  if (_environment->tenLinerRulesEnforced) {
+    shell_injection(_environment);
+    cpu_call(_environment, "VARINIT");
+  }
 }
 
-void interleaved_instructions( Environment * _environment ) {
-
-}
+void interleaved_instructions(Environment *_environment) {}
