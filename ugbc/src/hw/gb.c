@@ -1014,17 +1014,17 @@ void gb_initialization(Environment *_environment) {
   // // deploy( GBvars, src_hw_gb_vars_asm );
   // deploy_preferred( GBstartup, src_hw_gb_startup_asm );
 
-  variable_import(_environment, "CURRENTWIDTH", VT_POSITION, 256);
+  variable_import(_environment, "CURRENTWIDTH", VT_POSITION, 160);
   variable_global(_environment, "CURRENTWIDTH");
-  variable_import(_environment, "CURRENTHEIGHT", VT_POSITION, 192);
+  variable_import(_environment, "CURRENTHEIGHT", VT_POSITION, 144);
   variable_global(_environment, "CURRENTHEIGHT");
   variable_import(_environment, "CURRENTTILES", VT_BYTE, 255);
   variable_global(_environment, "CURRENTTILES");
-  variable_import(_environment, "CURRENTTILESWIDTH", VT_SBYTE, 40);
+  variable_import(_environment, "CURRENTTILESWIDTH", VT_SBYTE, 20);
   variable_global(_environment, "CURRENTTILESWIDTH");
-  variable_import(_environment, "CURRENTTILESWIDTHX8", VT_WORD, 320);
+  variable_import(_environment, "CURRENTTILESWIDTHX8", VT_WORD, 160);
   variable_global(_environment, "CURRENTTILESWIDTHX8");
-  variable_import(_environment, "CURRENTTILESHEIGHT", VT_SBYTE, 24);
+  variable_import(_environment, "CURRENTTILESHEIGHT", VT_SBYTE, 18);
   variable_global(_environment, "CURRENTTILESHEIGHT");
   variable_import(_environment, "FONTWIDTH", VT_BYTE, 8);
   variable_global(_environment, "FONTWIDTH");
