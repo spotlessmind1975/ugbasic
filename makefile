@@ -37,7 +37,7 @@ endif
 ifdef 10liner
 OPTIONS=-1 -R512
 else
-OPTIONS=-R512 -v -G type2 -g CLS_IMPLICIT,PRINT_RAW
+OPTIONS=-R512 -v -G type2
 endif
 
 ifdef examples
