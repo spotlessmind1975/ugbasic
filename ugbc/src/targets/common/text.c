@@ -59,7 +59,7 @@ void text_newline(Environment *_environment) {
     cpu_store_8bit(_environment, "XCURSYS", 0);
   }
 
-  variable_increment(_environment, "YCURSYS");
+  cpu_inc(_environment, "YCURSYS");
 
   Variable *result =
       variable_greater_than(_environment, "YCURSYS", "CONSOLEY2", 0);
