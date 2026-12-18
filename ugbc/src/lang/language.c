@@ -207,9 +207,9 @@ void screen_mode_selected_reset(Environment *_environment) {
 }
 
 /**
- * @brief
+ * @brief Find the user defined type by name
  *
- * This funzion allows the compiler to resolve a user-defined type (or any
+ * This function allows the compiler to resolve a user-defined type (or any
  * type registered within the compilation environment's type table/list)
  * based on its textual name, `_name`. In practice, it is used during
  * syntactic/semantic analysis, variable declaration, compatibility
@@ -241,6 +241,25 @@ Type *type_find(Environment *_environment, char *_name) {
   return NULL;
 }
 
+/**
+ * @brief Find the copper list by name
+ *
+ * This function allows the compiler to search for and retrieve a user-defined
+ * copper list within the current compilation environment, based on its name
+ * (`_name`). It is typically used during parsing, semantic analysis, and
+ * code/instruction generation to verify that a list exists, prevent
+ * duplicates, or link commands/updates to the correct list.
+ *
+ * @param _environment: Pointer to the current compilation context, which
+ *      holds the program state, control structures, and the list/registry
+ *      of previously declared `CopperList` objects.
+ * @param _name: String representing the identifier of the copper list to
+ *      be searched for.
+ * @return CopperList* Pointer to the structure describing the copper list
+ *      that was found (containing instructions, addresses, hardware targets,
+ *      flags, etc.). NULL is returned if no copper list with that name
+ *      exists.
+ */
 CopperList *copper_list_find(Environment *_environment, char *_name) {
 
   CopperList *actual = _environment->copperList;
