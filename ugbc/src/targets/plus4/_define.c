@@ -29,17 +29,16 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
-int define_audio_target_check( Environment * _environment, int _value ) {
+int target_define_audio_check(Environment *_environment, int _value) {
 
-    return _value == ADN_TED;
-
+  return _value == ADN_TED;
 }

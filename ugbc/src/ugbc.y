@@ -7760,7 +7760,7 @@ define_definition:
     KEY PRESS SYNC { ((Environment *)_environment)->keyPressDutyCycle = 1; } | 
     KEY PRESS ASYNC { ((Environment *)_environment)->keyPressDutyCycle = 0; } | 
     AUDIO TARGET audio_source {
-        if ( ! define_audio_target_check( _environment, $3 ) ) {
+        if ( ! target_define_audio_check( _environment, $3 ) ) {
             CRITICAL_AUDIO_TARGET_UNAVAILABLE( );
         }
         ((struct _Environment *)_environment)->audioConfig.target = $3;
