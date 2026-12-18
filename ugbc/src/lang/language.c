@@ -318,6 +318,22 @@ Field *field_find(Type *_type, char *_name) {
   return NULL;
 }
 
+/**
+ * @brief Check limits of (numeric) value against data type
+ *
+ * This function performs a static range/bounds check within the ugBASIC
+ * compiler. It verifies whether the integer `_value` falls within the range
+ * representable by the data type `_type`. This is useful during parsing,
+ * semantic analysis, and constant folding (for instance, when handling constant
+ * assignments, initializations, array bounds, or checks for `BYTE`, `WORD`,
+ * `SIGNED` types, etc.) to prevent overflows or silent truncations.
+ *
+ * @param _type Identifier or enumeration representing the target primitive or
+ *    scalar data type (e.g., 8-, 16-, or 32-bit signed/unsigned integers)
+ * @param _value Integer value to be tested against the limits of `_type`
+ * @return int 1 if `_value` is representable within `_type` (it falls within
+ *    its minimum/maximum range, 0 if is not representable.
+ */
 int check_datatype_limits(VariableType _type, int _value) {
 
   if (VT_SIGNED(_type)) {
@@ -342,6 +358,42 @@ int check_datatype_limits(VariableType _type, int _value) {
     default:
       return 0;
     }
+  }
+}
+
+/**
+ * @brief Implicit definition of an array
+ *
+ * This handles the implicit declaration of BASIC-style arrays.
+ * It ensures that an array named `_name` exists within the current
+ * compilation environment before it is used or referenced. If it
+ * has not already been explicitly declared (or registered in the
+ * symbol/variable table), the function automatically creates it
+ * as a one-dimensional array with a default size. The function does
+ * not return a value; it operates via side effects by updating the
+ * `_environment`.
+ *
+ * @param _environment Pointer to the current compilation context
+ *      (including the symbol/variable table, language settings—such
+ *      as `OPTION EXPLICIT` or default types—and scope state)
+ * @param _name String representing the name of the array variable
+ *      to be checked or created.
+ *
+ * @param _environment
+ * @param _name
+ */
+void define_implicit_array_if_needed(Environment *_environment, char *_name) {
+  if (!variable_exists(_environment, _name)) {
+    if (_environment->optionExplicit) {
+      CRITICAL_VARIABLE_UNDEFINED(_name);
+    }
+    memset(_environment->arrayDimensionsEach, 0,
+           sizeof(int) * MAX_ARRAY_DIMENSIONS);
+    _environment->arrayDimensions = 1;
+    _environment->arrayDimensionsEach[0] = _environment->defaultArraySize;
+    _environment->currentArray =
+        variable_define(_environment, _name, VT_TARRAY, 0);
+    variable_array_type(_environment, _name, _environment->defaultVariableType);
   }
 }
 
@@ -535,6 +587,20 @@ int test_check_datatype_limits() {
 
   environment_destroy(environment, 1);
 }
+
+int test_define_implicit_array_if_needed() {
+
+  Environment *environment = test_initialize_environment();
+  define_implicit_array_if_needed(environment, "test");
+  assert(environment->arrayDimensions == 1);
+  assert(environment->arrayDimensionsEach[0] == environment->defaultArraySize);
+  assert(environment->currentArray != NULL);
+  assert(strcmp(environment->currentArray->name, "test") == 0);
+  assert(environment->currentArray->arrayType ==
+         environment->defaultVariableType);
+  environment_destroy(environment, 1);
+}
+
 int suite_language() {
 
   // screen_mode_find_by_suggestion
@@ -560,6 +626,9 @@ int suite_language() {
 
   // check_datatype_limits
   test_check_datatype_limits();
+
+  // define_implicit_array_if_needed
+  test_define_implicit_array_if_needed();
 }
 
 #endif
