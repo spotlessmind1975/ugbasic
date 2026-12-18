@@ -17871,20 +17871,6 @@ char *file_read_csv(Environment *_environment, char *_filename,
   }
 }
 
-Type *type_find(Type *_first, char *_name) {
-
-  Type *current = _first;
-
-  while (current) {
-    if (strcmp(current->name, _name) == 0) {
-      return current;
-    }
-    current = current->next;
-  }
-
-  return NULL;
-}
-
 Field *field_find(Type *_type, char *_name) {
 
   Field *current = _type->first;
@@ -17908,7 +17894,7 @@ void variable_set_type(Environment *_environment, char *_name, char *_type) {
   if (var->type != VT_TYPE && var->type != VT_TARRAY) {
     CRITICAL_VARIABLE_TYPE_NEEDED(_name);
   }
-  Type *type = type_find(_environment->types, _type);
+  Type *type = type_find(_environment, _type);
   if (!type) {
     CRITICAL_UNKNOWN_TYPE(_type);
   }

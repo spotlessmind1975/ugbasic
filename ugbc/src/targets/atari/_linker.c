@@ -121,6 +121,7 @@ void target_linker_setup(Environment *_environment) {
 
   cfgline0("CODE:     load = RAMPRG,     type = rw;");
   cfgline0("AUTOSTRT: load = TRAILER,	type = ro;");
+  cfghead0("}");
 }
 
 /****************************************************************************

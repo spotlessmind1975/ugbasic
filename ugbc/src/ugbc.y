@@ -1323,7 +1323,7 @@ datatype:
     THREAD { $$ = VT_THREAD; } | 
     Identifier {
         $$ = VT_TYPE;
-        Type * type = type_find( ((struct _Environment *)_environment)->types, $1 );
+        Type * type = type_find( _environment, $1 );
         if ( ! type ) {
             CRITICAL_UNKNOWN_TYPE( $1 );
         }

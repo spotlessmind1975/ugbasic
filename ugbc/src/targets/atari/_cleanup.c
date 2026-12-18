@@ -109,17 +109,12 @@ int test_target_finalization() {
   Environment *environment = test_initialize_environment();
   target_initialization(environment);
   target_finalization(environment);
-  char *expected = ".segment \"CODE\"\n"
-                   "MAINEND:\n"
-                   ".endproc\n"
-                   ".SEGMENT \"EXEHDR\"\n"
+  char *expected = ".SEGMENT \"EXEHDR\"\n"
                    ".word   $FFFF\n"
-                   ".word   MAINENTRY\n"
-                   ".word   MAINENTRY::MAINEND - 1\n"
                    ".segment \"AUTOSTRT\"\n"
-                   ".word   $02E0\n"
-                   ".word   $02E1\n"
-                   ".word   MAINENTRY";
+                   ".word   RUNAD\n"
+                   ".word   RUNAD+1\n"
+                   ".word   CODESTART\n";
   char *obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, expected) != NULL);
   environment_destroy(environment, 1);
@@ -132,17 +127,12 @@ int test_target_finalization() {
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);
   target_finalization(environment);
-  expected = ".segment \"CODE\"\n"
-             "MAINEND:\n"
-             ".endproc\n"
-             ".SEGMENT \"EXEHDR\"\n"
+  expected = ".SEGMENT \"EXEHDR\"\n"
              ".word   $FFFF\n"
-             ".word   MAINENTRY\n"
-             ".word   MAINENTRY::MAINEND - 1\n"
              ".segment \"AUTOSTRT\"\n"
-             ".word   $02E0\n"
-             ".word   $02E1\n"
-             ".word   MAINENTRY";
+             ".word   RUNAD\n"
+             ".word   RUNAD+1\n"
+             ".word   CODESTART\n";
   obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, expected) != NULL);
   environment_destroy(environment, 1);
@@ -157,17 +147,12 @@ int test_target_finalization() {
   Environment *environment = test_initialize_environment();
   target_initialization(environment);
   target_finalization(environment);
-  char *expected = ".segment \"CODE\"\n"
-                   "MAINEND:\n"
-                   ".endproc\n"
-                   ".SEGMENT \"EXEHDR\"\n"
+  char *expected = ".SEGMENT \"EXEHDR\"\n"
                    ".word   $FFFF\n"
-                   ".word   MAINENTRY\n"
-                   ".word   MAINENTRY::MAINEND - 1\n"
                    ".segment \"AUTOSTRT\"\n"
-                   ".word   $02E0\n"
-                   ".word   $02E1\n"
-                   ".word   MAINENTRY";
+                   ".word   RUNAD\n"
+                   ".word   RUNAD+1\n"
+                   ".word   CODESTART\n";
   char *obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, expected) != NULL);
   environment_destroy(environment, 1);
@@ -178,17 +163,12 @@ int test_target_finalization() {
   variable_define(environment, "SHELL_SOURCE", VT_BUFFER, 0);
   target_initialization(environment);
   target_finalization(environment);
-  expected = ".segment \"CODE\"\n"
-             "MAINEND:\n"
-             ".endproc\n"
-             ".SEGMENT \"EXEHDR\"\n"
+  expected = ".SEGMENT \"EXEHDR\"\n"
              ".word   $FFFF\n"
-             ".word   MAINENTRY\n"
-             ".word   MAINENTRY::MAINEND - 1\n"
              ".segment \"AUTOSTRT\"\n"
-             ".word   $02E0\n"
-             ".word   $02E1\n"
-             ".word   MAINENTRY";
+             ".word   RUNAD\n"
+             ".word   RUNAD+1\n"
+             ".word   CODESTART\n";
   obtained = test_get_output_buffer(environment);
   assert(strstr(obtained, expected) != NULL);
   environment_destroy(environment, 1);

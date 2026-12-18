@@ -29,18 +29,18 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit code for <strong>STORAGE ... ENDSTORAGE</strong>
- * 
+ *
  * @param _environment Current calling environment
  * @param _name Name of the storage
  */
@@ -49,39 +49,40 @@
 
 @english
 
-The ''BEGIN TYPE..END TYPE'' command lets you define custom data types, 
-also known as "records" or "structures." These data types let you group 
-variables of different types under a single name, making it easier to 
+The ''BEGIN TYPE..END TYPE'' command lets you define custom data types,
+also known as "records" or "structures." These data types let you group
+variables of different types under a single name, making it easier to
 manage complex data.
 
-The ''TYPE'' command lets you create data models that can contain 
-variables of different types. It lets you organize data in a logical 
-and structured way, improving the readability and maintainability of 
-your code. Once you've defined a data type with ''TYPE'', you can access 
-the individual members (variables) of the structure using the variable 
+The ''TYPE'' command lets you create data models that can contain
+variables of different types. It lets you organize data in a logical
+and structured way, improving the readability and maintainability of
+your code. Once you've defined a data type with ''TYPE'', you can access
+the individual members (variables) of the structure using the variable
 name and the member name separated by a period.
 
-The ''TYPE'' command is especially useful when you work with large 
-amounts of data or when you want to create complex data structures. 
+The ''TYPE'' command is especially useful when you work with large
+amounts of data or when you want to create complex data structures.
 It allows you to group related information and manage it efficiently.
 
 @italian
-Il comando ''BEGIN TYPE..END TYPE'' consente di definire tipi di dati personalizzati,
-noti anche come "record" o "strutture". Questi tipi di dati consentono di raggruppare
-variabili di tipi diversi sotto un unico nome, semplificando
-la gestione di dati complessi.
+Il comando ''BEGIN TYPE..END TYPE'' consente di definire tipi di dati
+personalizzati, noti anche come "record" o "strutture". Questi tipi di dati
+consentono di raggruppare variabili di tipi diversi sotto un unico nome,
+semplificando la gestione di dati complessi.
 
 Il comando ''TYPE'' consente di creare modelli di dati che possono contenere
 variabili di tipi diversi. Consente di organizzare i dati in modo logico
 e strutturato, migliorando la leggibilità e la manutenibilità del
 codice. Dopo aver definito un tipo di dati con ''TYPE'', è possibile accedere
-ai singoli membri (variabili) della struttura utilizzando il nome della variabile e il nome del membro separati da un punto.
+ai singoli membri (variabili) della struttura utilizzando il nome della
+variabile e il nome del membro separati da un punto.
 
 Il comando ''TYPE'' è particolarmente utile quando si lavora con grandi
 quantità di dati o quando si desidera creare strutture di dati complesse.
 Consente di raggruppare informazioni correlate e gestirle in modo efficiente.
 
-@syntax BEGIN TYPE name 
+@syntax BEGIN TYPE name
 @syntax    variable AS datatype
 @syntax END TYPE
 
@@ -101,7 +102,7 @@ Consente di raggruppare informazioni correlate e gestirle in modo efficiente.
 
 @italian
 
-@syntax TYPE name 
+@syntax TYPE name
 @syntax    variable AS datatype
 @syntax END TYPE
 
@@ -114,20 +115,19 @@ Consente di raggruppare informazioni correlate e gestirle in modo efficiente.
 
 </usermanual> */
 
-void begin_type( Environment * _environment, char * _name ) {
+void begin_type(Environment *_environment, char *_name) {
 
-    if ( _environment->currentType ) {
-        CRITICAL_TYPE_NESTED_UNSUPPORTED(_name);
-    }
+  if (_environment->currentType) {
+    CRITICAL_TYPE_NESTED_UNSUPPORTED(_name);
+  }
 
-    if ( type_find( _environment->types, _name ) ) {
-        CRITICAL_TYPE_ALREADY_DEFINED(_name);
-    }
+  if (type_find(_environment, _name)) {
+    CRITICAL_TYPE_ALREADY_DEFINED(_name);
+  }
 
-    Type * type = malloc( sizeof( Type ) );
-    memset( type, 0, sizeof ( Type ) );
-    type->name = strdup( _name );
+  Type *type = malloc(sizeof(Type));
+  memset(type, 0, sizeof(Type));
+  type->name = strdup(_name);
 
-    _environment->currentType = type;
-
+  _environment->currentType = type;
 }
