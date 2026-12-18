@@ -744,9 +744,9 @@ static int rgbConverterFunction(int _red, int _green, int _blue) {
   return colorIndex;
 }
 
-void console_calculate(Environment *_environment) {}
+void target_console_calculate(Environment *_environment) {}
 
-void console_calculate_vars(Environment *_environment) {}
+void target_console_calculate_vars(Environment *_environment) {}
 
 int vdcz_screen_mode_enable(Environment *_environment,
                             ScreenMode *_screen_mode) {

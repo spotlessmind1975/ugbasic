@@ -970,7 +970,7 @@ int ted_screen_mode_enable(Environment *_environment,
   }
 }
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0;
   int consoleCA = 0;
@@ -1009,7 +1009,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   _environment->dynamicConsole = 1;
 

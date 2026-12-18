@@ -612,7 +612,7 @@ static int rgbConverterFunction(int _red, int _green, int _blue) {
   return ((((int)h) & 0x0f) << 4) | ((((int)l) & 0x0f));
 }
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0x4000;
   int consoleWB =
@@ -624,7 +624,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   _environment->dynamicConsole = 1;
 

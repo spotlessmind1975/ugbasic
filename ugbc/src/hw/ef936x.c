@@ -327,7 +327,7 @@ void ef936x_next_raster_at(Environment *_environment, char *_label,
 
 void ef936x_bank_select(Environment *_environment, int _bank) {}
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
 #if defined(__to8__)
   int consoleSA = 0x4000;
@@ -343,7 +343,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   _environment->dynamicConsole = 1;
 

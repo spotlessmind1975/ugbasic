@@ -64,6 +64,8 @@ void buffered_push_output(Environment *_environment);
 /*------------------------------------------------------------------------*/
 
 void begin_compilation(Environment *_environment);
+void target_console_calculate(Environment *_environment);
+void target_console_calculate_vars(Environment *_environment);
 int target_define_audio_check(Environment *_environment, int _value);
 void target_finalization(Environment *_environment);
 void target_initialization(Environment *_environment);
@@ -91,9 +93,6 @@ void shell_injection(Environment *_environment); // untested
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-void console_calculate(Environment *_environment);
-void console_calculate_vars(Environment *_environment);
 
 void banks_init_extended(Environment *_environment, int *_allowed,
                          int _allowed_count, int _allowed_size);

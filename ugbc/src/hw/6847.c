@@ -252,7 +252,7 @@ void c6847_bank_select(Environment *_environment, int _bank) {}
   SAM_F3_SET;                                                                  \
   SAM_F4_SET;
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0x0c00;
   int consoleWB = _environment->activeConsole.width;
@@ -322,7 +322,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   _environment->dynamicConsole = 1;
 

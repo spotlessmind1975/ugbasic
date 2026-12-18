@@ -302,7 +302,7 @@ void gime_bank_select(Environment *_environment, int _bank) {}
 #define GIME_128K() GIME_ADDRESS(0x60000)
 #define GIME_512K() GIME_\(0x00000)
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0x4000;
   int consoleWB =
@@ -375,7 +375,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   _environment->dynamicConsole = 1;
 

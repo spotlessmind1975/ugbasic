@@ -1195,7 +1195,7 @@ int vic2_screen_mode_enable(Environment *_environment,
   outline0("STA OLDD018");
 }
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0;
   int consoleCA = 0;
@@ -1234,7 +1234,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   deploy_preferred(console, src_hw_vic2_console_asm);
 

@@ -578,7 +578,7 @@ static int rgbConverterFunction(int _red, int _green, int _blue) {
   return colorIndex;
 }
 
-void console_calculate(Environment *_environment) {
+void target_console_calculate(Environment *_environment) {
 
   int consoleSA =
       plotVBase[(_environment->activeConsole.y1 * 8)] +
@@ -592,7 +592,7 @@ void console_calculate(Environment *_environment) {
   cpu_store_8bit(_environment, "CONSOLEHB", consoleHB);
 }
 
-void console_calculate_vars(Environment *_environment) {
+void target_console_calculate_vars(Environment *_environment) {
 
   _environment->dynamicConsole = 1;
 
@@ -696,7 +696,7 @@ int cpc_screen_mode_enable(Environment *_environment,
   cpu_store_8bit(_environment, "CONSOLEY2",
                  _environment->screenTilesHeight - 1);
 
-  console_calculate(_environment);
+  target_console_calculate(_environment);
 
   if (_environment->vestigialConfig.clsImplicit) {
     cpc_cls(_environment);

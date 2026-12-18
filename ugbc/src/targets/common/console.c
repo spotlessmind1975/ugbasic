@@ -29,19 +29,19 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit code for <strong>CONSOLE</strong>
- * 
- * @param _environment 
+ *
+ * @param _environment
  */
 /* <usermanual>
 @keyword CONSOLE
@@ -49,21 +49,24 @@
 @english
 The ''CONSOLE'' command allows you to define an area of the screen where the
 text output will take place. This area can be defined in both text and graphical
-mode. Normally, it is set to the entire screen surface, but can be limited with this
-command. This command works only with texts. The parameters describe the four vertices.
+mode. Normally, it is set to the entire screen surface, but can be limited with
+this command. This command works only with texts. The parameters describe the
+four vertices.
 
-Note that the number of rows (''ROWS'') and columns (''COLUMNS'') will be updated conseguently.
-If you need the screen rows and columns, you need to use ''SCREEN ROWS'' and ''SCREEN COLUMNS''.
+Note that the number of rows (''ROWS'') and columns (''COLUMNS'') will be
+updated conseguently. If you need the screen rows and columns, you need to use
+''SCREEN ROWS'' and ''SCREEN COLUMNS''.
 
 @italian
-Il comando ''CONSOLE'' permette di define un'area dello schermo dove avverrà 
-l'output dei testi. Quest'area può essere definita sia in modalità testuale che grafica.
-Normalmente, viene impostata sull'intera superficie dello schermo, ma può essere
-limitato con questo comando. Questo comando lavora solo con i testi. 
+Il comando ''CONSOLE'' permette di define un'area dello schermo dove avverrà
+l'output dei testi. Quest'area può essere definita sia in modalità testuale che
+grafica. Normalmente, viene impostata sull'intera superficie dello schermo, ma
+può essere limitato con questo comando. Questo comando lavora solo con i testi.
 I parametri descrivono i quattro vertici.
 
-Nota che il numero di righe (''ROWS'') e di colonne (''COLUMNS'') saranno di conseguenza allineate.
-Se hai bisogno di avere le righe e le colonne dell'intero schermo, devi usare i comandi 
+Nota che il numero di righe (''ROWS'') e di colonne (''COLUMNS'') saranno di
+conseguenza allineate. Se hai bisogno di avere le righe e le colonne dell'intero
+schermo, devi usare i comandi
 ''SCREEN ROWS'' e ''SCREEN COLUMNS''.
 
 @syntax CONSOLE x1, y1 TO x2, y2
@@ -72,239 +75,215 @@ Se hai bisogno di avere le righe e le colonne dell'intero schermo, devi usare i 
 
 @target all
 </usermanual> */
-void console( Environment * _environment, int _x1, int _y1, int _x2, int _y2 ) {
+void console(Environment *_environment, int _x1, int _y1, int _x2, int _y2) {
 
-    _environment->consoleUsed = 1;
+  _environment->consoleUsed = 1;
 
-	// - CONSOLE ASSIGNMENT
-	// 	 - X1 = x1
-	// 	 - X2 = x2
-	// 	 - Y1 = y1
-	// 	 - Y2 = y2
+  // - CONSOLE ASSIGNMENT
+  // 	 - X1 = x1
+  // 	 - X2 = x2
+  // 	 - Y1 = y1
+  // 	 - Y2 = y2
 
-    _environment->activeConsole.x1 = _x1;
-    _environment->activeConsole.y1 = _y1;
-    _environment->activeConsole.x2 = _x2;
-    _environment->activeConsole.y2 = _y2;
+  _environment->activeConsole.x1 = _x1;
+  _environment->activeConsole.y1 = _y1;
+  _environment->activeConsole.x2 = _x2;
+  _environment->activeConsole.y2 = _y2;
 
-	// - CONSOLE NORMALIZATION
-	// 	 RULE 1) x2 <> x1	->	X2 = ( SW - 1 )
+  // - CONSOLE NORMALIZATION
+  // 	 RULE 1) x2 <> x1	->	X2 = ( SW - 1 )
 
-    if ( _environment->activeConsole.x1 == _environment->activeConsole.x2 ) {
-        _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
-    }
+  if (_environment->activeConsole.x1 == _environment->activeConsole.x2) {
+    _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
+  }
 
-	// 	 RULE 2) x2 > x1	->	X2 = ( SW - 1 )
+  // 	 RULE 2) x2 > x1	->	X2 = ( SW - 1 )
 
-    if ( _environment->activeConsole.x1 >= _environment->activeConsole.x2 ) {
-        _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
-    }
+  if (_environment->activeConsole.x1 >= _environment->activeConsole.x2) {
+    _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
+  }
 
-	// 	 RULE 3) x2 < SW	->	X2 = ( SW - 1 )
+  // 	 RULE 3) x2 < SW	->	X2 = ( SW - 1 )
 
-    if ( _environment->activeConsole.x2 >= _environment->screenTilesWidth ) {
-        _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
-    }
+  if (_environment->activeConsole.x2 >= _environment->screenTilesWidth) {
+    _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
+  }
 
-	// 	 RULE 4) ( y2 >= y1 ) ->	Y2 = y1
+  // 	 RULE 4) ( y2 >= y1 ) ->	Y2 = y1
 
-    if ( _environment->activeConsole.y2 < _environment->activeConsole.y1 ) {
-        _environment->activeConsole.y2 = _environment->activeConsole.y1;
-    }
+  if (_environment->activeConsole.y2 < _environment->activeConsole.y1) {
+    _environment->activeConsole.y2 = _environment->activeConsole.y1;
+  }
 
-	// - CONSOLE COMPUTATION
-	// 	 - W = ( ( X2 - X1 ) + 1 )
+  // - CONSOLE COMPUTATION
+  // 	 - W = ( ( X2 - X1 ) + 1 )
 
-    _environment->activeConsole.width = ( _environment->activeConsole.x2 - _environment->activeConsole.x1 ) + 1;
-    
-	// 	 - H = ( ( y2 - y1 ) + 1 )
+  _environment->activeConsole.width =
+      (_environment->activeConsole.x2 - _environment->activeConsole.x1) + 1;
 
-    _environment->activeConsole.height = ( _environment->activeConsole.y2 - _environment->activeConsole.y1 ) + 1;
+  // 	 - H = ( ( y2 - y1 ) + 1 )
 
-	// 	(+ graphical if needed)
+  _environment->activeConsole.height =
+      (_environment->activeConsole.y2 - _environment->activeConsole.y1) + 1;
 
-    variable_store( _environment, "XCURSYS", _environment->activeConsole.x1 );
-    variable_store( _environment, "YCURSYS", _environment->activeConsole.y1 );
+  // 	(+ graphical if needed)
 
-    console_calculate( _environment );
+  variable_store(_environment, "XCURSYS", _environment->activeConsole.x1);
+  variable_store(_environment, "YCURSYS", _environment->activeConsole.y1);
 
-    cpu_store_8bit( _environment, "CONSOLEX1", _environment->activeConsole.x1 );
-    cpu_store_8bit( _environment, "CONSOLEY1", _environment->activeConsole.y1 );
-    variable_store( _environment, "CONSOLEX2", _environment->activeConsole.x2);
-    variable_store( _environment, "CONSOLEY2", _environment->activeConsole.y2 );
-    variable_store( _environment, "CONSOLEW", _environment->activeConsole.width );
-    variable_store( _environment, "CONSOLEH", _environment->activeConsole.height );
+  target_console_calculate(_environment);
 
+  cpu_store_8bit(_environment, "CONSOLEX1", _environment->activeConsole.x1);
+  cpu_store_8bit(_environment, "CONSOLEY1", _environment->activeConsole.y1);
+  variable_store(_environment, "CONSOLEX2", _environment->activeConsole.x2);
+  variable_store(_environment, "CONSOLEY2", _environment->activeConsole.y2);
+  variable_store(_environment, "CONSOLEW", _environment->activeConsole.width);
+  variable_store(_environment, "CONSOLEH", _environment->activeConsole.height);
 }
 
-void console_vars( Environment * _environment, char * _x1, char * _y1, char * _x2, char * _y2 ) {
+void console_vars(Environment *_environment, char *_x1, char *_y1, char *_x2,
+                  char *_y2) {
 
-    _environment->consoleUsed = 1;
+  _environment->consoleUsed = 1;
 
-    MAKE_LABEL
+  MAKE_LABEL
 
-    char consoleX1X2DifferentLabel[MAX_TEMPORARY_STORAGE]; sprintf( consoleX1X2DifferentLabel, "%sx1x2diff", label );
-    char consoleX1LTX2Label[MAX_TEMPORARY_STORAGE]; sprintf( consoleX1LTX2Label, "%sx1ltx2", label );
-    char consoleX1LTSWLabel[MAX_TEMPORARY_STORAGE]; sprintf( consoleX1LTSWLabel, "%sx1ltsw", label );
-    char consoleY2LTY1Label[MAX_TEMPORARY_STORAGE]; sprintf( consoleY2LTY1Label, "%sy2lty1", label );
+  char consoleX1X2DifferentLabel[MAX_TEMPORARY_STORAGE];
+  sprintf(consoleX1X2DifferentLabel, "%sx1x2diff", label);
+  char consoleX1LTX2Label[MAX_TEMPORARY_STORAGE];
+  sprintf(consoleX1LTX2Label, "%sx1ltx2", label);
+  char consoleX1LTSWLabel[MAX_TEMPORARY_STORAGE];
+  sprintf(consoleX1LTSWLabel, "%sx1ltsw", label);
+  char consoleY2LTY1Label[MAX_TEMPORARY_STORAGE];
+  sprintf(consoleY2LTY1Label, "%sy2lty1", label);
 
-    Variable * x1 = variable_retrieve_or_define( _environment, _x1, VT_SBYTE, 0 );
-    Variable * y1 = variable_retrieve_or_define( _environment, _y1, VT_SBYTE, 0 );
-    Variable * x2 = variable_retrieve_or_define( _environment, _x2, VT_SBYTE, 0 );
-    Variable * y2 = variable_retrieve_or_define( _environment, _y2, VT_SBYTE, 0 );
+  Variable *x1 = variable_retrieve_or_define(_environment, _x1, VT_SBYTE, 0);
+  Variable *y1 = variable_retrieve_or_define(_environment, _y1, VT_SBYTE, 0);
+  Variable *x2 = variable_retrieve_or_define(_environment, _x2, VT_SBYTE, 0);
+  Variable *y2 = variable_retrieve_or_define(_environment, _y2, VT_SBYTE, 0);
 
-    // _environment->consoleSA = 0;
-    // _environment->activeConsole.widthB = 0;
-    // _environment->activeConsole.heightB = 0;
+  // _environment->consoleSA = 0;
+  // _environment->activeConsole.widthB = 0;
+  // _environment->activeConsole.heightB = 0;
 
-	// - CONSOLE ASSIGNMENT
-	// 	 - X1 = x1
-	// 	 - X2 = x2
-	// 	 - Y1 = y1
-	// 	 - Y2 = y2
+  // - CONSOLE ASSIGNMENT
+  // 	 - X1 = x1
+  // 	 - X2 = x2
+  // 	 - Y1 = y1
+  // 	 - Y2 = y2
 
-    // _environment->activeConsole.x1 = _x1;
+  // _environment->activeConsole.x1 = _x1;
 
-    cpu_move_8bit( _environment, x1->realName, "CONSOLEX1" );
+  cpu_move_8bit(_environment, x1->realName, "CONSOLEX1");
 
-    // _environment->activeConsole.y1 = _y1;
+  // _environment->activeConsole.y1 = _y1;
 
-    cpu_move_8bit( _environment, y1->realName, "CONSOLEY1" );
+  cpu_move_8bit(_environment, y1->realName, "CONSOLEY1");
 
-    // _environment->activeConsole.x2 = _x2;
+  // _environment->activeConsole.x2 = _x2;
 
-    variable_move( _environment, x2->name, "CONSOLEX2" );
+  variable_move(_environment, x2->name, "CONSOLEX2");
 
-    // _environment->activeConsole.y2 = _y2;
+  // _environment->activeConsole.y2 = _y2;
 
-    variable_move( _environment, y2->name, "CONSOLEY2" );
+  variable_move(_environment, y2->name, "CONSOLEY2");
 
-	// - CONSOLE NORMALIZATION
-	// 	 RULE 1) x2 <> x1	->	X2 = ( SW - 1 )
+  // - CONSOLE NORMALIZATION
+  // 	 RULE 1) x2 <> x1	->	X2 = ( SW - 1 )
 
-    // if ( _environment->activeConsole.x1 == _environment->activeConsole.x2 ) {
-    //     _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
-    // }
+  // if ( _environment->activeConsole.x1 == _environment->activeConsole.x2 ) {
+  //     _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
+  // }
 
-    outline0("; compare (a)");
+  outline0("; compare (a)");
 
-    Variable * result = variable_temporary( _environment, VT_SBYTE, "(bool)");
-    cpu_compare_8bit( _environment, "CONSOLEX1", "CONSOLEX2", result->realName, 1 );
+  Variable *result = variable_temporary(_environment, VT_SBYTE, "(bool)");
+  cpu_compare_8bit(_environment, "CONSOLEX1", "CONSOLEX2", result->realName, 1);
 
-    cpu_compare_and_branch_8bit_const( 
-        _environment, 
-        result->realName, 
-        0, 
-        consoleX1X2DifferentLabel,
-        1 
-    );
-        variable_move( 
-            _environment, 
-            variable_sub_const( 
-                _environment, 
-                "CURRENTTILESWIDTH",
-                1 )->name, 
-            "CONSOLEX2" );
-    cpu_label( _environment, consoleX1X2DifferentLabel );
+  cpu_compare_and_branch_8bit_const(_environment, result->realName, 0,
+                                    consoleX1X2DifferentLabel, 1);
+  variable_move(_environment,
+                variable_sub_const(_environment, "CURRENTTILESWIDTH", 1)->name,
+                "CONSOLEX2");
+  cpu_label(_environment, consoleX1X2DifferentLabel);
 
-    outline0("; compare (b)");
+  outline0("; compare (b)");
 
-    cpu_greater_than_8bit( _environment, "CONSOLEX1", "CONSOLEX2", result->realName, 1, 0 );
+  cpu_greater_than_8bit(_environment, "CONSOLEX1", "CONSOLEX2",
+                        result->realName, 1, 0);
 
-	// 	 RULE 2) x2 > x1	->	X2 = ( SW - 1 )
+  // 	 RULE 2) x2 > x1	->	X2 = ( SW - 1 )
 
-    // if ( _environment->activeConsole.x1 >= _environment->activeConsole.x2 ) {
-    //     _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
-    // }
+  // if ( _environment->activeConsole.x1 >= _environment->activeConsole.x2 ) {
+  //     _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
+  // }
 
-    cpu_compare_and_branch_8bit_const( 
-        _environment, 
-        result->realName,
-        0, 
-        consoleX1LTX2Label,
-        1 
-    );
-        variable_move( 
-            _environment, 
-            variable_sub_const( 
-                _environment, 
-                "CURRENTTILESWIDTH",
-                1 )->name, 
-            "CONSOLEX2" );
-    cpu_label( _environment, consoleX1LTX2Label );
+  cpu_compare_and_branch_8bit_const(_environment, result->realName, 0,
+                                    consoleX1LTX2Label, 1);
+  variable_move(_environment,
+                variable_sub_const(_environment, "CURRENTTILESWIDTH", 1)->name,
+                "CONSOLEX2");
+  cpu_label(_environment, consoleX1LTX2Label);
 
-	// 	 RULE 3) x2 < SW	->	X2 = ( SW - 1 )
+  // 	 RULE 3) x2 < SW	->	X2 = ( SW - 1 )
 
-    // if ( _environment->activeConsole.x2 >= _environment->screenTilesWidth ) {
-    //     _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
-    // }
+  // if ( _environment->activeConsole.x2 >= _environment->screenTilesWidth ) {
+  //     _environment->activeConsole.x2 = _environment->screenTilesWidth - 1;
+  // }
 
-    cpu_compare_and_branch_8bit_const( 
-        _environment, 
-        variable_greater_than( _environment, "CONSOLEX2", "CURRENTTILESWIDTH", 1 )->realName,
-        0, 
-        consoleX1LTSWLabel,
-        1 
-    );
-        variable_move( 
-            _environment, 
-            variable_sub_const( 
-                _environment, 
-                "CURRENTTILESWIDTH",
-                1 )->name, 
-            "CONSOLEX2" );
-    cpu_label( _environment, consoleX1LTSWLabel );
+  cpu_compare_and_branch_8bit_const(
+      _environment,
+      variable_greater_than(_environment, "CONSOLEX2", "CURRENTTILESWIDTH", 1)
+          ->realName,
+      0, consoleX1LTSWLabel, 1);
+  variable_move(_environment,
+                variable_sub_const(_environment, "CURRENTTILESWIDTH", 1)->name,
+                "CONSOLEX2");
+  cpu_label(_environment, consoleX1LTSWLabel);
 
-	// 	 RULE 4) ( y2 >= y1 ) ->	Y2 = y1
+  // 	 RULE 4) ( y2 >= y1 ) ->	Y2 = y1
 
-    // if ( _environment->activeConsole.y2 > _environment->activeConsole.y1 ) {
-    //     _environment->activeConsole.y2 = _environment->activeConsole.y1;
-    // }
+  // if ( _environment->activeConsole.y2 > _environment->activeConsole.y1 ) {
+  //     _environment->activeConsole.y2 = _environment->activeConsole.y1;
+  // }
 
-    cpu_less_than_8bit( _environment, "CONSOLEY2", "CONSOLEY1", result->realName, 1, 0 );
+  cpu_less_than_8bit(_environment, "CONSOLEY2", "CONSOLEY1", result->realName,
+                     1, 0);
 
-    cpu_compare_and_branch_8bit_const( 
-        _environment, 
-        result->realName,
-        0, 
-        consoleY2LTY1Label,
-        1 
-    );
-        cpu_move_8bit( _environment, "CONSOLEY1", "CONSOLEY2" );
-    cpu_label( _environment, consoleY2LTY1Label );
+  cpu_compare_and_branch_8bit_const(_environment, result->realName, 0,
+                                    consoleY2LTY1Label, 1);
+  cpu_move_8bit(_environment, "CONSOLEY1", "CONSOLEY2");
+  cpu_label(_environment, consoleY2LTY1Label);
 
-	// - CONSOLE COMPUTATION
-	// 	 - W = ( ( X2 - X1 ) + 1 )
+  // - CONSOLE COMPUTATION
+  // 	 - W = ( ( X2 - X1 ) + 1 )
 
-    // _environment->activeConsole.width = ( _environment->activeConsole.x2 - _environment->activeConsole.x1 ) + 1;
+  // _environment->activeConsole.width = ( _environment->activeConsole.x2 -
+  // _environment->activeConsole.x1 ) + 1;
 
-    Variable * difference = variable_temporary( _environment, VT_BYTE, "(diff)");
+  Variable *difference = variable_temporary(_environment, VT_BYTE, "(diff)");
 
-    cpu_math_sub_8bit( _environment, "CONSOLEX2", "CONSOLEX1", difference->realName );
+  cpu_math_sub_8bit(_environment, "CONSOLEX2", "CONSOLEX1",
+                    difference->realName);
 
-    variable_move( 
-        _environment, 
-        difference->name,
-        "CONSOLEW" );
-    cpu_inc( _environment, "CONSOLEW" );
+  variable_move(_environment, difference->name, "CONSOLEW");
+  cpu_inc(_environment, "CONSOLEW");
 
-	// 	 - H = ( ( y2 - y1 ) + 1 )
+  // 	 - H = ( ( y2 - y1 ) + 1 )
 
-    // _environment->activeConsole.height = ( _environment->activeConsole.y2 - _environment->activeConsole.y1 ) + 1;
+  // _environment->activeConsole.height = ( _environment->activeConsole.y2 -
+  // _environment->activeConsole.y1 ) + 1;
 
-    cpu_math_sub_8bit( _environment, "CONSOLEY2", "CONSOLEY1", difference->realName );
+  cpu_math_sub_8bit(_environment, "CONSOLEY2", "CONSOLEY1",
+                    difference->realName);
 
-    variable_move( 
-        _environment, 
-        difference->name,
-        "CONSOLEH" );
-    cpu_inc( _environment, "CONSOLEH" );
+  variable_move(_environment, difference->name, "CONSOLEH");
+  cpu_inc(_environment, "CONSOLEH");
 
-	// 	(+ graphical if needed)
+  // 	(+ graphical if needed)
 
-    cpu_move_8bit( _environment, "CONSOLEX1", "XCURSYS" );
-    cpu_move_8bit( _environment, "CONSOLEY1", "YCURSYS" );
+  cpu_move_8bit(_environment, "CONSOLEX1", "XCURSYS");
+  cpu_move_8bit(_environment, "CONSOLEY1", "YCURSYS");
 
-    console_calculate_vars( _environment );
-
+  target_console_calculate_vars(_environment);
 }
