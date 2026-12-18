@@ -44,6 +44,12 @@ void banks_init(Environment *_environment);
 CopperList *copper_list_find(Environment *_environment, char *_name);
 
 /*------------------------------------------------------------------------*/
+/* DATA TYPE CHECK
+/*------------------------------------------------------------------------*/
+
+int check_datatype_limits(VariableType _type, int _value);
+
+/*------------------------------------------------------------------------*/
 /* SCREEN MODE MANAGEMENT
 /*------------------------------------------------------------------------*/
 

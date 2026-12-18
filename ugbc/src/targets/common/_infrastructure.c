@@ -17658,33 +17658,6 @@ void define_implicit_array_if_needed(Environment *_environment, char *_name) {
   }
 }
 
-int check_datatype_limits(VariableType _type, int _value) {
-
-  if (VT_SIGNED(_type)) {
-    switch (VT_BITWIDTH(_type)) {
-    case 8:
-      return abs(_value) <= 0x7f;
-    case 16:
-      return abs(_value) <= 0x7fff;
-    case 32:
-      return abs(_value) <= 0x7fffffff;
-    default:
-      return 0;
-    }
-  } else {
-    switch (VT_BITWIDTH(_type)) {
-    case 8:
-      return _value <= 0xff;
-    case 16:
-      return _value <= 0xffff;
-    case 32:
-      return _value <= 0xffffffff;
-    default:
-      return 0;
-    }
-  }
-}
-
 char *file_read_csv(Environment *_environment, char *_filename,
                     VariableType _type, int *_size, int *_count) {
 

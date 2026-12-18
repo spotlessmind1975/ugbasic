@@ -282,6 +282,25 @@ CopperList *copper_list_find(Environment *_environment, char *_name) {
   return NULL;
 }
 
+/**
+ * @brief Look for a field of a user defined type
+ *
+ * This function is part of the user-defined type management system (e.g.,
+ * `TYPE` structures) in the ugBASIC compiler. This function allows the compiler
+ * to locate a specific field within a composite type (`Type`) based on its name
+ * (`_name`). It is a fundamental component for resolving member access (e.g.,
+ * `player.x`, `enemy.hp`), calculating offsets, and performing type checking
+ * during semantic analysis and code generation.
+ * @param _type Pointer to the user-defined type in which to search (typically
+ *    containing metadata such as the type name, total size, alignment, and a
+ *    list or array of `Field` structures).
+ * @param _name String representing the name of the field to be resolved.
+ * @return Field* Pointer to the structure describing the found field (typically
+ *    containing information such as the field's type, relative offset, size,
+ *    flags/qualifiers, and potentially a pointer to the next field. It returns
+ *    `NULL` if the `_type` does not contain a field with the specified name, or
+ *    if either `_type` or `_name` is invalid.
+ */
 Field *field_find(Type *_type, char *_name) {
 
   if (!_type)
@@ -297,6 +316,33 @@ Field *field_find(Type *_type, char *_name) {
   }
 
   return NULL;
+}
+
+int check_datatype_limits(VariableType _type, int _value) {
+
+  if (VT_SIGNED(_type)) {
+    switch (VT_BITWIDTH(_type)) {
+    case 8:
+      return abs(_value) <= 0x7f;
+    case 16:
+      return abs(_value) <= 0x7fff;
+    case 32:
+      return abs(_value) <= 0x7fffffff;
+    default:
+      return 0;
+    }
+  } else {
+    switch (VT_BITWIDTH(_type)) {
+    case 8:
+      return (_value >= 0) && (_value <= 0xff);
+    case 16:
+      return (_value >= 0) && (_value <= 0xffff);
+    case 32:
+      return (_value >= 0) && (_value <= 0xffffffff);
+    default:
+      return 0;
+    }
+  }
 }
 
 /****************************************************************************
@@ -471,6 +517,24 @@ int test_copper_list_find() {
   environment_destroy(environment, 1);
 }
 
+int test_check_datatype_limits() {
+
+  Environment *environment = test_initialize_environment();
+  assert(check_datatype_limits(VT_BYTE, 42) == 1);
+  assert(check_datatype_limits(VT_BYTE, 250) == 1);
+  assert(check_datatype_limits(VT_BYTE, 1000) == 0);
+  assert(check_datatype_limits(VT_BYTE, -42) == 0);
+  assert(check_datatype_limits(VT_BYTE, -250) == 0);
+  assert(check_datatype_limits(VT_BYTE, -1000) == 0);
+  assert(check_datatype_limits(VT_SBYTE, 42) == 1);
+  assert(check_datatype_limits(VT_SBYTE, 250) == 0);
+  assert(check_datatype_limits(VT_SBYTE, 1000) == 0);
+  assert(check_datatype_limits(VT_SBYTE, -42) == 1);
+  assert(check_datatype_limits(VT_SBYTE, -250) == 0);
+  assert(check_datatype_limits(VT_SBYTE, -1000) == 0);
+
+  environment_destroy(environment, 1);
+}
 int suite_language() {
 
   // screen_mode_find_by_suggestion
@@ -493,6 +557,9 @@ int suite_language() {
 
   // copper_list_find
   test_copper_list_find();
+
+  // check_datatype_limits
+  test_check_datatype_limits();
 }
 
 #endif

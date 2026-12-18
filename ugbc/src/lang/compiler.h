@@ -91,8 +91,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-int check_datatype_limits(VariableType _type, int _value);
-
 void define_implicit_array_if_needed(Environment *_Environment, char *_name);
 
 int define_audio_target_check(Environment *_environment, int _value);
