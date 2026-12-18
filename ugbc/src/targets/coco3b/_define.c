@@ -31,13 +31,13 @@
 #include "../../ugbc.h"
 
 /**
- * @brief Check if audio is supported [`coco`]
+ * @brief Check if audio is supported [`coco3b`]
  *
  * This function belongs to the target-specific validation layer
  * of the ugBASIC compiler. It verifies that the numeric identifier
  * `_value`—obtained by transcoding a keyword that specifies audio
  * hardware-is compatible with the current compilation platform/target,
- * that is TRS-80 Color Computer 3. The permitted
+ * that is TRS-80 Color Computer 3 powered by Hitachi 6309. The permitted
  * audio hardware is DAC1 or SN76489. Any other value causes the check
  * to fail by returning `0`.
  *

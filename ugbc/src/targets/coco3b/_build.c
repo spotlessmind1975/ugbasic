@@ -1125,7 +1125,7 @@ int test_target_linkage() {
     environment->exeFileName = strdup("test.bin");
     environment->outputFileType = OUTPUT_FILE_TYPE_BIN;
     target_linkage(environment);
-    assert(access("test01.d64", F_OK) == 0);
+    assert(access("test.bin", F_OK) == 0);
     environment_destroy(environment, 1);
   }
 
@@ -1136,7 +1136,7 @@ int test_target_linkage() {
     environment->exeFileName = strdup("test.dsk");
     environment->outputFileType = OUTPUT_FILE_TYPE_DSK_OLD;
     target_linkage(environment);
-    assert(access("test01.d64", F_OK) == 0);
+    assert(access("test.dsk", F_OK) == 0);
     environment_destroy(environment, 1);
   }
 

@@ -136,7 +136,7 @@ int test_target_linkage() {
     environment->exeFileName = strdup("test.bin");
     environment->outputFileType = OUTPUT_FILE_TYPE_BIN;
     target_linkage(environment);
-    assert(access("test01.d64", F_OK) == 0);
+    assert(access(environment->exeFileName, F_OK) == 0);
     environment_destroy(environment, 1);
   }
 }

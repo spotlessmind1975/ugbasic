@@ -31,7 +31,7 @@
 #include "../../ugbc.h"
 
 /**
- * @brief Check if audio is supported [`coco`]
+ * @brief Check if audio is supported [`coco3`]
  *
  * This function belongs to the target-specific validation layer
  * of the ugBASIC compiler. It verifies that the numeric identifier
