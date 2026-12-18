@@ -28,15 +28,7 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
-
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
 
 /**
  * @brief Check if audio is supported [`c128z`]
@@ -61,3 +53,22 @@ int target_define_audio_check(Environment *_environment, int _value) {
 
   return 0;
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_define_audio_check() {
+  Environment *environment = test_initialize_environment();
+  for (int i = 0; i < 256; ++i) {
+    assert(target_define_audio_check(environment, i) == 0);
+  }
+  environment_destroy(environment, 1);
+}
+
+#endif

@@ -28,17 +28,47 @@
  * autorizzazioni e le limitazioni previste dalla medesima.
  ****************************************************************************/
 
-/****************************************************************************
- * INCLUDE SECTION
- ****************************************************************************/
-
 #include "../../ugbc.h"
 
-/****************************************************************************
- * CODE SECTION
- ****************************************************************************/
-
+/**
+ * @brief Check if audio is supported [`c64reu`]
+ *
+ * This function belongs to the target-specific validation layer
+ * of the ugBASIC compiler. It verifies that the numeric identifier
+ * `_value`—obtained by transcoding a keyword that specifies audio
+ * hardware-is compatible with the current compilation platform/target,
+ * that is Commodore 64 with REU expansion memory. The only permitted
+ * audio hardware is SID. Any other value causes the check to fail by
+ * returning `0`.
+ *
+ * @param _environment Pointer to the current compilation context. It
+ *      contains information regarding the active hardware target (e.g.,
+ *      the computer or console family/model), the state of the
+ *      parser/semantic analyzer, and any relevant compilation options.
+ * @param _value Integer code corresponding to the requested audio chip
+ *      or subsystem (e.g., a constant or enum derived from the name of
+ *      the audio hardware as specified in the source code).
+ * @return int It returns `1` if it is supported by the current target,
+ *      `0` otherwise.
+ */
 int target_define_audio_check(Environment *_environment, int _value) {
-
   return _value == ADN_SID;
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_define_audio_check() {
+  Environment *environment = test_initialize_environment();
+  assert(target_define_audio_check(environment, ADN_SID) == 1);
+  assert(target_define_audio_check(environment, ADN_POKEY) == 0);
+  environment_destroy(environment, 1);
+}
+
+#endif
