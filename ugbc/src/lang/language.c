@@ -282,6 +282,23 @@ CopperList *copper_list_find(Environment *_environment, char *_name) {
   return NULL;
 }
 
+Field *field_find(Type *_type, char *_name) {
+
+  if (!_type)
+    return NULL;
+
+  Field *current = _type->first;
+
+  while (current) {
+    if (strcmp(current->name, _name) == 0) {
+      return current;
+    }
+    current = current->next;
+  }
+
+  return NULL;
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -425,6 +442,21 @@ int test_type_find() {
   environment_destroy(environment, 1);
 }
 
+int test_field_find() {
+
+  Environment *environment = test_initialize_environment();
+  assert(field_find(NULL, "testfield") == NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->types = calloc(sizeof(Type), 1);
+  environment->types->first = calloc(sizeof(Field), 1);
+  environment->types->first->name = strdup("testfield");
+  assert(field_find(environment->types, "testfield") != NULL);
+  assert(field_find(environment->types, "testfield2") == NULL);
+  environment_destroy(environment, 1);
+}
+
 int test_copper_list_find() {
 
   Environment *environment = test_initialize_environment();
@@ -455,6 +487,9 @@ int suite_language() {
 
   // type_find
   test_type_find();
+
+  // field_find
+  test_field_find();
 
   // copper_list_find
   test_copper_list_find();

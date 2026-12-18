@@ -17871,20 +17871,6 @@ char *file_read_csv(Environment *_environment, char *_filename,
   }
 }
 
-Field *field_find(Type *_type, char *_name) {
-
-  Field *current = _type->first;
-
-  while (current) {
-    if (strcmp(current->name, _name) == 0) {
-      return current;
-    }
-    current = current->next;
-  }
-
-  return NULL;
-}
-
 void variable_set_type(Environment *_environment, char *_name, char *_type) {
 
   Variable *var = variable_retrieve(_environment, _name);
