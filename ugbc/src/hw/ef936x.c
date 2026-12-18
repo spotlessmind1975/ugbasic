@@ -3587,4 +3587,59 @@ void ef936x_fade_in_color_semivars(Environment *_environment, int _index,
   outline1("STD COMMONPALETTE+$%2.2x", (_index & 0x0f) * 2);
 }
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+#if defined(__to8__)
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    target_initialization(environment);
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLDD #$4000\n"
+                     "\tSTD CONSOLESA\n"
+                     "\tLDB #$18\n"
+                     "\tSTB CONSOLEWB\n"
+                     "\tLDB #$38\n"
+                     "\tSTB CONSOLEHB\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#else
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    target_initialization(environment);
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLDD #$0000\n"
+                     "\tSTD CONSOLESA\n"
+                     "\tLDB #$18\n"
+                     "\tSTB CONSOLEWB\n"
+                     "\tLDB #$38\n"
+                     "\tSTB CONSOLEHB\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
+
+#endif
+
 #endif

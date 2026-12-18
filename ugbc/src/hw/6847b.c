@@ -4840,4 +4840,36 @@ void c6847b_screen(Environment *_environment, char *_x, char *_y, char *_c) {
   outline0("JSR SCREEN");
   outline1("STA %s", _c);
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    environment->currentMode = TILEMAP_MODE_INTERNAL;
+    target_initialization(environment);
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLDD #$0c00\n"
+                     "\tSTD CONSOLESA\n"
+                     "\tLDB #$06\n"
+                     "\tSTB CONSOLEWB\n"
+                     "\tLDB #$38\n"
+                     "\tSTB CONSOLEHB\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
+
 #endif

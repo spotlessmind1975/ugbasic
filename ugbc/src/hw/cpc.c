@@ -3079,4 +3079,34 @@ void cpc_chain(Environment *_environment, char *_filename) {
   outline0("CALL CHAIN");
 }
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    target_initialization(environment);
+    environment->currentModeBW = 1;
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLD HL, $c000\n"
+                     "\tLD (CONSOLESA), HL\n"
+                     "\tLD A, $06\n"
+                     "\tLD (CONSOLEWB), A\n"
+                     "\tLD A, $38\n"
+                     "\tLD (CONSOLEHB), A\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
 #endif

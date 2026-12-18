@@ -4558,4 +4558,36 @@ void gime_put_movie(Environment *_environment, ParamsPutMovie *_params) {
   }
 }
 
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    target_initialization(environment);
+    environment->currentModeBW = 1;
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLDD #$c000\n"
+                     "\tSTD CONSOLESA\n"
+                     "\tLDB #$06\n"
+                     "\tSTB CONSOLEWB\n"
+                     "\tLDB #$38\n"
+                     "\tSTB CONSOLEHB\n";
+    char *obtained = test_get_output_buffer(environment);
+    printf("%s\n", obtained);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
+
 #endif
