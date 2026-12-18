@@ -38,6 +38,25 @@
  * CODE SECTION
  ****************************************************************************/
 
+/**
+ * @brief Check if audio is supported [`c128z`]
+ *
+ * This function belongs to the target-specific validation layer
+ * of the ugBASIC compiler. It verifies that the numeric identifier
+ * `_value`—obtained by transcoding a keyword that specifies audio
+ * hardware-is compatible with the current compilation platform/target,
+ * that is Commodore 128 powered by Zilog Z80. This function will returning
+ * `0` for any audio device, since audio is not currently supported.
+ *
+ * @param _environment Pointer to the current compilation context. It
+ *      contains information regarding the active hardware target (e.g.,
+ *      the computer or console family/model), the state of the
+ *      parser/semantic analyzer, and any relevant compilation options.
+ * @param _value Integer code corresponding to the requested audio chip
+ *      or subsystem (e.g., a constant or enum derived from the name of
+ *      the audio hardware as specified in the source code).
+ * @return alsways `0`.
+ */
 int target_define_audio_check(Environment *_environment, int _value) {
 
   return 0;

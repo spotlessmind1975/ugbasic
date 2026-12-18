@@ -470,26 +470,30 @@ int test_banks_init() {
     Environment *environment = test_initialize_environment();
     char *expected = calloc(BANK_SIZE, 1);
     banks_init(environment);
-    assert(environment->expansionBanks != NULL);
-    Bank *first = environment->expansionBanks;
-    int count = 0;
-    while (first) {
-      char bankName[MAX_TEMPORARY_STORAGE];
-      sprintf(bankName, "BANK%2.2x", BANK_COUNT - count - 1);
-      assert(first->address == 0);
-      assert(first->filename == NULL);
-      assert(first->id == count);
-      assert(strcmp(first->name, bankName) == 0);
-      assert(first->remains == BANK_SIZE);
-      assert(first->baseAddress == BANK_BASE_ADDRESS);
-      assert(first->data != NULL);
-      assert(memcmp(first->data, expected, BANK_SIZE) == 0);
-      assert(first->defaultResident == 1);
-      assert(environment->maxExpansionBankSize[first->id] == 0);
-      ++count;
-      first = first->next;
+    if ((BANK_COUNT > 0) && (BANK_SIZE > 0)) {
+      assert(environment->expansionBanks != NULL);
+      Bank *first = environment->expansionBanks;
+      int count = 0;
+      while (first) {
+        char bankName[MAX_TEMPORARY_STORAGE];
+        sprintf(bankName, "BANK%2.2x", BANK_COUNT - count - 1);
+        assert(first->address == 0);
+        assert(first->filename == NULL);
+        assert(first->id == count);
+        assert(strcmp(first->name, bankName) == 0);
+        assert(first->remains == BANK_SIZE);
+        assert(first->baseAddress == BANK_BASE_ADDRESS);
+        assert(first->data != NULL);
+        assert(memcmp(first->data, expected, BANK_SIZE) == 0);
+        assert(first->defaultResident == 1);
+        assert(environment->maxExpansionBankSize[first->id] == 0);
+        ++count;
+        first = first->next;
+      }
+      assert(count == BANK_COUNT);
+    } else {
+      assert(environment->expansionBanks == NULL);
     }
-    assert(count == BANK_COUNT);
     environment_destroy(environment, 1);
   }
 }

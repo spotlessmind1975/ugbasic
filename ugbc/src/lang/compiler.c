@@ -281,6 +281,7 @@ int test_target_initialization();
 int test_target_finalization();
 int test_target_peephole_optimizer();
 int test_target_linker_setup();
+int test_target_define_audio_check();
 
 int suite_compiler() {
 
@@ -301,6 +302,9 @@ int suite_compiler() {
 
   // target_linker_setup
   test_target_linker_setup();
+
+  // target_define_audio_check
+  test_target_define_audio_check();
 }
 
 #endif
