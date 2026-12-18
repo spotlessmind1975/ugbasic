@@ -29,34 +29,34 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 /**
  * @brief Emit code for <strong>BEGIN COPPER</strong>
- * 
+ *
  * @param _environment Current calling environment
  */
- /* <usermanual>
+/* <usermanual>
 @keyword COPPER USE
 
 @english
 
-The ''COPPER USE'' command is used to select and activate a specific copper list, 
-replacing the currently running one. This command comes into play when you create 
-multiple copper lists and want to switch between them.
+The ''COPPER USE'' command is used to select and activate a specific copper
+list, replacing the currently running one. This command comes into play when you
+create multiple copper lists and want to switch between them.
 
 @italian
 
-Il comando ''COPPER USE'' serve a selezionare e attivare una specifica copper list, 
-sostituendo quella che è attualmente in esecuzione. Il comando entra in gioco quando 
-si creano diverse copper list, e si vuol passare da una all'altra. 
+Il comando ''COPPER USE'' serve a selezionare e attivare una specifica copper
+list, sostituendo quella che è attualmente in esecuzione. Il comando entra in
+gioco quando si creano diverse copper list, e si vuol passare da una all'altra.
 
 @syntax COPPER USE name
 
@@ -78,17 +78,16 @@ si creano diverse copper list, e si vuol passare da una all'altra.
 
 extern char DATATYPE_AS_STRING[][32];
 
-void copper_use( Environment * _environment, char * _name ) {
+void copper_use(Environment *_environment, char *_name) {
 
-    CopperList * copperList = find_copper_list( _environment, _name );
+  CopperList *copperList = copper_list_find(_environment, _name);
 
-    if ( !copperList ) {
-        CRITICAL_COPPER_LIST_UNKNOWN( _name );
-    }
+  if (!copperList) {
+    CRITICAL_COPPER_LIST_UNKNOWN(_name);
+  }
 
-    char copperListActivationRoutine[MAX_TEMPORARY_STORAGE];
-    sprintf(copperListActivationRoutine, "COPPERACTIVATE%s", _name );
+  char copperListActivationRoutine[MAX_TEMPORARY_STORAGE];
+  sprintf(copperListActivationRoutine, "COPPERACTIVATE%s", _name);
 
-    cpu_call(_environment, copperListActivationRoutine);
-
+  cpu_call(_environment, copperListActivationRoutine);
 }

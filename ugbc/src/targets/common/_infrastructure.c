@@ -19023,28 +19023,6 @@ void variable_decrement_array(Environment *_environment, char *_source) {
   variable_increment_decrement_array(_environment, _source, -1);
 }
 
-CopperList *find_copper_list(Environment *_environment, char *_name) {
-
-  CopperList *actual = _environment->copperList;
-
-  while (actual) {
-    if (!_name) {
-      if (!actual->name) {
-        return actual;
-      }
-    } else {
-      if (actual->name) {
-        if (strcmp(actual->name, _name) == 0) {
-          return actual;
-        }
-      }
-    }
-    actual = actual->next;
-  }
-
-  return NULL;
-}
-
 StaticString *static_string_find_by_value(Environment *_environment,
                                           char *_value, int _size) {
 

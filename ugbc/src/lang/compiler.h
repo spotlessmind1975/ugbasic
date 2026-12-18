@@ -91,7 +91,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-CopperList *find_copper_list(Environment *_environment, char *_name);
 int check_datatype_limits(VariableType _type, int _value);
 
 void define_implicit_array_if_needed(Environment *_Environment, char *_name);

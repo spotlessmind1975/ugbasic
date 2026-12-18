@@ -241,6 +241,28 @@ Type *type_find(Environment *_environment, char *_name) {
   return NULL;
 }
 
+CopperList *copper_list_find(Environment *_environment, char *_name) {
+
+  CopperList *actual = _environment->copperList;
+
+  while (actual) {
+    if (!_name) {
+      if (!actual->name) {
+        return actual;
+      }
+    } else {
+      if (actual->name) {
+        if (strcmp(actual->name, _name) == 0) {
+          return actual;
+        }
+      }
+    }
+    actual = actual->next;
+  }
+
+  return NULL;
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -370,6 +392,34 @@ int test_screen_mode_selected_reset() {
   environment_destroy(_environment, 1);
 }
 
+int test_type_find() {
+
+  Environment *environment = test_initialize_environment();
+  assert(environment->types == NULL);
+  assert(type_find(environment, "testtype") == NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->types = calloc(sizeof(Type), 1);
+  environment->types->name = strdup("testtype");
+  assert(type_find(environment, "testtype") != NULL);
+  environment_destroy(environment, 1);
+}
+
+int test_copper_list_find() {
+
+  Environment *environment = test_initialize_environment();
+  assert(environment->copperList == NULL);
+  assert(copper_list_find(environment, "testcopper") == NULL);
+  environment_destroy(environment, 1);
+
+  environment = test_initialize_environment();
+  environment->copperList = calloc(sizeof(CopperList), 1);
+  environment->copperList->name = strdup("testcopper");
+  assert(copper_list_find(environment, "testcopper") != NULL);
+  environment_destroy(environment, 1);
+}
+
 int suite_language() {
 
   // screen_mode_find_by_suggestion
@@ -383,6 +433,12 @@ int suite_language() {
 
   // screen_mode_selected_reset
   test_screen_mode_selected_reset();
+
+  // type_find
+  test_type_find();
+
+  // copper_list_find
+  test_copper_list_find();
 }
 
 #endif

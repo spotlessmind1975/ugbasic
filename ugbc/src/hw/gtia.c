@@ -988,7 +988,7 @@ int gtia_screen_mode_enable(Environment *_environment,
 
   deploy(gtiavars, src_hw_gtia_vars_asm);
 
-  CopperList *copperList = find_copper_list(_environment, NULL);
+  CopperList *copperList = copper_list_find(_environment, NULL);
 
   if (copperList) {
     copperList->mode = _screen_mode->id;
