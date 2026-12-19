@@ -302,6 +302,23 @@ void gime_bank_select(Environment *_environment, int _bank) {}
 #define GIME_128K() GIME_ADDRESS(0x60000)
 #define GIME_512K() GIME_\(0x00000)
 
+/**
+ * @brief Update console limits by active console (compile-time) [`coco3`,
+ * `coco3b`]
+ *
+ * It calculates and updates system variables related to the video buffer
+ * (including the start address, width in bytes, and height in bytes) based
+ * on the active graphics mode and the specifications of the current target
+ * hardware. Since each platform or console employs a different video
+ * chipset—with its own addressing rules, pitch/stride, memory banks, or
+ * planar/packed layouts—this function centralizes the translation between
+ * the requested graphics mode and the physical parameters actually used
+ * by the video subsystem.
+ *
+ * @param _environment Pointer to the current compilation or execution
+ *      context, containing the state of the active graphics mode,
+ *      target parameters, and the system variables to be updated.
+ */
 void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0x4000;
@@ -4582,7 +4599,6 @@ int test_target_console_calculate() {
                      "\tLDB #$38\n"
                      "\tSTB CONSOLEHB\n";
     char *obtained = test_get_output_buffer(environment);
-    printf("%s\n", obtained);
     assert(strstr(obtained, expected) != NULL);
     environment_destroy(environment, 1);
   }

@@ -276,6 +276,24 @@ void c6847z_bank_select(Environment *_environment, int _bank) {}
   SAM_F1_SET;                                                                  \
   SAM_F2_SET;
 
+/**
+ * @brief Update console limits by active console (compile-time) [`vz200`]
+ * [incomplete]
+ *
+ * It calculates and updates system variables related to the video buffer
+ * (including the start address, width in bytes, and height in bytes) based
+ * on the active graphics mode and the specifications of the current target
+ * hardware. Since each platform or console employs a different video
+ * chipset—with its own addressing rules, pitch/stride, memory banks, or
+ * planar/packed layouts—this function centralizes the translation between
+ * the requested graphics mode and the physical parameters actually used
+ * by the video subsystem.
+ *
+ * @param _environment Pointer to the current compilation or execution
+ *      context, containing the state of the active graphics mode,
+ *      target parameters, and the system variables to be updated.
+ */
+
 void target_console_calculate(Environment *_environment) {
 
   // int consoleSA = 0x0c00;

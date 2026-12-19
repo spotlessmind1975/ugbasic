@@ -801,6 +801,23 @@ int tms9918_screen_mode_enable(Environment *_environment,
   }
 }
 
+/**
+ * @brief Update console limits by active console (compile-time) [`coleco`,
+ * `msx`, `sc3000`,`sg1000`]
+ *
+ * It calculates and updates system variables related to the video buffer
+ * (including the start address, width in bytes, and height in bytes) based
+ * on the active graphics mode and the specifications of the current target
+ * hardware. Since each platform or console employs a different video
+ * chipset—with its own addressing rules, pitch/stride, memory banks, or
+ * planar/packed layouts—this function centralizes the translation between
+ * the requested graphics mode and the physical parameters actually used
+ * by the video subsystem.
+ *
+ * @param _environment Pointer to the current compilation or execution
+ *      context, containing the state of the active graphics mode,
+ *      target parameters, and the system variables to be updated.
+ */
 void target_console_calculate(Environment *_environment) {
 
   int startAddress = 0;
@@ -817,7 +834,7 @@ void target_console_calculate(Environment *_environment) {
     break;
   case BITMAP_MODE_GRAPHIC2:
   case BITMAP_MODE_MULTICOLOR:
-    startAddress = 0x0e * 0x0400;
+    startAddress = 0x0000;
     break;
   }
 
@@ -2953,5 +2970,37 @@ void tms9918_screen(Environment *_environment, char *_x, char *_y, char *_c) {
   outline0("CALL SCREEN");
   outline1("LD (%s), A", _c);
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    target_initialization(environment);
+    environment->currentMode = TILEMAP_MODE_GRAPHIC1;
+    environment->currentModeBW = 1;
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLD HL, $1800\n"
+                     "\tLD (CONSOLESA), HL\n"
+                     "\tLD A, $06\n"
+                     "\tLD (CONSOLEWB), A\n"
+                     "\tLD A, $38\n"
+                     "\tLD (CONSOLEHB), A\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
 
 #endif

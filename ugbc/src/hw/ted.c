@@ -970,6 +970,23 @@ int ted_screen_mode_enable(Environment *_environment,
   }
 }
 
+/**
+ * @brief Update console limits by active console (compile-time) [`c16`,
+ * `plus4`]
+ *
+ * It calculates and updates system variables related to the video buffer
+ * (including the start address, width in bytes, and height in bytes) based
+ * on the active graphics mode and the specifications of the current target
+ * hardware. Since each platform or console employs a different video
+ * chipset—with its own addressing rules, pitch/stride, memory banks, or
+ * planar/packed layouts—this function centralizes the translation between
+ * the requested graphics mode and the physical parameters actually used
+ * by the video subsystem.
+ *
+ * @param _environment Pointer to the current compilation or execution
+ *      context, containing the state of the active graphics mode,
+ *      target parameters, and the system variables to be updated.
+ */
 void target_console_calculate(Environment *_environment) {
 
   int consoleSA = 0;
@@ -3300,5 +3317,43 @@ void ted_screen(Environment *_environment, char *_x, char *_y, char *_c) {
   outline0("JSR SCREEN");
   outline1("STA %s", _c);
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_console_calculate() {
+
+  {
+    Environment *environment = environment_create();
+    target_initialization(environment);
+    environment->currentModeBW = 1;
+    environment->frameBufferStart = 0x2000;
+    console(environment, 0, 0, 5, 6);
+    target_console_calculate(environment);
+    char *expected = "\tLDA #$00\n"
+                     "\tSTA CONSOLESA\n"
+                     "\tLDA #$0c\n"
+                     "\tSTA CONSOLESA+1\n"
+                     "\tLDA #$00\n"
+                     "\tSTA CONSOLECA\n"
+                     "\tLDA #$04\n"
+                     "\tSTA CONSOLECA+1\n"
+                     "\tLDA #$06\n"
+                     "\tSTA CONSOLEWB\n"
+                     "\tLDA #$38\n"
+                     "\tSTA CONSOLEHB\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
 
 #endif
