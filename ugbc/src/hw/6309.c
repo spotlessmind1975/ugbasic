@@ -758,8 +758,8 @@ void cpu_move_8bit( Environment * _environment, char *_source, char *_destinatio
  * @param _destination Destination of store
  * @param _value Value to store
  */
-void cpu_store_8bit( Environment * _environment, char *_destination, int _value ) {
 
+void cpu_store_8bit( Environment * _environment, char *_destination, int _value ) {
     inline( cpu_store_8bit )
 
     if(_value) {
