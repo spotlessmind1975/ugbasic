@@ -40,31 +40,20 @@
 
 extern char DATATYPE_AS_STRING[][32];
 
-void banks_init_extended(Environment *_environment, int *_allowed,
-                         int _allowed_count, int _allowed_size) {
-
-  _environment->expansionBanks = NULL;
-
-  for (int i = 0; i < _allowed_count; ++i) {
-    Bank *bank = malloc(sizeof(Bank));
-    bank->address = 0x0;
-    bank->filename = NULL;
-    bank->id = _allowed[i];
-    char bankName[MAX_TEMPORARY_STORAGE];
-    sprintf(bankName, "BANK%2.2x", _allowed[i]);
-    bank->name = strdup(bankName);
-    bank->remains = _allowed_size;
-    bank->space = _allowed_size;
-    bank->baseAddress = BANK_BASE_ADDRESS;
-    bank->next = _environment->expansionBanks;
-    bank->data = malloc(_allowed_size);
-    bank->defaultResident = 1;
-    memset(bank->data, 0, _allowed_size);
-    _environment->expansionBanks = bank;
-    _environment->maxExpansionBankSize[i + 1] = 0;
-  }
-}
-
+/**
+ * @brief Initialize the memory banks (with default configuration)
+ *
+ * The purpose of this function is to initialize the memory banks available for
+ * the selected target (such as a home computer or console) by configuring their
+ * number, size, and initial state according to the architecture's default
+ * values. It does not return a direct value; the outcome and any created
+ * structures are recorded within the compilation context.
+ *
+ * @param _environment Pointer to the current compilation environment. It
+ * contains metadata about the target (CPU, memory map, hardware constraints),
+ * active options, and the tables/lists used to track memory banks during code
+ * generation.
+ */
 void banks_init(Environment *_environment) {
 
   _environment->expansionBanks = NULL;
@@ -86,6 +75,51 @@ void banks_init(Environment *_environment) {
     memset(bank->data, 0, BANK_SIZE);
     _environment->expansionBanks = bank;
     _environment->maxExpansionBankSize[i] = 0;
+  }
+}
+
+/**
+ * @brief Initialize the memory banks (with custom configuration)
+ *
+ * The purpose of this function is to initialize the memory banks available for
+ * the selected target (such as a home computer or console) by configuring their
+ * number, size, and initial state according to the given parameters. It does
+ * not return a direct value; the outcome and any created structures are
+ * recorded within the compilation context.
+ *
+ * @param _environment Pointer to the current compilation environment. It
+ * contains metadata about the target (CPU, memory map, hardware constraints),
+ * active options, and the tables/lists used to track memory banks during code
+ * generation.
+ *
+ * @param _allowed Array of bank's ids
+ * @param _allowed_count Number of banks to initialize
+ * @param _allowed_size Size of each bank to inizialize
+ */
+void banks_init_extended(Environment *_environment, int *_allowed,
+                         int _allowed_count, int _allowed_size) {
+
+  _environment->expansionBanks = NULL;
+
+  if (_allowed != NULL && _allowed_size > 0) {
+    for (int i = 0; i < _allowed_count; ++i) {
+      Bank *bank = malloc(sizeof(Bank));
+      bank->address = 0x0;
+      bank->filename = NULL;
+      bank->id = _allowed[i];
+      char bankName[MAX_TEMPORARY_STORAGE];
+      sprintf(bankName, "BANK%2.2x", _allowed[i]);
+      bank->name = strdup(bankName);
+      bank->remains = _allowed_size;
+      bank->space = _allowed_size;
+      bank->baseAddress = BANK_BASE_ADDRESS;
+      bank->next = _environment->expansionBanks;
+      bank->data = malloc(_allowed_size);
+      bank->defaultResident = 1;
+      memset(bank->data, 0, _allowed_size);
+      _environment->expansionBanks = bank;
+      _environment->maxExpansionBankSize[i + 1] = 0;
+    }
   }
 }
 
@@ -498,10 +532,56 @@ int test_banks_init() {
   }
 }
 
+int test_banks_init_extended() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  {
+    Environment *environment = test_initialize_environment();
+    char *expected = calloc(1024, 1);
+    banks_init_extended(environment, NULL, 0, 0);
+    assert(environment->expansionBanks == NULL);
+    int allowed[1] = {42};
+    banks_init_extended(environment, &allowed[0], 0, 0);
+    assert(environment->expansionBanks == NULL);
+    banks_init_extended(environment, &allowed[0], 1, 0);
+    assert(environment->expansionBanks == NULL);
+    banks_init_extended(environment, &allowed[0], 1, 1024);
+    assert(environment->expansionBanks != NULL);
+    Bank *first = environment->expansionBanks;
+    int count = 0;
+    while (first) {
+      // char bankName[MAX_TEMPORARY_STORAGE];
+      // sprintf(bankName, "BANK%2.2x", BANK_COUNT - count - 1);
+      assert(first->address == 0);
+      assert(first->filename == NULL);
+      // assert(first->id == count);
+      // assert(strcmp(first->name, bankName) == 0);
+      assert(first->remains == 1024);
+      assert(first->baseAddress == BANK_BASE_ADDRESS);
+      assert(first->data != NULL);
+      assert(memcmp(first->data, expected, 1024) == 0);
+      assert(first->defaultResident == 1);
+      assert(environment->maxExpansionBankSize[first->id] == 0);
+      ++count;
+      first = first->next;
+    }
+    assert(count == 1);
+    environment_destroy(environment, 1);
+  }
+}
+
 int suite_banks() {
 
   // banks_init
   test_banks_init();
+
+  // banks_init
+  test_banks_init_extended();
 }
 
 #endif
