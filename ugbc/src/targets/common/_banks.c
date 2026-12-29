@@ -149,7 +149,7 @@ int banks_get_default_resident(Environment *_environment, int _bank) {
   return 1;
 }
 
-char *banks_get_address(Environment *_environment, int _bank) {
+char *target_banks_get_address(Environment *_environment, int _bank) {
 
   Variable *bankAddress =
       variable_temporary(_environment, VT_ADDRESS, "(address)");
@@ -179,7 +179,7 @@ char *banks_get_address(Environment *_environment, int _bank) {
   return bankAddress->realName;
 }
 
-Variable *banks_get_address_var(Environment *_environment, char *_bank) {
+Variable *target_banks_get_address_var(Environment *_environment, char *_bank) {
 
   Variable *bankAddress =
       variable_temporary(_environment, VT_ADDRESS, "(address)");
