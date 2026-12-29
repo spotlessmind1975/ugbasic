@@ -29,7 +29,7 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION
+ * INCLUDE SECTION 
  ****************************************************************************/
 
 #include "../../../ugbc.h"
@@ -38,10 +38,10 @@
 
 /**
  * @brief Emit ASM code for instruction <b>BANK UNCOMPRESS ...</b>
- *
+ * 
  * This function outputs the ASM code to uncompress data from
  * a specific bank into the RAM.
- *
+ * 
  * @param _environment Current calling environment
  * @param _bank bank from uncompress from
  * @param _address1 address to uncompress from (0 based)
@@ -51,35 +51,31 @@
 @target atari
 @verified
 </usermanual> */
-void bank_uncompress_semi_var(Environment *_environment, int _bank,
-                              int _address1, char *_address2) {
+void bank_uncompress_semi_var( Environment * _environment, int _bank, int _address1, char * _address2 ) {
 
-  outline0("; 1");
-  char *bankAddress = target_banks_get_address(_environment, _bank);
-  outline0("; 2");
-  Variable *realAddress =
-      variable_temporary(_environment, VT_ADDRESS, "(ADDRESS)");
-  outline0("; 3");
-  cpu_addressof_16bit(_environment, bankAddress, realAddress->realName);
-  outline0("; 4");
-  cpu_math_add_16bit_const(_environment, realAddress->realName, _address1,
-                           realAddress->realName);
-  outline0("; 5");
-  Variable *address2 =
-      variable_retrieve_or_define(_environment, _address2, VT_ADDRESS, 0);
+    outline0( "; 1");
+    char * bankAddress = banks_get_address( _environment, _bank );
+    outline0( "; 2");
+    Variable * realAddress = variable_temporary( _environment, VT_ADDRESS, "(ADDRESS)" );
+    outline0( "; 3");
+    cpu_addressof_16bit( _environment, bankAddress, realAddress->realName );
+    outline0( "; 4");
+    cpu_math_add_16bit_const( _environment, realAddress->realName, _address1, realAddress->realName );
+    outline0( "; 5");
+    Variable * address2 = variable_retrieve_or_define( _environment, _address2, VT_ADDRESS, 0 );
 
-  outline0("; bank_uncompress_semi_var");
+    outline0( "; bank_uncompress_semi_var");
 
-  cpu_msc1_uncompress_indirect_direct(_environment, realAddress->realName,
-                                      _address2);
+    cpu_msc1_uncompress_indirect_direct( _environment, realAddress->realName, _address2 );
+
 }
 
 /**
  * @brief Emit ASM code for instruction <b>BANK UNCOMPRESS ...</b>
- *
+ * 
  * This function outputs the ASM code to uncompress data from
  * a specific bank into the RAM.
- *
+ * 
  * @param _environment Current calling environment
  * @param _bank bank from uncompress from
  * @param _address1 address to uncompress from (0 based)
@@ -88,19 +84,15 @@ void bank_uncompress_semi_var(Environment *_environment, int _bank,
 /* <usermanual>
 @keyword BANK UNCOMPRESS
 </usermanual> */
-void bank_uncompress_vars(Environment *_environment, char *_bank,
-                          char *_address1, char *_address2) {
+void bank_uncompress_vars( Environment * _environment, char * _bank, char * _address1, char * _address2 ) {
 
-  Variable *bankAddress = target_banks_get_address_var(_environment, _bank);
-  Variable *address1 =
-      variable_retrieve_or_define(_environment, _address1, VT_ADDRESS, 0);
-  Variable *realAddress =
-      variable_add(_environment, bankAddress->name, address1->name);
-  Variable *address2 =
-      variable_retrieve_or_define(_environment, _address2, VT_ADDRESS, 0);
+    Variable * bankAddress = banks_get_address_var( _environment, _bank );
+    Variable * address1 = variable_retrieve_or_define( _environment, _address1, VT_ADDRESS, 0 );
+    Variable * realAddress = variable_add( _environment, bankAddress->name, address1->name );
+    Variable * address2 = variable_retrieve_or_define( _environment, _address2, VT_ADDRESS, 0 );
 
-  cpu_msc1_uncompress_indirect_indirect(_environment, realAddress->realName,
-                                        address2->realName);
+    cpu_msc1_uncompress_indirect_indirect( _environment, realAddress->realName, address2->realName );
+    
 }
 
 #endif

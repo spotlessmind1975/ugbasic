@@ -29,20 +29,19 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION
+ * INCLUDE SECTION 
  ****************************************************************************/
 
 #include "../../../ugbc.h"
 
-#if defined(__atari__) || defined(__atarixl__) || defined(__plus4__) ||        \
-    defined(__vic20__) || defined(__c16__)
+#if defined(__atari__) || defined(__atarixl__) || defined(__plus4__) || defined(__vic20__) || defined(__c16__)
 
 /**
  * @brief Emit ASM code for instruction <b>= BANK ADDRESS( )</b>
- *
+ * 
  * This function outputs the ASM code to get the resident
  * memory address for the given bank.
- *
+ * 
  * @param _environment Current calling environment
  * @param _bank Bank to get address of
  * @return Current address of the bank selected
@@ -52,19 +51,18 @@
 
 @english
 
-The ''BANK ADDRESS'' function allows you to know the memory address where the
-swap window with the expanded memory appears, for the given bank. In the case of
+The ''BANK ADDRESS'' function allows you to know the memory address where the swap 
+window with the expanded memory appears, for the given bank. In the case of 
 expansion memories with DMA access, this area does not exist and therefore the
-function returns zero. Exactly the same value returned in case there are no
-memory expansions.
+function returns zero. Exactly the same value returned in case there are no memory expansions.
 
 @italian
 
-La funzione ''BANK ADDRESS'' consente di conoscere l'indirizzo di memoria dove
-appare la finestra di scambio con la memoria espansa, per il dato banco. Nel
-caso di memorie di espansione con accesso DMA, questa zona non esiste e quindi
-la funzione restituisce zero. Esattamente lo stesso valore restituito in caso
-che non vi siano espansioni di memoria.
+La funzione ''BANK ADDRESS'' consente di conoscere l'indirizzo di memoria dove 
+appare la finestra di scambio con la memoria espansa, per il dato banco. Nel caso di memorie di 
+espansione con accesso DMA, questa zona non esiste e quindi la funzione restituisce 
+zero. Esattamente lo stesso valore restituito in caso che non vi siano espansioni 
+di memoria.
 
 @syntax = BANK ADDRESS(id)
 
@@ -74,31 +72,32 @@ che non vi siano espansioni di memoria.
 @seeAlso BANK COUNT (constant)
 @target all
 </usermanual> */
-Variable *bank_get_address(Environment *_environment, int _bank) {
+Variable * bank_get_address( Environment * _environment, int _bank ) {
 
-  Variable *result =
-      variable_temporary(_environment, VT_ADDRESS, "(bank address)");
+    Variable * result = variable_temporary( _environment, VT_ADDRESS, "(bank address)" );
 
-  char *address = target_banks_get_address(_environment, _bank);
+    char * address = banks_get_address( _environment, _bank );
 
-  cpu_addressof_16bit(_environment, address, result->realName);
+    cpu_addressof_16bit( _environment, address, result->realName );
 
-  return result;
+    return result;
+    
 }
 
 /**
  * @brief Emit ASM code for instruction <b>= BANK ADDRESS( )</b>
- *
+ * 
  * This function outputs the ASM code to get the resident
  * memory address for the given bank.
- *
+ * 
  * @param _environment Current calling environment
  * @param _bank Bank to get address of
  * @return Current address of the bank selected
  */
-Variable *bank_get_address_var(Environment *_environment, char *_bank) {
+Variable * bank_get_address_var( Environment * _environment, char * _bank ) {
 
-  return target_banks_get_address_var(_environment, _bank);
+    return banks_get_address_var( _environment, _bank );
+
 }
 
 #endif

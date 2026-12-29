@@ -64,7 +64,6 @@ void buffered_push_output(Environment *_environment);
 /*------------------------------------------------------------------------*/
 
 void begin_compilation(Environment *_environment);
-char *target_target_banks_get_address(Environment *_environment, int _bank);
 void target_console_calculate(Environment *_environment);
 void target_console_calculate_vars(Environment *_environment);
 int target_define_audio_check(Environment *_environment, int _value);
@@ -95,7 +94,8 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-Variable *target_banks_get_address_var(Environment *_environment, char *_bank);
+char *banks_get_address(Environment *_environment, int _bank);
+Variable *banks_get_address_var(Environment *_environment, char *_bank);
 int banks_store(Environment *_environment, Variable *_variable, int _resident,
                 int _contiguous);
 int banks_store_data(Environment *_environment, char *_data, int _size);
