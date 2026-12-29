@@ -64,7 +64,7 @@ void buffered_push_output(Environment *_environment);
 /*------------------------------------------------------------------------*/
 
 void begin_compilation(Environment *_environment);
-char *target_banks_get_address(Environment *_environment, int _bank);
+char *target_target_banks_get_address(Environment *_environment, int _bank);
 void target_console_calculate(Environment *_environment);
 void target_console_calculate_vars(Environment *_environment);
 int target_define_audio_check(Environment *_environment, int _value);
