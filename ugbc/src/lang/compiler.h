@@ -94,7 +94,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-char *banks_get_address(Environment *_environment, int _bank);
 Variable *banks_get_address_var(Environment *_environment, char *_bank);
 int banks_store(Environment *_environment, Variable *_variable, int _resident,
                 int _contiguous);

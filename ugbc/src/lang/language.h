@@ -42,6 +42,7 @@ void define_implicit_array_if_needed(Environment *_Environment, char *_name);
 /* BANK MANAGEMENT
 /*------------------------------------------------------------------------*/
 
+char *banks_get_address(Environment *_environment, int _bank);
 void banks_init(Environment *_environment);
 void banks_init_extended(Environment *_environment, int *_allowed,
                          int _allowed_count, int _allowed_size);

@@ -149,6 +149,22 @@ int banks_get_default_resident(Environment *_environment, int _bank) {
   return 1;
 }
 
+/**
+ * @brief Returns the actual name (assembly symbol) of starting address of a
+ * memory bank
+ *
+ * Returns the actual name (assembly symbol) associated with the starting
+ * address of the memory bank identified by `_bank`. If an absolute memory
+ * address was defined during initialization, that value/symbol is returned;
+ * otherwise, the bank's name is used as the starting symbol for the bank
+ * itself. The presence or actual definition of the symbol depends on whether
+ * the target supports memory bank management. `_bank` must fall within the
+ * range of available banks; invalid values ​​result in a compilation error.
+ *
+ * @param _environment Pointer to the compilation/target environment.
+ * @param _bank The index of the memory bank interested
+ * @return char* Actual name (assembly symbol) of starting address.
+ */
 char *banks_get_address(Environment *_environment, int _bank) {
 
   Variable *bankAddress =
@@ -575,6 +591,25 @@ int test_banks_init_extended() {
   }
 }
 
+int test_banks_get_address() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  if (BANK_COUNT > 0) {
+    {
+      Environment *environment = test_initialize_environment();
+      banks_init(environment);
+      char *expected = strdup(environment->expansionBanks->name);
+      assert(environment->expansionBanks != NULL);
+      assert(strstr(banks_get_address(environment, 0), "_") != NULL);
+    }
+  }
+}
+
 int suite_banks() {
 
   // banks_init
@@ -582,6 +617,9 @@ int suite_banks() {
 
   // banks_init
   test_banks_init_extended();
+
+  // banks_get_address
+  test_banks_get_address();
 }
 
 #endif
