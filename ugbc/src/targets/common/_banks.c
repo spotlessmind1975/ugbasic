@@ -195,6 +195,17 @@ char *banks_get_address(Environment *_environment, int _bank) {
   return bankAddress->realName;
 }
 
+/**
+ * @brief Returns a variable with the starting address of a bank.
+ *
+ * Returns the variable associated with the starting
+ * address of the memory bank contained in variable `_bank`.
+ * The calculation is performed dynamically, using a compiled jump table.
+ *
+ * @param _environment Pointer to the compilation/target environment.
+ * @param _bank The index of the memory bank interested
+ * @return char* Variable with starting address.
+ */
 Variable *banks_get_address_var(Environment *_environment, char *_bank) {
 
   Variable *bankAddress =
@@ -610,6 +621,26 @@ int test_banks_get_address() {
   }
 }
 
+int test_banks_get_address_var() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  if (BANK_COUNT > 0) {
+    {
+      Environment *environment = test_initialize_environment();
+      Variable *banco = variable_define(environment, "banco", VT_BYTE, 0);
+      banks_init(environment);
+      char *expected = strdup(environment->expansionBanks->name);
+      assert(environment->expansionBanks != NULL);
+      assert(banks_get_address_var(environment, banco->name) != NULL);
+    }
+  }
+}
+
 int suite_banks() {
 
   // banks_init
@@ -620,6 +651,9 @@ int suite_banks() {
 
   // banks_get_address
   test_banks_get_address();
+
+  // banks_get_address_var
+  test_banks_get_address_var();
 }
 
 #endif
