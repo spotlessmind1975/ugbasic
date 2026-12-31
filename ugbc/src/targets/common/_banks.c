@@ -512,6 +512,28 @@ int banks_store(Environment *_environment, Variable *_variable, int _resident,
 
 ////////////////////////////////////////////////////////////////////////////////////
 
+/**
+ * @brief Assigns a block of raw data—identified to an expansion memory bank
+ *
+ * This function assigns a block of raw data—identified by the pointer `_data`
+ * and the length `_size`—to a specific memory expansion bank within the
+ * compilation/execution context. It does not operate on an already-typed
+ * `Variable` structure, nor does it handle parameters for resident swap
+ * memory (`_resident`) or contiguous allocation (`_contiguous`); instead,
+ * it directly stores a buffer of bytes. `_data` must not remain valid for
+ * the entire duration of the operation, since it will be copied, and `_size`
+ * must accurately reflect the actual length of the block to prevent
+ * out-of-memory conditions.
+ *
+ * @param _environment Pointer to the current compilation environment. It
+ *    contains metadata about the target (CPU, memory map, hardware
+ *    constraints), active options, and the tables/lists used to track memory
+ *    banks during code generation.
+ * @param _data Pointer to the beginning of the data block to be stored.
+ * @param _size The size of the data block (in bytes, following the project's
+ *    convention).
+ * @return int The id of the bank used.
+ */
 int banks_store_data(Environment *_environment, char *_data, int _size) {
 
   Bank *bank = _environment->expansionBanks;
@@ -646,6 +668,26 @@ int test_banks_get_address() {
   }
 }
 
+int test_banks_get_address_var() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  if (BANK_COUNT > 0) {
+    {
+      Environment *environment = test_initialize_environment();
+      Variable *banco = variable_define(environment, "banco", VT_BYTE, 0);
+      banks_init(environment);
+      char *expected = strdup(environment->expansionBanks->name);
+      assert(environment->expansionBanks != NULL);
+      assert(banks_get_address_var(environment, banco->name) != NULL);
+    }
+  }
+}
+
 int test_banks_store() {
 
   {
@@ -667,7 +709,7 @@ int test_banks_store() {
   }
 }
 
-int test_banks_get_address_var() {
+int test_banks_store_data() {
 
   {
     Environment *environment = test_initialize_environment();
@@ -678,11 +720,12 @@ int test_banks_get_address_var() {
   if (BANK_COUNT > 0) {
     {
       Environment *environment = test_initialize_environment();
-      Variable *banco = variable_define(environment, "banco", VT_BYTE, 0);
       banks_init(environment);
+      char *memory = malloc(128);
       char *expected = strdup(environment->expansionBanks->name);
       assert(environment->expansionBanks != NULL);
-      assert(banks_get_address_var(environment, banco->name) != NULL);
+      assert(banks_store_data(environment, memory, 128) ==
+             environment->expansionBanks->id);
     }
   }
 }
@@ -703,6 +746,9 @@ int suite_banks() {
 
   // banks_store
   test_banks_store();
+
+  // banks_store_data
+  test_banks_store_data();
 }
 
 #endif

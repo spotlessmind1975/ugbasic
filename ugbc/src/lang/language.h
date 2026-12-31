@@ -49,6 +49,7 @@ void banks_init_extended(Environment *_environment, int *_allowed,
                          int _allowed_count, int _allowed_size);
 int banks_store(Environment *_environment, Variable *_variable, int _resident,
                 int _contiguous);
+int banks_store_data(Environment *_environment, char *_data, int _size);
 
 /*------------------------------------------------------------------------*/
 /* COPPER LIST MANAGEMENT
