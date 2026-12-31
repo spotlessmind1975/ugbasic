@@ -231,6 +231,12 @@ void end_compilation(Environment *_environment) {
   fclose(_environment->asmFile);
 }
 
+#if !defined(__msx1__)
+
+void target_banks_generate(Environment *_environment) {}
+
+#endif
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -284,6 +290,16 @@ int test_target_linker_setup();
 int test_target_define_audio_check();
 int test_target_console_calculate();
 
+#if !defined(__msx1__)
+
+int test_target_banks_generate() {};
+
+#else
+
+int test_target_banks_generate();
+
+#endif
+
 int suite_compiler() {
 
   // begin_compilation
@@ -309,6 +325,9 @@ int suite_compiler() {
 
   // target_console_calculate
   test_target_console_calculate();
+
+  // target_banks_generate
+  test_target_banks_generate();
 }
 
 #endif

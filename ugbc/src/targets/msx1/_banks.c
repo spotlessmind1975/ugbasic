@@ -69,3 +69,32 @@ void target_banks_generate(Environment *_environment) {
     cpu_address_table_lookup(_environment, "EXPBANKS", count);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_banks_generate() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    environment->ramSize = 128;
+    target_initialization(environment);
+    char *output = test_get_output_buffer(environment);
+    char *expected = "BANK04 EQU $a000\n"
+                     "BANK05 EQU $a000\n"
+                     "BANK06 EQU $a000\n"
+                     "BANK07 EQU $a000\n"
+                     "BANK08 EQU $a000\n"
+                     "BANK09 EQU $a000\n";
+    assert(strstr(output, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
