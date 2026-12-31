@@ -29,44 +29,43 @@
  ****************************************************************************/
 
 /****************************************************************************
- * INCLUDE SECTION 
+ * INCLUDE SECTION
  ****************************************************************************/
 
 #include "../../ugbc.h"
 
 /****************************************************************************
- * CODE SECTION 
+ * CODE SECTION
  ****************************************************************************/
 
 extern char DATATYPE_AS_STRING[][32];
 
-void banks_generate( Environment * _environment ) {
-    
-    int anyExpansionBank = 0;
-    Bank * bank = _environment->expansionBanks;
-    while( bank ) {
-        outhead2("%s EQU $%4.4x", bank->name, bank->baseAddress );
-        bank = bank->next;
+void target_banks_generate(Environment *_environment) {
+
+  int anyExpansionBank = 0;
+  Bank *bank = _environment->expansionBanks;
+  while (bank) {
+    outhead2("%s EQU $%4.4x", bank->name, bank->baseAddress);
+    bank = bank->next;
+  }
+
+  if (anyExpansionBank) {
+
+    int values[MAX_TEMPORARY_STORAGE];
+    char *address[MAX_TEMPORARY_STORAGE];
+
+    Bank *actual = _environment->expansionBanks;
+    int count = 0;
+    while (actual) {
+      values[count] = actual->id;
+      address[count] = strdup(actual->name);
+      actual = actual->next;
+      ++count;
     }
 
-    if ( anyExpansionBank ) {
+    cpu_address_table_build(_environment, "EXPBANKS", values, address,
+                            (count - 1));
 
-        int values[MAX_TEMPORARY_STORAGE];
-        char * address[MAX_TEMPORARY_STORAGE];
-
-        Bank * actual = _environment->expansionBanks;
-        int count = 0;
-        while( actual ) {
-            values[count] = actual->id;
-            address[count] = strdup( actual->name );
-            actual = actual->next;
-            ++count;
-        }
-
-        cpu_address_table_build( _environment, "EXPBANKS", values, address, (count-1) );
-
-        cpu_address_table_lookup( _environment, "EXPBANKS", count );
-
-    }
-    
+    cpu_address_table_lookup(_environment, "EXPBANKS", count);
+  }
 }

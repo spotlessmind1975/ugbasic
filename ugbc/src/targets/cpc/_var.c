@@ -483,7 +483,7 @@ void variable_cleanup(Environment *_environment) {
 
   generate_cgoto_address_table(_environment);
 
-  banks_generate(_environment);
+  target_banks_generate(_environment);
 
   Variable *variable = _environment->variables;
   variable_cleanup_entry(_environment, variable);
