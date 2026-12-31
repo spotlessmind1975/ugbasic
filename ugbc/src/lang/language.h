@@ -47,6 +47,8 @@ Variable *banks_get_address_var(Environment *_environment, char *_bank);
 void banks_init(Environment *_environment);
 void banks_init_extended(Environment *_environment, int *_allowed,
                          int _allowed_count, int _allowed_size);
+int banks_store(Environment *_environment, Variable *_variable, int _resident,
+                int _contiguous);
 
 /*------------------------------------------------------------------------*/
 /* COPPER LIST MANAGEMENT

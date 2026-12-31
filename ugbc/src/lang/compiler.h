@@ -94,8 +94,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-int banks_store(Environment *_environment, Variable *_variable, int _resident,
-                int _contiguous);
 int banks_store_data(Environment *_environment, char *_data, int _size);
 int banks_any_used(Environment *_environment);
 void banks_generate(Environment *_environment);

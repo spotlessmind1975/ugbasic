@@ -475,6 +475,31 @@ int banks_store_contiguos(Environment *_environment, Variable *_variable,
   return 1;
 }
 
+/**
+ * @brief Assigns the content of a variable to one or more memory expansion
+ * banks
+ *
+ * This function assigns the content of a variable (`_variable`) to one or more
+ * memory expansion banks within a given compilation/execution context
+ * (`_environment`), while managing any associated resident swap memory
+ * (`_resident`) and potential contiguous allocation (`_contiguos`). In standard
+ * mode, the data is placed into the selected expansion bank; when `_contiguos
+ * == 1`, the data is distributed across multiple adjacent banks. Allocation
+ * across contiguous banks is only effectively usable if the routines that will
+ * read or process that data support multi-bank access.
+ *
+ * @param _environment Pointer to the current compilation environment. It
+ *    contains metadata about the target (CPU, memory map, hardware
+ *    constraints), active options, and the tables/lists used to track memory
+ *    banks during code generation.
+ * @param _variable The variable whose content is to be stored in the expansion
+ *    banks.
+ * @param _resident Indicates any resident swap memory associated with the
+ *    operation.
+ * @param _contiguos If set to `1`, it requests that the content be distributed
+ *    across
+ * @return int 0 if no memory bank is available, 1 otherwise.
+ */
 int banks_store(Environment *_environment, Variable *_variable, int _resident,
                 int _contiguos) {
 
@@ -621,6 +646,27 @@ int test_banks_get_address() {
   }
 }
 
+int test_banks_store() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  if (BANK_COUNT > 0) {
+    {
+      Environment *environment = test_initialize_environment();
+      banks_init(environment);
+      Variable *variabile =
+          variable_define(environment, "variabile", VT_WORD, 0);
+      char *expected = strdup(environment->expansionBanks->name);
+      assert(environment->expansionBanks != NULL);
+      assert(banks_store(environment, variabile, 0, 0) == 1);
+    }
+  }
+}
+
 int test_banks_get_address_var() {
 
   {
@@ -654,6 +700,9 @@ int suite_banks() {
 
   // banks_get_address_var
   test_banks_get_address_var();
+
+  // banks_store
+  test_banks_store();
 }
 
 #endif
