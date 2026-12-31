@@ -233,6 +233,28 @@ void end_compilation(Environment *_environment) {
 
 #if !defined(__msx1__)
 
+/**
+ * @brief Generate assembly code for expansion memory banks
+ *
+ * This function generates the assembly code required to make any memory
+ * expansions present in the system accessible via memory mapping, within
+ * the scope of the compilation/execution context. If the system lacks
+ * memory expansions—or if the target handles them using a mechanism
+ * other than memory mapping—the function produces no output.
+ *  It produces assembly code only when memory expansions exist and
+ * the target’s access model relies on memory mapping. If no memory banks
+ * are present, or if an alternative access strategy is used, the function
+ * returns without modifying the assembly output. It does not return a
+ * direct result; any status information or diagnostics remain contained
+ * within the `_environment` structure or the backend. It is typically
+ * invoked during the target code generation phase, following the
+ * registration of variables.
+ *
+ * @param _environment Pointer to the compilation context/environment, which
+ * contains the program state, open control structures, tables for
+ * labels/variables/timers/memory banks, deferred ASM modules, output buffers,
+ * linker files/configurations, and the target assembly file.
+ */
 void target_banks_generate(Environment *_environment) {}
 
 #endif
