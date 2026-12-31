@@ -123,6 +123,24 @@ void banks_init_extended(Environment *_environment, int *_allowed,
   }
 }
 
+/**
+ * @brief Checks whether at least one memory expansion bank has been used
+ *
+ * This function checks whether at least one memory expansion bank in the
+ * specified environment has been used to store the contents of a variable
+ * (via `banks_store`) or a block of data (via `banks_store_data`).
+ * This function is used for a quick check performed before emitting
+ * code, allocating resources, or executing finalization steps related to
+ * memory banks.
+ *
+ * @param _environment Pointer to the current compilation environment. It
+ * contains metadata about the target (CPU, memory map, hardware constraints),
+ * active options, and the tables/lists used to track memory banks during code
+ * generation.
+ * @return int Value `1` if at least one expansion bank is occupied/in use by
+ *      a variable or a block of memory; a value of `0` if no expansion banks
+ *      have been used.
+ */
 int banks_any_used(Environment *_environment) {
 
   Bank *bank = _environment->expansionBanks;
@@ -730,6 +748,28 @@ int test_banks_store_data() {
   }
 }
 
+int test_banks_any_used() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  if (BANK_COUNT > 0) {
+    {
+      Environment *environment = test_initialize_environment();
+      banks_init(environment);
+      char *memory = malloc(128);
+      assert(environment->expansionBanks != NULL);
+      assert(banks_any_used(environment) == 0);
+      assert(banks_store_data(environment, memory, 128) ==
+             environment->expansionBanks->id);
+      assert(banks_any_used(environment) == 1);
+    }
+  }
+}
+
 int suite_banks() {
 
   // banks_init
@@ -749,6 +789,9 @@ int suite_banks() {
 
   // banks_store_data
   test_banks_store_data();
+
+  // banks_any_used
+  test_banks_any_used();
 }
 
 #endif
