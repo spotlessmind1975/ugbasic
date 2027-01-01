@@ -129,7 +129,7 @@ POBuffer po_buf_printf(POBuffer buf, const char *fmt, ...);
 POBuffer po_buf_fgets(POBuffer buf, FILE *f);
 int po_buf_trim(POBuffer buf);
 int po_buf_cmp(POBuffer a, POBuffer b);
-POBuffer po_buf_create_tmp(void *key1, unsigned int key2);
+POBuffer po_buf_tmp(void *key1, unsigned int key2);
 void po_buf_destroy(void *key1);
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...);
 int po_buf_strcmp(POBuffer _s, POBuffer _t);
@@ -140,7 +140,7 @@ POVariable *po_var_register(char *_name);
 POVariable *po_var_find(char *_name);
 POVariable *po_var_lookup(char *_name);
 
-#define PO_BUF_TMP po_buf_create_tmp(__FILE__, __LINE__)
+#define PO_BUF_TMP po_buf_tmp(__FILE__, __LINE__)
 #define PO_BUF_DESTROY po_buf_destroy(__FILE__)
 
 ImageDescriptor *image_descriptor_create(Environment *_environment,

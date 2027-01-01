@@ -218,7 +218,7 @@ static unsigned int tmp_buf_hash(unsigned int key) {
 }
 
 /* a static one-time buffer */
-POBuffer po_buf_create_tmp(void *key1, unsigned int key2) {
+POBuffer po_buf_tmp(void *key1, unsigned int key2) {
   int hash = tmp_buf_hash(((intptr_t)key1) * 31 + key2) % TMP_BUF_POOL;
   struct tmp_buf_pool *tmp = &tmp_buf_pool[hash];
   int count = 0;
