@@ -303,6 +303,212 @@ void vars_emit_constants(Environment *_environment) {
     }
   }
 }
+
+/**
+ * @brief Read a CSV file into memory
+ *
+ * The function reads a CSV file specified by `_filename`, interprets its fields
+ * by converting them into elements of type `_type`, and returns a
+ * memory-allocated buffer containing the data formatted according to that type.
+ * Through the output pointers `_size` and `_count`, it provides the total size
+ * in bytes of the generated buffer and the number of elements converted,
+ * respectively.
+ *
+ * @param _environment Compilation/execution context.
+ * @param _filename Path or name of the CSV file to be opened and read.
+ * @param _type Target type into which each CSV element is to be converted
+ *      and serialized.
+ * @param _size It receives the size in bytes of the returned block.
+ * @param _count It receives the number of elements converted.
+ * @return char* Pointer to the memory area containing the CSV data formatted
+ *      according to `_type`.
+ */
+char *csv_read_file(Environment *_environment, char *_filename,
+                    VariableType _type, int *_size, int *_count) {
+
+  FILE *handle = fopen(_filename, "rt");
+  if (!handle) {
+    CRITICAL_FILE_NOT_FOUND(_filename);
+  }
+
+  Constant *constants = NULL;
+  Constant *current = NULL;
+
+  while (!feof(handle)) {
+
+    char valueString[MAX_TEMPORARY_STORAGE];
+    memset(valueString, 0, MAX_TEMPORARY_STORAGE);
+    int p = 0, j = 0, cmt = 0;
+
+    while (!feof(handle)) {
+      char c = fgetc(handle);
+      if (cmt) {
+        if (c == 13 || c == 10) {
+          cmt = 0;
+        }
+        continue;
+      }
+      if (j == 0) {
+        if (c == '\'' && !cmt) {
+          cmt = 1;
+          continue;
+        }
+        if ((c < '0') || (c > '9')) {
+          continue;
+        }
+        j = 1;
+      } else {
+        if ((c < '0') || (c > '9')) {
+          break;
+        }
+      }
+      valueString[p] = c;
+      ++p;
+    }
+
+    if (!cmt && p) {
+      if (!current) {
+        current = malloc(sizeof(Constant));
+        memset(current, 0, sizeof(Constant));
+        constants = current;
+      } else {
+        current->next = malloc(sizeof(Constant));
+        memset(current->next, 0, sizeof(Constant));
+        current = current->next;
+      }
+      current->value = atoi(valueString);
+    }
+  }
+
+  fclose(handle);
+
+  if (_type == VT_TYPE) {
+
+    int os = VT_OPTIMAL_SHIFT(_environment->currentType->size);
+    int bytes = 1 << os;
+
+    Constant *current = constants;
+
+    *_count = 0;
+    *_size = 0;
+    while (current) {
+      Field *currentField = _environment->currentType->first;
+      while (currentField && current) {
+        currentField = currentField->next;
+        current = current->next;
+      }
+      *_size += bytes;
+      ++*_count;
+      if (!current) {
+        if (currentField) {
+          CRITICAL_FILE_CSV_NOT_ENOUGH_DATA(_filename);
+        }
+        break;
+      }
+    }
+
+    char *buffer = malloc(*_size);
+    char *ptr = buffer;
+    char *lastPtr = buffer;
+    int i = 0;
+    Field *currentField = _environment->currentType->first;
+    current = constants;
+    while (current) {
+
+      while (current && currentField) {
+        switch (VT_BITWIDTH(currentField->type)) {
+        case 8:
+          *ptr = (current->value) & 0xff;
+          ++ptr;
+          break;
+        case 16:
+#ifdef CPU_BIG_ENDIAN
+          *ptr = (current->value >> 8) & 0xff;
+          *(ptr + 1) = (current->value) & 0xff;
+#else
+          *(ptr + 1) = (current->value >> 8) & 0xff;
+          *ptr = (current->value) & 0xff;
+#endif
+          ptr += 2;
+          break;
+        case 32:
+#ifdef CPU_BIG_ENDIAN
+          *ptr = (current->value >> 24) & 0xff;
+          *(ptr + 1) = (current->value >> 16) & 0xff;
+          *(ptr + 2) = (current->value >> 8) & 0xff;
+          *(ptr + 3) = (current->value) & 0xff;
+#else
+          *(ptr + 3) = (current->value >> 24) & 0xff;
+          *(ptr + 2) = (current->value >> 16) & 0xff;
+          *(ptr + 1) = (current->value >> 8) & 0xff;
+          *ptr = (current->value) & 0xff;
+#endif
+          ptr += 4;
+          break;
+        }
+        currentField = currentField->next;
+        current = current->next;
+      }
+      lastPtr += bytes;
+      ptr = lastPtr;
+      currentField = _environment->currentType->first;
+    }
+
+    return buffer;
+  } else {
+
+    *_size = 0;
+    *_count = 0;
+    Constant *first = constants;
+    while (first) {
+      if (first) {
+        *_size += VT_BITWIDTH(_type) >> 3;
+        ++*_count;
+      }
+      first = first->next;
+    }
+
+    char *buffer = malloc(*_size), *ptr = buffer;
+    int i = 0;
+    current = constants;
+    while (current) {
+      switch (VT_BITWIDTH(_type)) {
+      case 8:
+        *ptr = (current->value) & 0xff;
+        ++ptr;
+        break;
+      case 16:
+#ifdef CPU_BIG_ENDIAN
+        *ptr = (current->value >> 8) & 0xff;
+        *(ptr + 1) = (current->value) & 0xff;
+#else
+        *(ptr + 1) = (current->value >> 8) & 0xff;
+        *ptr = (current->value) & 0xff;
+#endif
+        ptr += 2;
+        break;
+      case 32:
+#ifdef CPU_BIG_ENDIAN
+        *ptr = (current->value >> 24) & 0xff;
+        *(ptr + 1) = (current->value >> 16) & 0xff;
+        *(ptr + 2) = (current->value >> 8) & 0xff;
+        *(ptr + 3) = (current->value) & 0xff;
+#else
+        *(ptr + 3) = (current->value >> 24) & 0xff;
+        *(ptr + 2) = (current->value >> 16) & 0xff;
+        *(ptr + 1) = (current->value >> 8) & 0xff;
+        *ptr = (current->value) & 0xff;
+#endif
+        ptr += 4;
+        break;
+      }
+      current = current->next;
+    }
+
+    return buffer;
+  }
+}
+
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -390,6 +596,27 @@ int test_vars_emit_constants() {
 
 int test_target_vars_emit_strips();
 
+int test_csv_read_file() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    char *csvFileName = test_write_file("csv", "2,4,8");
+    int size = 0, count = 0;
+    char *data =
+        csv_read_file(environment, csvFileName, VT_WORD, &size, &count);
+#ifdef CPU_BIG_ENDIAN
+    char expected[6] = {0, 2, 0, 4, 0, 8};
+#else
+    char expected[6] = {2, 0, 4, 0, 8, 0};
+#endif
+    assert(size == 6);
+    assert(count == 3);
+    assert(memcmp(data, expected, 6) == 0);
+    remove(csvFileName);
+    environment_destroy(environment, 1);
+  }
+}
+
 int suite_compiler() {
 
   // begin_compilation
@@ -430,6 +657,9 @@ int suite_compiler() {
 
   // target_vars_emit_strips
   test_target_vars_emit_strips();
+
+  // csv_read_file
+  test_csv_read_file();
 }
 
 #endif

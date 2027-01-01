@@ -101,15 +101,19 @@ void finalize_text_variables(Environment *_environment); // untested
 void shell_injection(Environment *_environment); // untested
 
 /*------------------------------------------------------------------------*/
+/* EXTERNAL FUNCTIONALITIES
+/*------------------------------------------------------------------------*/
+
+char *csv_read_file(Environment *_Environment, char *_filename,
+                    VariableType _type, int *_size, int *_count);
+
+/*------------------------------------------------------------------------*/
 /* LEXER / PARSER
 /*------------------------------------------------------------------------*/
 
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-char *file_read_csv(Environment *_Environment, char *_filename,
-                    VariableType _type, int *_size, int *_count);
 
 #define FUNCTION_STUB(t)                                                       \
   Variable *result = variable_temporary(_environment, t, "(stub)");            \

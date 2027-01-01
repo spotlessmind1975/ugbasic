@@ -6469,7 +6469,7 @@ array_assign:
             Variable *currentArray = ((struct _Environment *)_environment)->currentArray;
             
             int size, count;
-            char * valueBuffer = file_read_csv( _environment, $3, currentArray->arrayType, &size, &count );
+            char * valueBuffer = csv_read_file( _environment, $3, currentArray->arrayType, &size, &count );
 
             if ( currentArray->arrayDimensions == 1 ) {
                 if ( currentArray->arrayDimensionsEach[0] < 0 ) {
@@ -11400,6 +11400,15 @@ void test_asm_file( char * _filename, char * _content ) {
 char * test_temp_name(char *_extension) {
     char tempFileName[MAX_TEMPORARY_STORAGE];
     sprintf(tempFileName, "%s.%s", tmpnam(NULL), _extension);
+    return strdup(tempFileName);
+}
+
+char * test_write_file(char *_extension, char *_content) {
+    char tempFileName[MAX_TEMPORARY_STORAGE];
+    sprintf(tempFileName, "%s.%s", tmpnam(NULL), _extension);
+    FILE * handle = fopen(tempFileName, "wb+");
+    fputs(_content,handle);
+    fclose( handle );
     return strdup(tempFileName);
 }
 
