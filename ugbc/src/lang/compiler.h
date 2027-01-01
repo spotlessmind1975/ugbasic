@@ -115,10 +115,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-#define FUNCTION_STUB(t)                                                       \
-  Variable *result = variable_temporary(_environment, t, "(stub)");            \
-  return result;
-
 POBuffer po_buf_del(POBuffer buf);
 POBuffer po_buf_new(int size);
 POBuffer po_buf_cat(POBuffer buf, char *string);

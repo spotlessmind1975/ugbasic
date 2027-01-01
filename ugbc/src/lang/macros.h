@@ -2126,4 +2126,11 @@
     BUILD_SAFE_MOVE(_environment, p, _environment->listingFileName);           \
   }
 
+/**
+ * @brief Macro used as place holder for functions.
+ */
+#define FUNCTION_STUB(t)                                                       \
+  Variable *result = variable_temporary(_environment, t, "(stub)");            \
+  return result;
+
 #endif
