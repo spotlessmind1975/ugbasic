@@ -45,6 +45,15 @@
  * CODE SECTION
  ****************************************************************************/
 
+/* ensure the buffer can hold len data */
+static POBuffer _buf_cap(POBuffer buf, int len) {
+  if (len + 1 >= buf->cap) {
+    buf->cap = len + 1 + 2 * MAX_TEMPORARY_STORAGE;
+    buf->str = realloc(buf->str, buf->cap);
+  }
+  return buf;
+}
+
 /**
  * @brief Allocate a new peephole buffer
  *
@@ -92,24 +101,31 @@ POBuffer po_buf_del(POBuffer _buf) {
   return NULL;
 }
 
-/* ensure the buffer can hold len data */
-static POBuffer _buf_cap(POBuffer buf, int len) {
-  if (len + 1 >= buf->cap) {
-    buf->cap = len + 1 + 2 * MAX_TEMPORARY_STORAGE;
-    buf->str = realloc(buf->str, buf->cap);
+/**
+ * @brief Append a string to a peephole buffer
+ *
+ * This function appends the string `_string` to the end of the peephole buffer
+ * `_buf`, automatically expanding the memory allocated within the structure
+ * whenever the current capacity is insufficient to hold the result.
+ * It calculates the total required capacity by summing the current length
+ * of the data in `_buf` and the length of `_string` (including the byte for the
+ * `\0` terminator). If the available capacity is insufficient, it reallocates
+ * the internal memory area and updates the recorded capacity. It copies
+ * `_string` starting from the end of the existing text, updates the length, and
+ * ensures the buffer remains null-terminated.
+ *
+ * @param _string A null-terminated (`\0`) C string to be appended to the
+ *      existing content of `_buf`.
+ * @return POBuffer The updated buffer.
+ */
+POBuffer po_buf_cat(POBuffer _buf, char *_string) {
+  if (_buf != NULL) {
+    int len = strlen(_string);
+    _buf_cap(_buf, _buf->len + len);
+    strcopy(&_buf->str[_buf->len], _string);
+    _buf->len += len;
   }
-  return buf;
-}
-
-/* append a string to a buffer */
-POBuffer po_buf_cat(POBuffer buf, char *string) {
-  if (buf != NULL) {
-    int len = strlen(string);
-    _buf_cap(buf, buf->len + len);
-    strcopy(&buf->str[buf->len], string);
-    buf->len += len;
-  }
-  return buf;
+  return _buf;
 }
 
 /* copy a string into a buffer */
@@ -431,6 +447,16 @@ int test_po_buf_del() {
   {
     POBuffer buf = po_buf_new(0);
     assert(po_buf_del(buf) == NULL);
+  }
+}
+
+int test_po_buf_cat() {
+
+  {
+    POBuffer buf = po_buf_new(0);
+    POBuffer buf2 = po_buf_cat(buf, "test");
+    POBuffer buf3 = po_buf_cat(buf2, "42");
+    assert(strcmp(buf3->str, "test42") == 0);
   }
 }
 

@@ -106,6 +106,7 @@ void shell_injection(Environment *_environment); // untested
 
 POBuffer po_buf_new(int _size);
 POBuffer po_buf_del(POBuffer _buf);
+POBuffer po_buf_cat(POBuffer _buf, char *_string);
 
 /*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
@@ -122,7 +123,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-POBuffer po_buf_cat(POBuffer buf, char *string);
 POBuffer po_buf_cpy(POBuffer buf, char *string);
 POBuffer po_buf_add(POBuffer buf, char c);
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap);
