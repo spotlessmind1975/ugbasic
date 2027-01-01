@@ -48,26 +48,6 @@ void target_banks_generate(Environment *_environment) {
     outhead2("%s EQU $%4.4x", bank->name, bank->baseAddress);
     bank = bank->next;
   }
-
-  if (anyExpansionBank) {
-
-    int values[MAX_TEMPORARY_STORAGE];
-    char *address[MAX_TEMPORARY_STORAGE];
-
-    Bank *actual = _environment->expansionBanks;
-    int count = 0;
-    while (actual) {
-      values[count] = actual->id;
-      address[count] = strdup(actual->name);
-      actual = actual->next;
-      ++count;
-    }
-
-    cpu_address_table_build(_environment, "EXPBANKS", values, address,
-                            (count - 1));
-
-    cpu_address_table_lookup(_environment, "EXPBANKS", count);
-  }
 }
 
 /****************************************************************************

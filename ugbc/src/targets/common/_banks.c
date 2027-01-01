@@ -154,6 +154,21 @@ int banks_any_used(Environment *_environment) {
   return 0;
 }
 
+/**
+ * @brief Retrieve the default exchange memory area for bank memory
+ *
+ * This function retrieves the identifier of the default swap area
+ * associated with a specific expanded memory bank (`_bank`) within
+ * the execution context.
+ *
+ * @param _environment Pointer to the compilation context/environment
+ *    that maintains the global state, the bank table, and hardware
+ *    configurations.
+ * @param _bank The index or identifier of the expanded memory bank
+ *    to be queried.
+ * @return int The value of the default swap area for the requested
+ *    bank.
+ */
 int banks_get_default_resident(Environment *_environment, int _bank) {
 
   Bank *bank = _environment->expansionBanks;
@@ -770,6 +785,26 @@ int test_banks_any_used() {
   }
 }
 
+int test_banks_get_default_resident() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    assert(environment->expansionBanks == NULL);
+    environment_destroy(environment, 1);
+  }
+
+  if (BANK_COUNT > 0) {
+    {
+      Environment *environment = test_initialize_environment();
+      banks_init(environment);
+      assert(environment->expansionBanks != NULL);
+      assert(banks_get_default_resident(environment,
+                                        environment->expansionBanks->id) ==
+             environment->expansionBanks->defaultResident);
+    }
+  }
+}
+
 int suite_banks() {
 
   // banks_init
@@ -792,6 +827,9 @@ int suite_banks() {
 
   // banks_any_used
   test_banks_any_used();
+
+  // banks_get_default_resident
+  test_banks_get_default_resident();
 }
 
 #endif

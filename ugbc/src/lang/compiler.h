@@ -95,8 +95,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-int banks_get_default_resident(Environment *_environment, int _bank);
-
 void vars_emit_constant_integer(Environment *_environment, char *_name,
                                 int _value);
 void vars_emit_constants(Environment *_environment);
