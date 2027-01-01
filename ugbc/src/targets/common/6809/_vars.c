@@ -74,7 +74,7 @@ void target_vars_emit_constant_integer(Environment *_environment, char *_name,
 }
 
 /**
- * @brief Emit assembly code for a 16 bit constant with offset [6309]
+ * @brief Emit assembly code for a 16 bit constant with offset [6809]
  *
  * This is a code generation function that emits assembly directives or
  * instructions—specific to the current target/assembler—to define a symbolic
