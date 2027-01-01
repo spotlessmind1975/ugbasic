@@ -71,28 +71,6 @@ void target_vars_emit_constant_integer(Environment *_environment, char *_name,
   outhead2("%s = $%4.4x", _name, _value);
 }
 
-void vars_emit_constants(Environment *_environment) {
-
-  int i = 0;
-
-  if (_environment->constants) {
-    Constant *actual = _environment->constants;
-    while (actual) {
-      if (!actual->emitted) {
-        switch (actual->type) {
-        case CT_INTEGER:
-          target_vars_emit_constant_integer(_environment, actual->realName,
-                                            actual->value);
-          break;
-        case CT_STRING:
-          break;
-        }
-      }
-      actual = actual->next;
-    }
-  }
-}
-
 void vars_emit_byte(Environment *_environment, char *_name, int _value) {
   if (_name) {
     outline2("%s: .db 0x%2.2x", _name, (unsigned char)(_value & 0xff));

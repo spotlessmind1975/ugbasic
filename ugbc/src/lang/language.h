@@ -76,7 +76,6 @@ void screen_mode_selected_reset(Environment *_environment);
 /*------------------------------------------------------------------------*/
 
 Type *type_find(Environment *_environment, char *_name);
-
 Field *field_find(Type *_type, char *_name);
 
 #endif

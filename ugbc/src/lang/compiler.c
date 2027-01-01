@@ -259,6 +259,50 @@ void target_banks_generate(Environment *_environment) {}
 
 #endif
 
+/**
+ * @brief Emit all defined constants
+ *
+ * This is a code generation function that iterates through the constants
+ * registered in `_environment` and emits assembly code—specific to the
+ * target/assembler—only for those that have been defined up to that point but
+ * not yet emitted. This emission process is idempotent with respect to each
+ * individual symbol: once a constant has been emitted, it is marked as such and
+ * will not be regenerated, even if it is called again during later stages of
+ * the compilation process. No value returned; the side effect consists of
+ * writing assembly definitions to the output buffer/stream and updating the
+ * emission status of the constants.
+ *
+ * @param _environment Pointer to the compilation/target context, which contains
+ * the table of constants, their associated status flags, assembler-specific
+ * rules, and the emission buffer.
+ */
+void vars_emit_constants(Environment *_environment) {
+
+  int i = 0;
+
+  if (_environment->constants) {
+    Constant *actual = _environment->constants;
+    while (actual) {
+      if (!actual->emitted) {
+        switch (actual->type) {
+        case CT_INTEGER:
+          if (actual->relative) {
+            target_vars_emit_constant_integer_relative(
+                _environment, actual->realName, actual->relative,
+                actual->value);
+          } else {
+            target_vars_emit_constant_integer(_environment, actual->realName,
+                                              actual->value);
+          }
+          break;
+        case CT_STRING:
+          break;
+        }
+      }
+      actual = actual->next;
+    }
+  }
+}
 /****************************************************************************
  * UNIT TEST SECTION
  ****************************************************************************/
@@ -324,6 +368,25 @@ int test_target_banks_generate();
 
 int test_target_vars_emit_constant_integer();
 
+int test_vars_emit_constants() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    target_vars_emit_constant_integer(environment, "prova", 42);
+    char *expected = test_get_output_buffer(environment);
+    environment_destroy(environment, 1);
+
+    environment = test_initialize_environment();
+    Constant *c = constant_create(environment, "prova");
+    c->value = 42;
+    c->type = CT_INTEGER;
+    vars_emit_constants(environment);
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
 int suite_compiler() {
 
   // begin_compilation
@@ -355,6 +418,9 @@ int suite_compiler() {
 
   // target_vars_emit_constant_integer
   test_target_vars_emit_constant_integer();
+
+  // vars_emit_constants
+  test_vars_emit_constants();
 }
 
 #endif
