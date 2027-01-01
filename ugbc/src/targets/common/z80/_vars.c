@@ -73,6 +73,30 @@ void target_vars_emit_constant_integer(Environment *_environment, char *_name,
   outhead2("%s = $%4.4x", _name, _value);
 }
 
+/**
+ * @brief Emit assembly code for a 16 bit constant with offset [z80]
+ *
+ * This is a code generation function that emits assembly directives or
+ * instructions—specific to the current target/assembler—to define a symbolic
+ * constant (`_name`) expressed as the sum of a previously defined constant
+ * (`_relative`) and a 16-bit constant offset (`_value`). No value returned; the
+ * side effect is the writing of the symbolic definition to the output buffer or
+ * stream associated with `_environment`.  It allows for the definition of
+ * fields or entries relative to a base address. If the value of `_relative`
+ * changes (or if the segment is moved during linking/assembling), all derived
+ * constants are updated automatically, eliminating the need for recalculation.
+ * Moreover, it avoids the duplication of "hard-coded" numeric constants when
+ * the assembler supports constant expressions involving offsets.
+ *
+ * @param _environment Pointer to the compilation/target context (containing
+ *      assembler syntax, symbol naming rules, and the emission buffer);
+ * @param _name The name of the new constant to be defined in the generated
+ *      assembly code.
+ * @param _relative The name of a previously defined constant or symbolic label,
+ *      relative to which the value is calculated.
+ * @param _value A constant offset intended to be treated as—or constrained to—a
+ *      16-bit value.
+ */
 void target_vars_emit_constant_integer_relative(Environment *_environment,
                                                 char *_name, char *_relative,
                                                 int _value) {
@@ -197,6 +221,19 @@ int test_target_vars_emit_constant_integer() {
     Environment *environment = test_initialize_environment();
     target_vars_emit_constant_integer(environment, "prova", 42);
     char *expected = "prova = $002a";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+int test_target_vars_emit_constant_integer_relative() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    target_vars_emit_constant_integer_relative(environment, "prova", "provetta",
+                                               42);
+    char *expected = "prova = provetta+$002a";
     char *obtained = test_get_output_buffer(environment);
     assert(strstr(obtained, expected) != NULL);
     environment_destroy(environment, 1);

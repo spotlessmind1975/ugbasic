@@ -367,6 +367,7 @@ int test_target_banks_generate();
 #endif
 
 int test_target_vars_emit_constant_integer();
+int test_target_vars_emit_constant_integer_relative();
 
 int test_vars_emit_constants() {
 
@@ -421,6 +422,9 @@ int suite_compiler() {
 
   // vars_emit_constants
   test_vars_emit_constants();
+
+  // target_vars_emit_constant_integer_relative
+  test_target_vars_emit_constant_integer_relative();
 }
 
 #endif
