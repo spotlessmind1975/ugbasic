@@ -278,6 +278,32 @@ int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2) {
   return _eol(*s) && _eol(*t) ? 0 : _eol(*s) ? 1 : -1;
 }
 
+/**
+ * @brief Print a formatted string on peephole buffer
+ *
+ * The function formats a string according to `printf` syntax (using variadic
+ * arguments `...` and a format string `_fmt`) and writes it into the peephole
+ * buffer `_buf`, automatically expanding the memory allocated within the
+ * structure whenever necessary.
+ * @param _buf The destination buffer used by the peephole optimizer; must
+ *      be pre-initialized.
+ * @param _fmt A `printf`-style format string (containing specifiers such as
+ *      `%s`, `%d`, `%x`, etc.).
+ * @param ... Arguments corresponding to the placeholders present in `fmt`.
+ * @return POBuffer The updated buffer
+ */
+#ifdef __GNUC__
+POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...)
+    __attribute__((format(printf, 2, 3)));
+#endif
+POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...) {
+  va_list ap;
+  va_start(ap, _fmt);
+  po_buf_vprintf(_buf, _fmt, ap);
+  va_end(ap);
+  return _buf;
+}
+
 /* vprintf like function */
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap) {
   if (buf != NULL) {
@@ -289,19 +315,6 @@ POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap) {
     } while (len >= avl);
     buf->len += len;
   }
-  return buf;
-}
-
-/* sprintf like function */
-#ifdef __GNUC__
-POBuffer po_buf_printf(POBuffer buf, const char *fmt, ...)
-    __attribute__((format(printf, 2, 3)));
-#endif
-POBuffer po_buf_printf(POBuffer buf, const char *fmt, ...) {
-  va_list ap;
-  va_start(ap, fmt);
-  po_buf_vprintf(buf, fmt, ap);
-  va_end(ap);
   return buf;
 }
 
@@ -598,6 +611,17 @@ int test_po_buf_strcmp() {
   }
 }
 
+int test_po_buf_printf() {
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_printf(buf1, "%d", 42);
+    POBuffer buf3 = po_buf_new(0);
+    POBuffer buf4 = po_buf_cpy(buf3, "42");
+    assert(po_buf_strcmp(buf2, buf4) == 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -623,6 +647,9 @@ int suite_peephole() {
 
   // po_buf_strcmp
   test_po_buf_strcmp();
+
+  // po_buf_printf
+  test_po_buf_printf();
 }
 
 #endif

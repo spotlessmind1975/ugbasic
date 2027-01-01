@@ -106,12 +106,13 @@ void shell_injection(Environment *_environment); // untested
 
 POBuffer po_buf_add(POBuffer _buf, char _c);
 POBuffer po_buf_cat(POBuffer _buf, char *_string);
+int po_buf_cmp(POBuffer _buf1, POBuffer _buf2);
 POBuffer po_buf_cpy(POBuffer _buf, char *_string);
 POBuffer po_buf_del(POBuffer _buf);
 POBuffer po_buf_new(int _size);
-int po_buf_trim(POBuffer _buf);
-int po_buf_cmp(POBuffer _buf1, POBuffer _buf2);
+POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...);
 int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2);
+int po_buf_trim(POBuffer _buf);
 
 /*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
@@ -129,7 +130,7 @@ int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap);
-POBuffer po_buf_printf(POBuffer buf, const char *fmt, ...);
+
 POBuffer po_buf_fgets(POBuffer buf, FILE *f);
 POBuffer po_buf_tmp(void *key1, unsigned int key2);
 void po_buf_destroy(void *key1);
