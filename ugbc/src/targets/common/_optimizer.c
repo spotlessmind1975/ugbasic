@@ -228,6 +228,23 @@ int po_buf_trim(POBuffer _buf) {
   return p - _buf->str;
 }
 
+/**
+ * @brief Compare two peephole buffers
+ *
+ * The function compares two peephole buffers (`_buf1` and `_buf2`) and returns
+ * `-1`/`+1` lexicographical ordering typical of `strcmp`.
+ *
+ * @param _buf1 The first peephole buffer to compare.
+ * @param _buf2 The second peephole buffer to compare.
+ * @return int `0` if the two buffers are identical; `-1`/`+1` if they differ.
+ */
+int po_buf_cmp(POBuffer _buf1, POBuffer _buf2) {
+  if (_buf1)
+    return _buf2 ? strcmp(_buf1->str, _buf2->str) : 1;
+  else
+    return -1;
+}
+
 /* vprintf like function */
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap) {
   if (buf != NULL) {
@@ -268,14 +285,6 @@ POBuffer po_buf_fgets(POBuffer buf, FILE *f) {
   }
 
   return buf;
-}
-
-/* strcmp */
-int po_buf_cmp(POBuffer a, POBuffer b) {
-  if (a)
-    return b ? strcmp(a->str, b->str) : 1;
-  else
-    return -1;
 }
 
 /* returns an UPPER-cased char */
@@ -542,6 +551,25 @@ int test_po_buf_trim() {
   }
 }
 
+int test_po_buf_cmp() {
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf1, "test");
+    POBuffer buf3 = po_buf_new(0);
+    POBuffer buf4 = po_buf_cpy(buf3, "test");
+    assert(po_buf_cmp(buf2, buf4) == 0);
+  }
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf1, "testX");
+    POBuffer buf3 = po_buf_new(0);
+    POBuffer buf4 = po_buf_cpy(buf3, "testY");
+    assert(po_buf_cmp(buf2, buf4) != 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -561,6 +589,9 @@ int suite_peephole() {
 
   // po_buf_trim
   test_po_buf_trim();
+
+  // po_buf_cmp
+  test_po_buf_cmp();
 }
 
 #endif
