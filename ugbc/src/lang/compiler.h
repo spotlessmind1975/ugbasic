@@ -109,6 +109,7 @@ POBuffer po_buf_cat(POBuffer _buf, char *_string);
 POBuffer po_buf_cpy(POBuffer _buf, char *_string);
 POBuffer po_buf_del(POBuffer _buf);
 POBuffer po_buf_new(int _size);
+int po_buf_trim(POBuffer _buf);
 
 /*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
@@ -128,7 +129,6 @@ int yywarning(Environment *_ignored, const char *_message); // untested
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap);
 POBuffer po_buf_printf(POBuffer buf, const char *fmt, ...);
 POBuffer po_buf_fgets(POBuffer buf, FILE *f);
-int po_buf_trim(POBuffer buf);
 int po_buf_cmp(POBuffer a, POBuffer b);
 POBuffer po_buf_tmp(void *key1, unsigned int key2);
 void po_buf_destroy(void *key1);

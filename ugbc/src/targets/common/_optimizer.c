@@ -179,6 +179,55 @@ POBuffer po_buf_add(POBuffer buf, char c) {
   return buf;
 }
 
+/**
+ * @brief Trim a peephole buffer
+ *
+ * The function performs a trim operation on the peephole buffer `_buf`,
+ * removing whitespace characters (spaces, tabs, CR, LF, and the like) from both
+ * the beginning and the end of its content. It returns the number of whitespace
+ * characters removed from the start of the buffer. It identifies the first
+ * non-whitespace character and counts how many initial characters are
+ * discarded (this count is the return value). It identifies the last
+ * non-whitespace character and removes or truncates any trailing whitespace
+ * characters. It shifts the remaining content to the beginning of the buffer,
+ * and it updates the recorded length, and repositions the `\0` terminator.
+ *
+ * @param _buf The peephole buffer on which to perform an in-place removal
+ *    of leading and trailing whitespace.
+ * @return int The number of whitespace characters removed from the beginning
+ *    of the buffer.
+ */
+int po_buf_trim(POBuffer _buf) {
+
+  if (_buf->len <= 1) {
+    return 0;
+  }
+
+  char *p = _buf->str;
+  char *q = _buf->str + _buf->len - 1;
+  while ((p - _buf->str) < _buf->len) {
+    if (!((*p == ' ') || (*p == '\n') || (*p == '\r') || (*p == 13) ||
+          (*p == 10) || (*p == '\t'))) {
+      break;
+    };
+    ++p;
+  }
+  while (q > p) {
+    if (!((*q == ' ') || (*q == 10) || (*q == 13) || (*q == '\t'))) {
+      break;
+    };
+    --q;
+  }
+  *(q + 1) = 0;
+  unsigned long realLen = (q - p) + 1;
+  if (p != _buf->str) {
+    memmove(_buf->str, p, realLen);
+  }
+  _buf->len = realLen;
+  *(_buf->str + realLen) = 0;
+  return p - _buf->str;
+}
+
 /* vprintf like function */
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap) {
   if (buf != NULL) {
@@ -227,37 +276,6 @@ int po_buf_cmp(POBuffer a, POBuffer b) {
     return b ? strcmp(a->str, b->str) : 1;
   else
     return -1;
-}
-
-int po_buf_trim(POBuffer buf) {
-
-  if (buf->len <= 1) {
-    return 0;
-  }
-
-  char *p = buf->str;
-  char *q = buf->str + buf->len - 1;
-  while ((p - buf->str) < buf->len) {
-    if (!((*p == ' ') || (*p == '\n') || (*p == '\r') || (*p == 13) ||
-          (*p == 10) || (*p == '\t'))) {
-      break;
-    };
-    ++p;
-  }
-  while (q > p) {
-    if (!((*q == ' ') || (*q == 10) || (*q == 13) || (*q == '\t'))) {
-      break;
-    };
-    --q;
-  }
-  *(q + 1) = 0;
-  unsigned long realLen = (q - p) + 1;
-  if (p != buf->str) {
-    memmove(buf->str, p, realLen);
-  }
-  buf->len = realLen;
-  *(buf->str + realLen) = 0;
-  return p - buf->str;
 }
 
 /* returns an UPPER-cased char */
@@ -514,6 +532,16 @@ int test_po_buf_add() {
   }
 }
 
+int test_po_buf_trim() {
+
+  {
+    POBuffer buf = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf, "  test  ");
+    assert(po_buf_trim(buf2) == 2);
+    assert(strcmp(buf2->str, "test") == 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -530,6 +558,9 @@ int suite_peephole() {
 
   // po_buf_add
   test_po_buf_add();
+
+  // po_buf_trim
+  test_po_buf_trim();
 }
 
 #endif
