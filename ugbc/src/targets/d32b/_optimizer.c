@@ -142,7 +142,7 @@ static int chg_reg(POBuffer buf, POBuffer REG) {
 
 /* returns true if buf matches an op that sets the CCR */
 static int sets_flag(POBuffer buf, char REG) {
-  POBuffer tmp = TMP_BUF;
+  POBuffer tmp = PO_BUF_TMP;
 
   if (chg_reg(buf, tmp) && _toUpper(*tmp->str) == REG)
     return 1;
@@ -262,7 +262,7 @@ static void optim(POBuffer buf, const char *rule, const char *repl, ...)
 /* original POBuffer is kept as comment */
 static void optim(POBuffer buf, const char *rule, const char *repl, ...) {
   va_list ap;
-  POBuffer tmp = TMP_BUF;
+  POBuffer tmp = PO_BUF_TMP;
   char *s;
 
   va_start(ap, repl);
@@ -402,11 +402,11 @@ static void basic_peephole(Environment *_environment, POBuffer buf[LOOK_AHEAD],
   int unsafe = ALLOW_UNSAFE;
 
   /* various local buffers */
-  POBuffer v1 = TMP_BUF;
-  POBuffer v2 = TMP_BUF;
-  POBuffer v3 = TMP_BUF;
-  POBuffer v4 = TMP_BUF;
-  POBuffer v5 = TMP_BUF;
+  POBuffer v1 = PO_BUF_TMP;
+  POBuffer v2 = PO_BUF_TMP;
+  POBuffer v3 = PO_BUF_TMP;
+  POBuffer v4 = PO_BUF_TMP;
+  POBuffer v5 = PO_BUF_TMP;
 
   if (po_buf_match(buf[0], " CLRA") && po_buf_match(buf[1], " ANDA")) {
     optim(buf[1], RULE "(CLEAR*,?,AND*)->(CLEAR*)", NULL);
@@ -1303,9 +1303,9 @@ static int can_nzB(POBuffer buf) {
 /* optimizations related to A or B being zero */
 static void optim_zAB(Environment *_environment, POBuffer buf[LOOK_AHEAD],
                       int *zA, int *zB) {
-  POBuffer v1 = TMP_BUF;
-  POBuffer v2 = TMP_BUF;
-  POBuffer v3 = TMP_BUF;
+  POBuffer v1 = PO_BUF_TMP;
+  POBuffer v2 = PO_BUF_TMP;
+  POBuffer v3 = PO_BUF_TMP;
 
   int unsafe = ALLOW_UNSAFE;
 
@@ -1465,9 +1465,9 @@ struct var *vars_get(POBuffer _name) {
 
 /* look for variable uses and collect data about he variables */
 static void vars_scan(POBuffer buf[LOOK_AHEAD]) {
-  POBuffer tmp = TMP_BUF;
-  POBuffer arg = TMP_BUF;
-  POBuffer arg2 = TMP_BUF;
+  POBuffer tmp = PO_BUF_TMP;
+  POBuffer arg = PO_BUF_TMP;
+  POBuffer arg2 = PO_BUF_TMP;
 
   // if( po_buf_match( buf[0], " * _*+", NULL, buf) ) {
   // struct var *v = vars_get(buf);
@@ -1702,8 +1702,8 @@ static void vars_prepare_relocation(void) {
 
 /* removes unread variables */
 static void vars_remove(Environment *_environment, POBuffer buf[LOOK_AHEAD]) {
-  POBuffer var = TMP_BUF;
-  POBuffer op = TMP_BUF;
+  POBuffer var = PO_BUF_TMP;
+  POBuffer op = PO_BUF_TMP;
 
   if (!DO_UNREAD)
     return;
@@ -1765,9 +1765,9 @@ static void vars_remove(Environment *_environment, POBuffer buf[LOOK_AHEAD]) {
 
 /* performs optimizations related to variables relocation */
 static void vars_relocate(Environment *_environment, POBuffer buf[LOOK_AHEAD]) {
-  POBuffer REG = TMP_BUF;
-  POBuffer var = TMP_BUF;
-  POBuffer op = TMP_BUF;
+  POBuffer REG = PO_BUF_TMP;
+  POBuffer var = PO_BUF_TMP;
+  POBuffer op = PO_BUF_TMP;
 
   /* direct page or inlined */
   if (po_buf_match(buf[0], " * *", op, var) && vars_ok(var)) {
@@ -1980,7 +1980,7 @@ static int optim_pass(Environment *_environment, POBuffer buf[LOOK_AHEAD],
         /* merge comment with previous line if we do not overflow the POBuffer
          */
         if (isAComment(buf[LOOK_AHEAD - 1])) {
-          POBuffer ln = TMP_BUF;
+          POBuffer ln = PO_BUF_TMP;
           if (po_buf_match(buf[LOOK_AHEAD - 1], " ; L:*", ln)) {
             sourceLine = atoi(ln->str);
             if ((sourceLine != _environment->currentSourceLineAnalyzed)) {
@@ -2078,13 +2078,13 @@ static void optim_remove_unused_temporary(Environment *_environment) {
 
   int i;
 
-  POBuffer bufLine = TMP_BUF;
-  POBuffer v1 = TMP_BUF;
-  POBuffer v2 = TMP_BUF;
-  POBuffer v3 = TMP_BUF;
-  POBuffer v4 = TMP_BUF;
-  POBuffer v5 = TMP_BUF;
-  POBuffer v6 = TMP_BUF;
+  POBuffer bufLine = PO_BUF_TMP;
+  POBuffer v1 = PO_BUF_TMP;
+  POBuffer v2 = PO_BUF_TMP;
+  POBuffer v3 = PO_BUF_TMP;
+  POBuffer v4 = PO_BUF_TMP;
+  POBuffer v5 = PO_BUF_TMP;
+  POBuffer v6 = PO_BUF_TMP;
   POBuffer buf[5];
 
   for (i = 0; i < 5; ++i)
@@ -2913,7 +2913,7 @@ static void optim_remove_comments(Environment *_environment) {
 
   int i;
 
-  POBuffer bufLine = TMP_BUF;
+  POBuffer bufLine = PO_BUF_TMP;
 
   char fileNameOptimized[MAX_TEMPORARY_STORAGE];
   FILE *fileAsm;
@@ -3030,11 +3030,11 @@ void target_generate_additional_info(Environment *_environment) {
     char fileNameOptimized[MAX_TEMPORARY_STORAGE];
     FILE *fileAsm;
     FILE *fileListing;
-    POBuffer bufferAsm = TMP_BUF;
-    POBuffer bufferListing = TMP_BUF;
-    POBuffer bufferAddress = TMP_BUF;
-    POBuffer bufferVersion = TMP_BUF;
-    POBuffer bufferBytes = TMP_BUF;
+    POBuffer bufferAsm = PO_BUF_TMP;
+    POBuffer bufferListing = PO_BUF_TMP;
+    POBuffer bufferAddress = PO_BUF_TMP;
+    POBuffer bufferVersion = PO_BUF_TMP;
+    POBuffer bufferBytes = PO_BUF_TMP;
 
     int sourceLine = -1;
 
@@ -3061,7 +3061,7 @@ void target_generate_additional_info(Environment *_environment) {
       int leftPadding = po_buf_trim(bufferAsm);
 
       if (isAComment(bufferAsm)) {
-        POBuffer ln = TMP_BUF;
+        POBuffer ln = PO_BUF_TMP;
         if (po_buf_match(bufferAsm, "; L:*", ln)) {
           sourceLine = atoi(ln->str);
           if ((sourceLine != _environment->currentSourceLineAnalyzed)) {

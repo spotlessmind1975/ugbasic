@@ -101,6 +101,10 @@ void finalize_text_variables(Environment *_environment); // untested
 void shell_injection(Environment *_environment); // untested
 
 /*------------------------------------------------------------------------*/
+/* PEEPHOLE OPTIMIZER
+/*------------------------------------------------------------------------*/
+
+/*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
 /*------------------------------------------------------------------------*/
 
@@ -125,7 +129,7 @@ POBuffer po_buf_printf(POBuffer buf, const char *fmt, ...);
 POBuffer po_buf_fgets(POBuffer buf, FILE *f);
 int po_buf_trim(POBuffer buf);
 int po_buf_cmp(POBuffer a, POBuffer b);
-POBuffer tmp_buf(void *key1, unsigned int key2);
+POBuffer po_buf_create_tmp(void *key1, unsigned int key2);
 void tmp_buf_clr(void *key1);
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...);
 int po_buf_strcmp(POBuffer _s, POBuffer _t);
@@ -136,7 +140,7 @@ POVariable *po_var_register(char *_name);
 POVariable *po_var_find(char *_name);
 POVariable *po_var_lookup(char *_name);
 
-#define TMP_BUF tmp_buf(__FILE__, __LINE__)
+#define PO_BUF_TMP po_buf_create_tmp(__FILE__, __LINE__)
 #define TMP_BUF_CLR tmp_buf_clr(__FILE__)
 
 ImageDescriptor *image_descriptor_create(Environment *_environment,
