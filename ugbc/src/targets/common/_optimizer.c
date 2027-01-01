@@ -153,7 +153,22 @@ POBuffer po_buf_cpy(POBuffer _buf, char *_string) {
   return po_buf_cat(_buf, _string);
 }
 
-/* append a char at the end of the buffer */
+/**
+ * @brief Append a char to a peephole buffer
+ *
+ * This function appends a single character `_c` to the end of the peephole
+ * buffer `_buf`, automatically expanding the memory allocated within the
+ * structure if the available capacity is insufficient. It verifies whether
+ * there is enough remaining space for `_c` plus the null terminator (`\0`). If
+ * the buffer is full, it reallocates the internal memory and it writes `_c` at
+ * the current position, increments the length, and maintains the null
+ * terminator (`\0`) if the buffer is treated as a C-style string.
+ *
+ * @param _buf The destination buffer used by the peephole optimizer; must
+ *      be already initialized.
+ * @param _c The character to be appended to the current contents of `_buf`.
+ * @return POBuffer The updated buffer.
+ */
 POBuffer po_buf_add(POBuffer buf, char c) {
   if (buf) {
     _buf_cap(buf, buf->len + 1);
@@ -488,6 +503,17 @@ int test_po_buf_cpy() {
   }
 }
 
+int test_po_buf_add() {
+
+  {
+    POBuffer buf = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf, "test");
+    POBuffer buf3 = po_buf_add(buf2, '4');
+    POBuffer buf4 = po_buf_add(buf3, '2');
+    assert(strcmp(buf4->str, "test42") == 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -501,6 +527,9 @@ int suite_peephole() {
 
   // po_buf_cpy
   test_po_buf_cpy();
+
+  // po_buf_add
+  test_po_buf_add();
 }
 
 #endif
