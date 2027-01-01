@@ -45,19 +45,6 @@
  * CODE SECTION
  ****************************************************************************/
 
-/* deallocate a buffer */
-POBuffer po_buf_del(POBuffer buf) {
-  if (buf != NULL) {
-    free(buf->str);
-    buf->str = NULL;
-    buf->cap = 0;
-    buf->len = 0;
-    free(buf);
-  }
-
-  return NULL;
-}
-
 /**
  * @brief Allocate a new peephole buffer
  *
@@ -81,6 +68,28 @@ POBuffer po_buf_new(int _size) {
     buf->str[0] = '\0';
   }
   return buf;
+}
+
+/**
+ * @brief Free a peephole buffer
+ *
+ * The function is the release/deallocation routine complementary to
+ * `po_buf_new`. It frees the memory associated with a buffer used by the
+ * peephole optimizer an always returns `NULL`.
+ *
+ * @param _buf The peephole optimizer buffer to be deallocated.
+ * @return POBuffer NULL always
+ */
+POBuffer po_buf_del(POBuffer _buf) {
+  if (_buf != NULL) {
+    free(_buf->str);
+    _buf->str = NULL;
+    _buf->cap = 0;
+    _buf->len = 0;
+    free(_buf);
+  }
+
+  return NULL;
 }
 
 /* ensure the buffer can hold len data */
@@ -417,10 +426,21 @@ int test_po_buf_new() {
   }
 }
 
+int test_po_buf_del() {
+
+  {
+    POBuffer buf = po_buf_new(0);
+    assert(po_buf_del(buf) == NULL);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
   test_po_buf_new();
+
+  // po_buf_del
+  test_po_buf_del();
 }
 
 #endif
