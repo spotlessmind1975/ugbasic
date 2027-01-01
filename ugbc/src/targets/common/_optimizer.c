@@ -128,11 +128,29 @@ POBuffer po_buf_cat(POBuffer _buf, char *_string) {
   return _buf;
 }
 
-/* copy a string into a buffer */
-POBuffer po_buf_cpy(POBuffer buf, char *string) {
-  if (buf != NULL)
-    buf->len = 0;
-  return po_buf_cat(buf, string);
+/**
+ * @brief Copy a string into a peephole buffer
+ *
+ * The function copies the string `_string` into the peephole buffer `_buf` —
+ * overwriting any previous content (unlike `po_buf_cat`, which appends) —
+ * and automatically expands the memory allocated within the structure if
+ * the current capacity is insufficient. It determines the length of
+ * `_string` (including the null-terminator byte `\0`). If the capacity of
+ * `_buf` is less than the required space, it reallocates the internal
+ * memory area and updates the recorded capacity. It copies `_string`
+ * starting from the beginning of the buffer (replacing any pre-existing
+ * data), sets the new length, and ensures the null-terminator `\0` is
+ * preserved.
+ *
+ * @param _buf The destination buffer used by the peephole optimizer; must
+ *    be already initialized.
+ * @param _string A null-terminated (`\0`) C string to be copied into `_buf`.
+ * @return POBuffer The updated buffer.
+ */
+POBuffer po_buf_cpy(POBuffer _buf, char *_string) {
+  if (_buf != NULL)
+    _buf->len = 0;
+  return po_buf_cat(_buf, _string);
 }
 
 /* append a char at the end of the buffer */
@@ -460,6 +478,16 @@ int test_po_buf_cat() {
   }
 }
 
+int test_po_buf_cpy() {
+
+  {
+    POBuffer buf = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf, "test");
+    POBuffer buf3 = po_buf_cpy(buf2, "42");
+    assert(strcmp(buf3->str, "42") == 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -467,6 +495,12 @@ int suite_peephole() {
 
   // po_buf_del
   test_po_buf_del();
+
+  // po_buf_cat
+  test_po_buf_cat();
+
+  // po_buf_cpy
+  test_po_buf_cpy();
 }
 
 #endif
