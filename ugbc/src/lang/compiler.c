@@ -322,6 +322,8 @@ int test_target_banks_generate();
 
 #endif
 
+int test_target_vars_emit_constant_integer();
+
 int suite_compiler() {
 
   // begin_compilation
@@ -350,6 +352,9 @@ int suite_compiler() {
 
   // target_banks_generate
   test_target_banks_generate();
+
+  // target_vars_emit_constant_integer
+  test_target_vars_emit_constant_integer();
 }
 
 #endif

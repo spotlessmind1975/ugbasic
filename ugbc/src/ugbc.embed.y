@@ -820,7 +820,7 @@ embed2:
             char * p5 = $7;
             configure_get_value( gmc, slot );
             configure_get_value( sn76489, address );
-            vars_emit_constant_integer( _environment, $9, value );
+            target_vars_emit_constant_integer( _environment, $9, value );
             ((struct _Environment *)_environment)->embedResult.conditional = 1;
         }
   }
@@ -828,28 +828,28 @@ embed2:
 
         if ( strcmp( $3, "joystickConfig" ) == 0 ) {
             if ( strcmp( $5, "retries" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->joystickConfig.retries );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->joystickConfig.retries );
             } else if ( strcmp( $5, "values" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->joystickConfig.values );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->joystickConfig.values );
             }
         } else if ( strcmp( $3, "keyboardConfig" ) == 0 ) {
             if ( strcmp( $5, "latency" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->keyboardConfig.latency );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->keyboardConfig.latency );
             } else if ( strcmp( $5, "delay" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->keyboardConfig.delay );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->keyboardConfig.delay );
             } else if ( strcmp( $5, "release" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->keyboardConfig.release );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->keyboardConfig.release );
             }
         } else if ( strcmp( $3, "numberConfig" ) == 0 ) {
             if ( strcmp( $5, "maxBytes" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->numberConfig.maxBytes );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->numberConfig.maxBytes );
             } else if ( strcmp( $5, "maxDigits" ) == 0 ) {
-                vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->numberConfig.maxDigits );
+                target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->numberConfig.maxDigits );
             }
         } else if ( strcmp( $3, "descriptors" ) == 0 ) {
             if ( ((struct _Environment *)_environment)->descriptors ) {
                 if ( strcmp( $5, "firstFree" ) == 0 ) {
-                    vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->descriptors->firstFree );
+                    target_vars_emit_constant_integer( _environment, $7, ((struct _Environment *)_environment)->descriptors->firstFree );
                 }
             }
         }
@@ -858,69 +858,69 @@ embed2:
   }
   | OP_AT EMIT Identifier AS Identifier {
         if ( strcmp( $3, "frameBufferStart" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->frameBufferStart );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->frameBufferStart );
         } else if ( strcmp( $3, "frameBufferStart2" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->frameBufferStart2 );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->frameBufferStart2 );
         } else if ( strcmp( $3, "waitSpriteUpdateFlag" ) == 0 ) {
             if ( ((struct _Environment *)_environment)->multiplexingSpriteConfig.async ) {
-                vars_emit_constant_integer( _environment, $5, 0 );
+                target_vars_emit_constant_integer( _environment, $5, 0 );
             } else {
-                vars_emit_constant_integer( _environment, $5, 0xff );
+                target_vars_emit_constant_integer( _environment, $5, 0xff );
             }
         } else if ( strcmp( $3, "horizontalScrollOff" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->horizontalScrollOff );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->horizontalScrollOff );
         } else if ( strcmp( $3, "scaleX" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->scaleX );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->scaleX );
         } else if ( strcmp( $3, "stackSize" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->stackSize );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->stackSize );
         } else if ( strcmp( $3, "stackStartAddress" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->stackStartAddress );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->stackStartAddress );
         } else if ( strcmp( $3, "scaleY" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->scaleY );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->scaleY );
         } else if ( strcmp( $3, "offsetX" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->offsetX );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->offsetX );
         } else if ( strcmp( $3, "offsetY" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->offsetY );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->offsetY );
         } else if ( strcmp( $3, "maxConsole" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, MAX_CONSOLES );
+            target_vars_emit_constant_integer( _environment, $5, MAX_CONSOLES );
         } else if ( strcmp( $3, "defaultPenColor" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->defaultPenColor );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->defaultPenColor );
         } else if ( strcmp( $3, "defaultPaperColor" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->defaultPaperColor );
+            target_vars_emit_constant_integer( _environment, $5, ((struct _Environment *)_environment)->defaultPaperColor );
         }
         ((struct _Environment *)_environment)->embedResult.conditional = 1;
   }
   | OP_AT EMIT Identifier {
         if ( strcmp( $3, "frameBufferStart" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->frameBufferStart );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->frameBufferStart );
         } else if ( strcmp( $3, "frameBufferStart2" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->frameBufferStart2 );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->frameBufferStart2 );
         } else if ( strcmp( $3, "waitSpriteUpdateFlag" ) == 0 ) {
             if ( ((struct _Environment *)_environment)->multiplexingSpriteConfig.async ) {
-                vars_emit_constant_integer( _environment, $3, 0 );
+                target_vars_emit_constant_integer( _environment, $3, 0 );
             } else {
-                vars_emit_constant_integer( _environment, $3, 0xff );
+                target_vars_emit_constant_integer( _environment, $3, 0xff );
             }
         } else if ( strcmp( $3, "horizontalScrollOff" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->horizontalScrollOff );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->horizontalScrollOff );
         } else if ( strcmp( $3, "scaleX" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->scaleX );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->scaleX );
         } else if ( strcmp( $3, "stackSize" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->stackSize );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->stackSize );
         } else if ( strcmp( $3, "stackStartAddress" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->stackStartAddress );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->stackStartAddress );
         } else if ( strcmp( $3, "scaleY" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->scaleY );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->scaleY );
         } else if ( strcmp( $3, "offsetX" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->offsetX );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->offsetX );
         } else if ( strcmp( $3, "offsetY" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->offsetY );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->offsetY );
         } else if ( strcmp( $3, "maxConsole" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, MAX_CONSOLES );
+            target_vars_emit_constant_integer( _environment, $3, MAX_CONSOLES );
         } else if ( strcmp( $3, "defaultPenColor" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->defaultPenColor );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->defaultPenColor );
         } else if ( strcmp( $3, "defaultPaperColor" ) == 0 ) {
-            vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->defaultPaperColor );
+            target_vars_emit_constant_integer( _environment, $3, ((struct _Environment *)_environment)->defaultPaperColor );
         }
         ((struct _Environment *)_environment)->embedResult.conditional = 1;
   }

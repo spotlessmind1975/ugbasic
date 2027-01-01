@@ -42,14 +42,38 @@
 
 extern char DATATYPE_AS_STRING[][32];
 
-void vars_emit_constant_integer(Environment *_environment, char *_name,
-                                int _value) {
+/**
+ * @brief Emit assembly code for a 16 bit constant [8086]
+ *
+ * This function is a code generation function that emits assembly
+ * directives or instructions specific to the current architecture/target,
+ * in order to define a 16-bit integer constant associated with the symbol
+ * `_name`, having the value `_value`. It may apply prefixes, suffixes, or
+ * name mangling rules required by the target assembler (for instance,
+ * to avoid collisions with reserved keywords or register names).
+ * It processes the `_value` according to the target's conventions (e.g.,
+ * 16-bit truncation, handling of signs/two's complement, or overflow
+ * checks, depending on the specific implementation). Then, it writes
+ * the symbolic definition using the syntax of the target assembler.
+ * It generally does not allocate RAM that can be modified at runtime; it
+ * associates a name with a value known at assembly time—useful for fixed
+ * addresses, masks, sizes, or immediate values.
+ *
+ * @param _environment Pointer to the compilation/target context.
+ * @param _name The symbolic name (label/identifier) ​​for the constant
+ *    within the generated assembly code.
+ * @param _value The numeric value of the constant, intended to be
+ *      represented or constrained as a 16-bit integer.
+ */
+void target_vars_emit_constant_integer(Environment *_environment, char *_name,
+                                       int _value) {
 
   outhead2("%s EQU 0x%4.4x", _name, _value);
 }
 
-void vars_emit_constant_integer_relative(Environment *_environment, char *_name,
-                                         char *_relative, int _value) {
+void target_vars_emit_constant_integer_relative(Environment *_environment,
+                                                char *_name, char *_relative,
+                                                int _value) {
 
   outhead3("%s EQU %s+0x%4.4x", _name, _relative, _value);
 }
@@ -65,12 +89,12 @@ void vars_emit_constants(Environment *_environment) {
         switch (actual->type) {
         case CT_INTEGER:
           if (actual->relative) {
-            vars_emit_constant_integer_relative(_environment, actual->realName,
-                                                actual->relative,
-                                                actual->value);
+            target_vars_emit_constant_integer_relative(
+                _environment, actual->realName, actual->relative,
+                actual->value);
           } else {
-            vars_emit_constant_integer(_environment, actual->realName,
-                                       actual->value);
+            target_vars_emit_constant_integer(_environment, actual->realName,
+                                              actual->value);
           }
           break;
         case CT_STRING:
@@ -165,5 +189,28 @@ void vars_emit_strips(Environment *_environment, char *_name, Strip *_strips) {
     }
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_target_vars_emit_constant_integer() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    target_vars_emit_constant_integer(environment, "prova", 42);
+    char *expected = "prova EQU 0x002a";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
+
+#endif
 
 #endif

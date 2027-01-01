@@ -72,6 +72,8 @@ void target_finalization(Environment *_environment);
 void target_initialization(Environment *_environment);
 void target_linker_setup(Environment *_environment);
 void target_peephole_optimizer(Environment *_environment);
+void target_vars_emit_constant_integer(Environment *_environment, char *_name,
+                                       int _value);
 void end_compilation(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
@@ -95,8 +97,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-void vars_emit_constant_integer(Environment *_environment, char *_name,
-                                int _value);
 void vars_emit_constants(Environment *_environment);
 void vars_emit_strips(Environment *_environment, char *_name, Strip *_strips);
 
