@@ -160,7 +160,8 @@ void vars_emit_number(Environment *_environment, char *_name, int _value) {
   }
 }
 
-void vars_emit_strips(Environment *_environment, char *_name, Strip *_strips) {}
+void target_vars_emit_strips(Environment *_environment, char *_name,
+                             Strip *_strips) {}
 
 /****************************************************************************
  * UNIT TEST SECTION
@@ -195,6 +196,8 @@ int test_target_vars_emit_constant_integer_relative() {
     environment_destroy(environment, 1);
   }
 }
+
+int test_target_vars_emit_strips() {}
 
 #endif
 

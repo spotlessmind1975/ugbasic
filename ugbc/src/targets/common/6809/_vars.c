@@ -144,7 +144,31 @@ void vars_emit_number(Environment *_environment, char *_name, int _value) {
   }
 }
 
-void vars_emit_strips(Environment *_environment, char *_name, Strip *_strips) {
+/**
+ * @brief Generate offsets for virtual sequences (strips) [6809]
+ *
+ * This function is a code generation routine that emits target-specific
+ * assembly constructs to calculate offsets within a memory space organized
+ * as an atlas (for example, a sprite sheet or tileset). These offsets define
+ * virtual sequences of frames (strips): the frames do not need to be
+ * contiguous in memory and may include repetitions. Instead of duplicating
+ * graphical data for every animation, the atlas remains a single entity, and
+ * the sequences act as layers of indirection. An animation can jump from one
+ * frame to another at arbitrary positions within the atlas. The same frame
+ * can appear multiple times within a single sequence without requiring
+ * additional bitmap bytes. The function translates the description found in
+ * `_strips` into assembly constructs (offset tables, constants, or symbols
+ * indexed by `_name`), allowing the runtime to retrieve the next frame via
+ * an index or pointer.
+ *
+ * @param _environment Pointer to the compilation/target context.
+ * @param _name Name associated with the set of emitted strips.
+ * @param _strips Pointer to the structure that describes the virtual sequences,
+ *      their references to frames within the atlas, and any potential
+ *      chaining.
+ */
+void target_vars_emit_strips(Environment *_environment, char *_name,
+                             Strip *_strips) {
 
   int maxId = 0;
   Strip *actual = _strips;
@@ -222,6 +246,29 @@ int test_target_vars_emit_constant_integer_relative() {
   }
 }
 
+int test_target_vars_emit_strips() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    Strip *strip = calloc(sizeof(Strip), 1);
+    strip->id = 3;
+    strip->frames[0] = 84;
+    strip->frames[1] = 184;
+    strip->count = 2;
+    target_vars_emit_strips(environment, "test", strip);
+    char *expected = "teststrip3\n"
+                     "\tfcb $54\n"
+                     "\tfcb $b8\n"
+                     "teststrip\n"
+                     "\tfdb $0000\n"
+                     "\tfdb $0000\n"
+                     "\tfdb $0000\n"
+                     "\tfdb teststrip3\n";
+    char *obtained = test_get_output_buffer(environment);
+    assert(strstr(obtained, expected) != NULL);
+    environment_destroy(environment, 1);
+  }
+}
 #endif
 
 #endif

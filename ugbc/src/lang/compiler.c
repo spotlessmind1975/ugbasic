@@ -388,6 +388,8 @@ int test_vars_emit_constants() {
   }
 }
 
+int test_target_vars_emit_strips();
+
 int suite_compiler() {
 
   // begin_compilation
@@ -425,6 +427,9 @@ int suite_compiler() {
 
   // target_vars_emit_constant_integer_relative
   test_target_vars_emit_constant_integer_relative();
+
+  // target_vars_emit_strips
+  test_target_vars_emit_strips();
 }
 
 #endif

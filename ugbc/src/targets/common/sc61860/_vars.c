@@ -139,7 +139,31 @@ void vars_emit_number(Environment *_environment, char *_name, int _value) {
   }
 }
 
-void vars_emit_strips(Environment *_environment, char *_name, Strip *_strips) {}
+/**
+ * @brief Generate offsets for virtual sequences (strips) [sc61860] [incomplete]
+ *
+ * This function is a code generation routine that emits target-specific
+ * assembly constructs to calculate offsets within a memory space organized
+ * as an atlas (for example, a sprite sheet or tileset). These offsets define
+ * virtual sequences of frames (strips): the frames do not need to be
+ * contiguous in memory and may include repetitions. Instead of duplicating
+ * graphical data for every animation, the atlas remains a single entity, and
+ * the sequences act as layers of indirection. An animation can jump from one
+ * frame to another at arbitrary positions within the atlas. The same frame
+ * can appear multiple times within a single sequence without requiring
+ * additional bitmap bytes. The function translates the description found in
+ * `_strips` into assembly constructs (offset tables, constants, or symbols
+ * indexed by `_name`), allowing the runtime to retrieve the next frame via
+ * an index or pointer.
+ *
+ * @param _environment Pointer to the compilation/target context.
+ * @param _name Name associated with the set of emitted strips.
+ * @param _strips Pointer to the structure that describes the virtual sequences,
+ *      their references to frames within the atlas, and any potential
+ *      chaining.
+ */
+void target_vars_emit_strips(Environment *_environment, char *_name,
+                             Strip *_strips) {}
 
 /****************************************************************************
  * UNIT TEST SECTION
@@ -161,6 +185,8 @@ int test_target_vars_emit_constant_integer() {
     environment_destroy(environment, 1);
   }
 }
+
+int test_target_vars_emit_strips() {}
 
 #endif
 

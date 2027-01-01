@@ -77,6 +77,8 @@ void target_vars_emit_constant_integer(Environment *_environment, char *_name,
 void target_vars_emit_constant_integer_relative(Environment *_environment,
                                                 char *_name, char *_relative,
                                                 int _value);
+void target_vars_emit_strips(Environment *_environment, char *_name,
+                             Strip *_strips);
 void end_compilation(Environment *_environment);
 
 /*------------------------------------------------------------------------*/
@@ -105,8 +107,6 @@ void shell_injection(Environment *_environment); // untested
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-void vars_emit_strips(Environment *_environment, char *_name, Strip *_strips);
 
 char *file_read_csv(Environment *_Environment, char *_filename,
                     VariableType _type, int *_size, int *_count);

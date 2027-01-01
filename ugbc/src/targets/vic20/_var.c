@@ -340,7 +340,8 @@ static void variable_cleanup_entry(Environment *_environment,
 
       if (variable->type == VT_IMAGES) {
         if (variable->strips) {
-          vars_emit_strips(_environment, variable->realName, variable->strips);
+          target_vars_emit_strips(_environment, variable->realName,
+                                  variable->strips);
         }
       }
     }
