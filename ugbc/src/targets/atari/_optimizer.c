@@ -1953,7 +1953,7 @@ void target_peephole_optimizer(Environment *_environment) {
     optim_pass(_environment, buf, RELOCATION2);
     for (i = 0; i < LOOK_AHEAD; ++i)
       buf[i] = po_buf_del(buf[i]);
-    TMP_BUF_CLR;
+    PO_BUF_DESTROY;
   }
   optim_remove_unused_temporary(_environment);
   if (_environment->removeComments) {

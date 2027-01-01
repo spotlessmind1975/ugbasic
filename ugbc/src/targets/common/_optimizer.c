@@ -243,7 +243,7 @@ POBuffer po_buf_create_tmp(void *key1, unsigned int key2) {
   return tmp->buf;
 }
 
-void tmp_buf_clr(void *key1) {
+void po_buf_destroy(void *key1) {
   struct tmp_buf_pool *tmp = &tmp_buf_pool[0];
   for (; tmp != &tmp_buf_pool[TMP_BUF_POOL]; ++tmp) {
     if (tmp->key1 == key1)

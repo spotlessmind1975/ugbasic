@@ -1398,7 +1398,7 @@ void target_peephole_optimizer(Environment *_environment) {
 
     for (i = 0; i < LOOK_AHEAD; ++i)
       buf[i] = po_buf_del(buf[i]);
-    TMP_BUF_CLR;
+    PO_BUF_DESTROY;
   }
   if (_environment->removeComments) {
     optim_remove_comments(_environment);
