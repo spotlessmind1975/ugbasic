@@ -45,6 +45,19 @@
  * CODE SECTION
  ****************************************************************************/
 
+/* returns an UPPER-cased char */
+static inline char _toUpper(char a) {
+  return (a >= 'a' && a <= 'z') ? a - 'a' + 'A' : a;
+}
+
+/* returns true if char is end of line ? */
+static inline int _eol(char c) { return c == '\0' || c == '\n'; }
+
+/* returns true if both char matches */
+static inline int _eq(char pat, char txt) {
+  return (pat <= ' ') ? (txt <= ' ') : (_toUpper(pat) == _toUpper(txt));
+}
+
 /* ensure the buffer can hold len data */
 static POBuffer _buf_cap(POBuffer buf, int len) {
   if (len + 1 >= buf->cap) {
@@ -245,6 +258,26 @@ int po_buf_cmp(POBuffer _buf1, POBuffer _buf2) {
     return -1;
 }
 
+/**
+ * @brief Compare two peephole buffers (using peephole rules)
+ *
+ * The function compares two peephole buffers (`_buf1` and `_buf2`) and returns
+ * `-1`/`+1` lexicographical ordering typical of `strcmp`.
+ *
+ * @param _buf1 The first peephole buffer to compare.
+ * @param _buf2 The second peephole buffer to compare.
+ * @return int `0` if the two buffers are identical; `-1`/`+1` if they differ.
+ */
+int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2) {
+  char *s = _buf1->str, *t = _buf2->str;
+
+  while (!_eol(*s) && !_eol(*t) && _eq(*s, *t)) {
+    ++s;
+    ++t;
+  }
+  return _eol(*s) && _eol(*t) ? 0 : _eol(*s) ? 1 : -1;
+}
+
 /* vprintf like function */
 POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap) {
   if (buf != NULL) {
@@ -285,19 +318,6 @@ POBuffer po_buf_fgets(POBuffer buf, FILE *f) {
   }
 
   return buf;
-}
-
-/* returns an UPPER-cased char */
-static inline char _toUpper(char a) {
-  return (a >= 'a' && a <= 'z') ? a - 'a' + 'A' : a;
-}
-
-/* returns true if char is end of line ? */
-static inline int _eol(char c) { return c == '\0' || c == '\n'; }
-
-/* returns true if both char matches */
-static inline int _eq(char pat, char txt) {
-  return (pat <= ' ') ? (txt <= ' ') : (_toUpper(pat) == _toUpper(txt));
 }
 
 #define TMP_BUF_POOL 128
@@ -347,17 +367,6 @@ void po_buf_destroy(void *key1) {
     if (tmp->key1 == key1)
       tmp->buf = po_buf_del(tmp->buf);
   }
-}
-
-/* a version of strcmp that ends at EOL and deal our special equality. */
-int po_buf_strcmp(POBuffer _s, POBuffer _t) {
-  char *s = _s->str, *t = _t->str;
-
-  while (!_eol(*s) && !_eol(*t) && _eq(*s, *t)) {
-    ++s;
-    ++t;
-  }
-  return _eol(*s) && _eol(*t) ? 0 : _eol(*s) ? 1 : -1;
 }
 
 /* Matches a string:
@@ -570,6 +579,25 @@ int test_po_buf_cmp() {
   }
 }
 
+int test_po_buf_strcmp() {
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf1, "test");
+    POBuffer buf3 = po_buf_new(0);
+    POBuffer buf4 = po_buf_cpy(buf3, "test");
+    assert(po_buf_strcmp(buf2, buf4) == 0);
+  }
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf1, "testX");
+    POBuffer buf3 = po_buf_new(0);
+    POBuffer buf4 = po_buf_cpy(buf3, "testY");
+    assert(po_buf_strcmp(buf2, buf4) != 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -592,6 +620,9 @@ int suite_peephole() {
 
   // po_buf_cmp
   test_po_buf_cmp();
+
+  // po_buf_strcmp
+  test_po_buf_strcmp();
 }
 
 #endif

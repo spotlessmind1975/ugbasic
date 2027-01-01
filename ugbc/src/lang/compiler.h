@@ -111,6 +111,7 @@ POBuffer po_buf_del(POBuffer _buf);
 POBuffer po_buf_new(int _size);
 int po_buf_trim(POBuffer _buf);
 int po_buf_cmp(POBuffer _buf1, POBuffer _buf2);
+int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2);
 
 /*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
@@ -133,7 +134,6 @@ POBuffer po_buf_fgets(POBuffer buf, FILE *f);
 POBuffer po_buf_tmp(void *key1, unsigned int key2);
 void po_buf_destroy(void *key1);
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...);
-int po_buf_strcmp(POBuffer _s, POBuffer _t);
 int po_buf_is_hex(POBuffer _s);
 
 void po_var_init();
