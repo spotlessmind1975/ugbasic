@@ -11448,6 +11448,8 @@ int main( int _argc, char *_argv[] ) {
 
     suite_file_storage();
     
+    suite_peephole();
+    
     printf( "Test suites executed successfully.\n\n");
 
 }

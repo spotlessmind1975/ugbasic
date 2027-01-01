@@ -58,13 +58,26 @@ POBuffer po_buf_del(POBuffer buf) {
   return NULL;
 }
 
-/* allocate a buffer */
-POBuffer po_buf_new(int size) {
+/**
+ * @brief Allocate a new peephole buffer
+ *
+ * The function creates and initializes an instance of `POBuffer`, a buffer
+ * designed to collect and store strings generated during the analysis performed
+ * by the peephole optimizer. If `_size` is non-zero, it preallocates initial
+ * space to hold strings; otherwise, it initializes the structure with an empty
+ * string.
+ *
+ * @param _size The requested initial capacity in bytes. If non-zero,
+ *    it indicates preallocation; if `0`, the buffer starts as an empty string.
+ * @return POBuffer An initialized `POBuffer` instance (returned by value,
+ *    ready for use).
+ */
+POBuffer po_buf_new(int _size) {
   POBuffer buf = malloc(sizeof(*buf));
   if (buf != NULL) {
     buf->len = 0;
-    buf->cap = size + 1;
-    buf->str = malloc(buf->cap);
+    buf->cap = _size + 1;
+    buf->str = calloc(buf->cap, 1);
     buf->str[0] = '\0';
   }
   return buf;
@@ -375,3 +388,39 @@ POVariable *po_var_lookup(char *_name) {
     return po_var_register(_name);
   }
 }
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_po_buf_new() {
+
+  {
+    POBuffer buf = po_buf_new(0);
+    char *expected = calloc(1, 1);
+    assert(buf->len == 0);
+    assert(buf->cap == 1);
+    assert(memcmp(buf->str, expected, 1) == 0);
+  }
+
+  {
+    POBuffer buf = po_buf_new(42);
+    char *expected = calloc(42, 1);
+    assert(buf->len == 0);
+    assert(buf->cap == 43);
+    assert(memcmp(buf->str, expected, 42) == 0);
+  }
+}
+
+int suite_peephole() {
+
+  // po_buf_new
+  test_po_buf_new();
+}
+
+#endif

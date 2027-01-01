@@ -104,6 +104,8 @@ void shell_injection(Environment *_environment); // untested
 /* PEEPHOLE OPTIMIZER
 /*------------------------------------------------------------------------*/
 
+POBuffer po_buf_new(int _size);
+
 /*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
 /*------------------------------------------------------------------------*/
@@ -120,7 +122,6 @@ int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
 POBuffer po_buf_del(POBuffer buf);
-POBuffer po_buf_new(int size);
 POBuffer po_buf_cat(POBuffer buf, char *string);
 POBuffer po_buf_cpy(POBuffer buf, char *string);
 POBuffer po_buf_add(POBuffer buf, char c);
