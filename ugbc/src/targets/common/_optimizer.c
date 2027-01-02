@@ -429,7 +429,23 @@ POBuffer po_buf_tmp(void *_key1, unsigned int _key2) {
   return tmp->buf;
 }
 
-void po_buf_destroy(void *key1) {
+/**
+ * @brief Destroy a temporary peephole buffer
+ *
+ * This function is a cleanup/release routine that complements `po_buf_tmp`;
+ * it removes the peephole optimizer's temporary buffer(s) associated with a
+ * previously created key, `_key1`, from the associative registry and
+ * deallocates the memory. No value returned; the side effect is the freeing of
+ * memory and the removal of the entry/entries from the associative mechanism.
+ * It locates the entries associated with `_key1` within the temporary buffer
+ * table/registry. It releases the memory associated with the `POBuffer`
+ * (similar to `po_buf_del`) to prevent memory leaks. It deletes the reference
+ * from the associative structure so that subsequent calls to `po_buf_tmp` do
+ * not return a pointer that has already been freed.
+ *
+ * @param _key1 The primary key previously used in `po_buf_tmp`.
+ */
+void po_buf_tmp_destroy(void *key1) {
   struct po_tmp_buf_pool *tmp = &po_tmp_buf_pool[0];
   for (; tmp != &po_tmp_buf_pool[PO_TMP_BUF_POOL]; ++tmp) {
     if (tmp->key1 == key1)
@@ -698,6 +714,42 @@ int test_po_buf_tmp() {
 
   {
     POBuffer buf1 = po_buf_tmp("TEST", 42);
+    po_buf_tmp_destroy(buf1);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST", 21);
+    POBuffer buf2 = po_buf_tmp("TEST", 21);
+    po_buf_tmp_destroy(buf1);
+    po_buf_tmp_destroy(buf2);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST", 52);
+    POBuffer buf2 = po_buf_tmp("TEST", 62);
+    po_buf_tmp_destroy(buf1);
+    po_buf_tmp_destroy(buf2);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST2", 72);
+    POBuffer buf2 = po_buf_tmp("TEST", 82);
+    po_buf_tmp_destroy(buf1);
+    po_buf_tmp_destroy(buf2);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST2", 92);
+    POBuffer buf2 = po_buf_tmp("TEST", 92);
+    po_buf_tmp_destroy(buf1);
+    po_buf_tmp_destroy(buf2);
+  }
+}
+
+int test_po_buf_tmp_destroy() {
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST", 42);
     assert(buf1 != NULL);
   }
 
@@ -763,6 +815,9 @@ int suite_peephole() {
 
   // po_buf_tmp
   test_po_buf_tmp();
+
+  // po_buf_tmp_destroy
+  test_po_buf_tmp_destroy();
 }
 
 #endif

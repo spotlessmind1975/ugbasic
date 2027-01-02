@@ -113,6 +113,7 @@ POBuffer po_buf_fgets(POBuffer _buf, FILE *_f);
 POBuffer po_buf_new(int _size);
 POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...);
 POBuffer po_buf_tmp(void *_key1, unsigned int _key2);
+void po_buf_tmp_destroy(void *_key1);
 POBuffer po_buf_vprintf(POBuffer _buf, const char *_fmt, va_list _ap);
 int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2);
 int po_buf_trim(POBuffer _buf);
@@ -132,7 +133,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-void po_buf_destroy(void *key1);
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...);
 int po_buf_is_hex(POBuffer _s);
 
@@ -142,7 +142,7 @@ POVariable *po_var_find(char *_name);
 POVariable *po_var_lookup(char *_name);
 
 #define PO_BUF_TMP po_buf_tmp(__FILE__, __LINE__)
-#define PO_BUF_DESTROY po_buf_destroy(__FILE__)
+#define PO_BUF_DESTROY po_buf_tmp_destroy(__FILE__)
 
 ImageDescriptor *image_descriptor_create(Environment *_environment,
                                          char *_filename, int _flags);
