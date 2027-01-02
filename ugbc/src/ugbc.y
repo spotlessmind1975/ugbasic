@@ -11450,6 +11450,8 @@ int main( int _argc, char *_argv[] ) {
     
     suite_image_descriptor();
 
+    suite_atlas_descriptor();
+
     suite_peephole();
     
     printf( "Test suites executed successfully.\n\n");
