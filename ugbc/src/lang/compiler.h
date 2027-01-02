@@ -111,6 +111,13 @@ ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
 ImageDescriptor *image_descriptor_roll_y_down(Environment *_environment,
                                               ImageDescriptor *_source);
 
+AtlasDescriptor *atlas_descriptor_create(Environment *_environment,
+                                         char *_filename, int _flags,
+                                         int _image_origin_x,
+                                         int _image_origin_y, int _frame_width,
+                                         int _frame_height, int _frame_offset_x,
+                                         int _frame_offset_y);
+
 /*------------------------------------------------------------------------*/
 /* 10 LINERS
 /*------------------------------------------------------------------------*/
@@ -156,13 +163,6 @@ char *csv_read_file(Environment *_Environment, char *_filename,
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-AtlasDescriptor *atlas_descriptor_create(Environment *_environment,
-                                         char *_filename, int _flags,
-                                         int _image_origin_x,
-                                         int _image_origin_y, int _frame_width,
-                                         int _frame_height, int _frame_offset_x,
-                                         int _frame_offset_y);
 
 int file_get_size(Environment *_environment, char *_filename);
 char *get_default_temporary_path();
