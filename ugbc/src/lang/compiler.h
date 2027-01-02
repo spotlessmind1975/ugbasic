@@ -111,6 +111,7 @@ POBuffer po_buf_cpy(POBuffer _buf, char *_string);
 POBuffer po_buf_del(POBuffer _buf);
 POBuffer po_buf_new(int _size);
 POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...);
+POBuffer po_buf_vprintf(POBuffer _buf, const char *_fmt, va_list _ap);
 int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2);
 int po_buf_trim(POBuffer _buf);
 
@@ -128,8 +129,6 @@ char *csv_read_file(Environment *_Environment, char *_filename,
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap);
 
 POBuffer po_buf_fgets(POBuffer buf, FILE *f);
 POBuffer po_buf_tmp(void *key1, unsigned int key2);

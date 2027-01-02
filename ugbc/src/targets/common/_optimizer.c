@@ -289,7 +289,7 @@ int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2) {
  *      be pre-initialized.
  * @param _fmt A `printf`-style format string (containing specifiers such as
  *      `%s`, `%d`, `%x`, etc.).
- * @param ... Arguments corresponding to the placeholders present in `fmt`.
+ * @param ... Arguments corresponding to the placeholders present in `_fmt`.
  * @return POBuffer The updated buffer
  */
 #ifdef __GNUC__
@@ -304,18 +304,31 @@ POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...) {
   return _buf;
 }
 
-/* vprintf like function */
-POBuffer po_buf_vprintf(POBuffer buf, const char *fmt, va_list ap) {
-  if (buf != NULL) {
+/**
+ * @brief Print a formatted string on peephole buffer
+ *
+ * The function formats a string according to `printf` syntax (using variadic
+ * arguments `...` and a format string `_fmt`) and writes it into the peephole
+ * buffer `_buf`, automatically expanding the memory allocated within the
+ * structure whenever necessary.
+ * @param _buf The destination buffer used by the peephole optimizer; must
+ *      be pre-initialized.
+ * @param _fmt A `printf`-style format string (containing specifiers such as
+ *      `%s`, `%d`, `%x`, etc.).
+ * @param _ap Arguments corresponding to the placeholders present in `_fmt`.
+ * @return POBuffer The updated buffer
+ */
+POBuffer po_buf_vprintf(POBuffer _buf, const char *_fmt, va_list _ap) {
+  if (_buf != NULL) {
     int len = 0, avl;
     do {
-      _buf_cap(buf, buf->len + len);
-      avl = buf->cap - buf->len;
-      len = vsnprintf(&buf->str[buf->len], avl, fmt, ap);
+      _buf_cap(_buf, _buf->len + len);
+      avl = _buf->cap - _buf->len;
+      len = vsnprintf(&_buf->str[_buf->len], avl, _fmt, _ap);
     } while (len >= avl);
-    buf->len += len;
+    _buf->len += len;
   }
-  return buf;
+  return _buf;
 }
 
 /* fgets-like */
@@ -622,6 +635,8 @@ int test_po_buf_printf() {
   }
 }
 
+int test_po_buf_vprintf() {}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -650,6 +665,9 @@ int suite_peephole() {
 
   // po_buf_printf
   test_po_buf_printf();
+
+  // po_buf_vprintf
+  test_po_buf_vprintf();
 }
 
 #endif
