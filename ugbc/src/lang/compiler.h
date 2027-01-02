@@ -140,9 +140,6 @@ POVariable *po_var_register(char *_name);
 POVariable *po_var_find(char *_name);
 POVariable *po_var_lookup(char *_name);
 
-#define PO_BUF_TMP po_buf_tmp(__FILE__, __LINE__)
-#define PO_BUF_DESTROY po_buf_tmp_destroy(__FILE__)
-
 ImageDescriptor *image_descriptor_create(Environment *_environment,
                                          char *_filename, int _flags);
 ImageDescriptor *image_descriptor_flip_x(Environment *_environment,

@@ -2133,4 +2133,15 @@
   Variable *result = variable_temporary(_environment, t, "(stub)");            \
   return result;
 
+/**
+ * @brief Initialize a temporary peephole buffer (linked to current source
+ * position)
+ */
+#define PO_BUF_TMP po_buf_tmp(__FILE__, __LINE__)
+
+/**
+ * @brief Destroy peephole buffer (linked to current source position)
+ */
+#define PO_BUF_DESTROY po_buf_tmp_destroy(__FILE__)
+
 #endif
