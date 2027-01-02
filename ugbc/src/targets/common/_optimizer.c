@@ -53,6 +53,8 @@ static struct po_tmp_buf_pool {
   int key2;
 } po_tmp_buf_pool[PO_TMP_BUF_POOL];
 
+static POVariable *variables;
+
 /****************************************************************************
  * CODE SECTION
  ****************************************************************************/
@@ -551,8 +553,9 @@ int po_buf_is_hex(POBuffer _buf) {
   return 1;
 }
 
-POVariable *variables;
-
+/**
+ * @brief Initialize peephole variable statistics
+ */
 void po_var_init() { variables = NULL; }
 
 POVariable *po_var_register(char *_name) {
@@ -819,6 +822,15 @@ int test_po_buf_is_hex() {
   }
 }
 
+int test_po_var_init() {
+
+  {
+    variables = calloc(1, 1);
+    po_var_init();
+    assert(variables == NULL);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -865,6 +877,9 @@ int suite_peephole() {
 
   // po_buf_is_hex
   test_po_buf_is_hex();
+
+  // po_var_init
+  test_po_var_init();
 }
 
 #endif
