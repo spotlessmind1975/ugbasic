@@ -42,6 +42,18 @@
 #include <stdarg.h>
 
 /****************************************************************************
+ * DATA E STRUCTURES SECTION
+ ****************************************************************************/
+
+#define PO_TMP_BUF_POOL 128
+
+static struct po_tmp_buf_pool {
+  POBuffer buf;
+  void *key1;
+  int key2;
+} po_tmp_buf_pool[PO_TMP_BUF_POOL];
+
+/****************************************************************************
  * CODE SECTION
  ****************************************************************************/
 
@@ -362,13 +374,6 @@ POBuffer po_buf_fgets(POBuffer _buf, FILE *_f) {
   return _buf;
 }
 
-#define TMP_BUF_POOL 128
-static struct tmp_buf_pool {
-  POBuffer buf;
-  void *key1;
-  int key2;
-} tmp_buf_pool[TMP_BUF_POOL];
-
 /* an integer hash
    https://gist.github.com/badboy/6267743
 */
@@ -379,20 +384,20 @@ static unsigned int tmp_buf_hash(unsigned int key) {
 
 /* a static one-time buffer */
 POBuffer po_buf_tmp(void *key1, unsigned int key2) {
-  int hash = tmp_buf_hash(((intptr_t)key1) * 31 + key2) % TMP_BUF_POOL;
-  struct tmp_buf_pool *tmp = &tmp_buf_pool[hash];
+  int hash = tmp_buf_hash(((intptr_t)key1) * 31 + key2) % PO_TMP_BUF_POOL;
+  struct po_tmp_buf_pool *tmp = &po_tmp_buf_pool[hash];
   int count = 0;
 
   while (tmp->buf != NULL && (tmp->key1 != key1 || tmp->key2 != key2)) {
     ++count;
-    if (++tmp == &tmp_buf_pool[TMP_BUF_POOL]) {
-      tmp = tmp_buf_pool;
+    if (++tmp == &po_tmp_buf_pool[PO_TMP_BUF_POOL]) {
+      tmp = po_tmp_buf_pool;
     }
   }
 
   if (tmp->buf == NULL) {
-    if (count == TMP_BUF_POOL) {
-      fprintf(stderr, "TMP_BUF_POOL to short\n");
+    if (count == PO_TMP_BUF_POOL) {
+      fprintf(stderr, "PO_TMP_BUF_POOL to short\n");
       exit(-1);
     }
     tmp->buf = po_buf_new(0);
@@ -404,8 +409,8 @@ POBuffer po_buf_tmp(void *key1, unsigned int key2) {
 }
 
 void po_buf_destroy(void *key1) {
-  struct tmp_buf_pool *tmp = &tmp_buf_pool[0];
-  for (; tmp != &tmp_buf_pool[TMP_BUF_POOL]; ++tmp) {
+  struct po_tmp_buf_pool *tmp = &po_tmp_buf_pool[0];
+  for (; tmp != &po_tmp_buf_pool[PO_TMP_BUF_POOL]; ++tmp) {
     if (tmp->key1 == key1)
       tmp->buf = po_buf_del(tmp->buf);
   }
