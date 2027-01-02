@@ -331,19 +331,35 @@ POBuffer po_buf_vprintf(POBuffer _buf, const char *_fmt, va_list _ap) {
   return _buf;
 }
 
-/* fgets-like */
-POBuffer po_buf_fgets(POBuffer buf, FILE *f) {
+/**
+ * @brief Read a line from file into a peephole buffer
+ *
+ * This function reads a line from the stream `_f`—following semantics similar
+ * to `fgets`—and loads it into the peephole buffer `_buf`. It automatically
+ * expands the memory allocated within the structure if the line exceeds the
+ * current capacity. Unlike standard `fgets` (which stops at a fixed limit `n -
+ * 1` imposed by the caller), this function reads until a `\n` or `EOF` is
+ * encountered, incrementally reallocating `_buf` if the line exceeds its
+ * current
+ *
+ * @param _buf The destination buffer used by the peephole optimizer; must be
+ *        pre-initialized.
+ * @param _f A pointer to the input file/stream from which the line is to be
+ * read.
+ * @return POBuffer The updated buffer.
+ */
+POBuffer po_buf_fgets(POBuffer _buf, FILE *_f) {
   int c;
 
-  po_buf_cpy(buf, "");
+  po_buf_cpy(_buf, "");
 
-  while ((c = fgetc(f)) != EOF) {
-    po_buf_add(buf, (char)c);
+  while ((c = fgetc(_f)) != EOF) {
+    po_buf_add(_buf, (char)c);
     if (c == '\n')
       break;
   }
 
-  return buf;
+  return _buf;
 }
 
 #define TMP_BUF_POOL 128
@@ -637,6 +653,21 @@ int test_po_buf_printf() {
 
 int test_po_buf_vprintf() {}
 
+int test_po_buf_fgets() {
+
+  {
+    char *testFileName = test_write_file("asm", "LDA #42");
+    FILE *handle = fopen(testFileName, "rb");
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_new(0);
+    POBuffer buf3 = po_buf_cpy(buf2, "LDA #42");
+    po_buf_fgets(buf1, handle);
+    fclose(handle);
+    assert(po_buf_cmp(buf1, buf3) == 0);
+    remove(testFileName);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -668,6 +699,9 @@ int suite_peephole() {
 
   // po_buf_vprintf
   test_po_buf_vprintf();
+
+  // po_buf_fgets
+  test_po_buf_fgets();
 }
 
 #endif
