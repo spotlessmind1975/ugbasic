@@ -292,6 +292,30 @@ ImageDescriptor *image_descriptor_flip_y(Environment *_environment,
   return copy;
 }
 
+/**
+ * @brief Horizontal left circular rotation of a image descriptor
+ *
+ * This function performs a horizontal circular rotation to the left
+ * (a 1-pixel shift to the left with wrap-around) on the image described
+ * by `_source_image`: pixels that exit the left edge reappear on the right
+ * edge of each row. It returns a new `ImageDescriptor` containing the
+ * rotated bitmap, leaving the source descriptor unchanged. It verifies that
+ * `_source_image` (as well as its associated bitmap) are valid; if not,
+ * it handles the error without dereferencing any null pointers. It creates
+ * a new instance of `ImageDescriptor` with the same dimensions and basic
+ * metadata as `_source_image`. For each row `y`, shifts the pixels one
+ * position to the left; the leftmost pixel (`0`) is moved to position `width -
+ * 1` (the right edge). The vertical order of the rows (Y-axis) remains
+ * unchanged. It returns the new `ImageDescriptor *`, while preserving the
+ * original
+ * `_source_image` for potential further transformations or comparisons.
+ *
+ * @return ImageDescriptor* A new descriptor containing the bitmap rotated
+ *          to the left, along with its associated metadata.
+ * @param _environment The compilation/target context
+ * @param _source_image The source descriptor to be rotated horizontally
+ *          (treated as read-only).
+ */
 ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
                                               ImageDescriptor *_source_image) {
 
@@ -394,23 +418,28 @@ ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
 }
 
 /**
- * This function performs a vertical reflection (mirroring along the horizontal
- * axis, swapping top and bottom on each column) of the image represented by
- * `_source_image`. It allocates and returns a new `ImageDescriptor` containing
- * the result, without modifying the original. It verifies `_source_image`
- * (along with its underlying bitmap) are valid; if not, it handles the error
- * safely. It creates a new `ImageDescriptor` instance with the same dimensions
- * and basic metadata as `_source_image`.  It reverses the order of pixels/units
- * along the Y-axis for each column, while preserving the order of the rows
- * (X-axis) and the integrity of any associated tables or palettes. It returns a
- * new `ImageDescriptor *`, leaving `_source_image` intact to allow for reuse or
- * comparison with the original.
+ * @brief Horizontal right circular rotation of a image descriptor
  *
- * @param _environment The compilation/target context.
- * @param _source_image The source descriptor to be mirrored horizontally
- *      (treated as read-only).
- * @return ImageDescriptor* A new descriptor containing the horizontally
- *      reflected bitmap and associated metadata.
+ * This function performs a horizontal circular rotation to the right
+ * (a 1-pixel shift to the right with wrap-around) on the image described
+ * by `_source_image`: pixels that exit the right edge reappear on the left
+ * edge of each row. It returns a new `ImageDescriptor` containing the
+ * rotated bitmap, leaving the source descriptor unchanged. It verifies that
+ * `_source_image` (as well as its associated bitmap) are valid; if not,
+ * it handles the error without dereferencing any null pointers. It creates
+ * a new instance of `ImageDescriptor` with the same dimensions and basic
+ * metadata as `_source_image`. For each row `y`, shifts the pixels one
+ * position to the right; the rightmost pixel (`width - 1`) is moved to position
+ * `0` (the left edge). The vertical order of the rows (Y-axis) remains
+ * unchanged. It returns the new `ImageDescriptor *`, while preserving the
+ * original `_source_image` for potential further transformations or
+ * comparisons.
+ *
+ * @return ImageDescriptor* A new descriptor containing the bitmap rotated
+ *          to the right, along with its associated metadata.
+ * @param _environment The compilation/target context
+ * @param _source_image The source descriptor to be rotated horizontally
+ *          (treated as read-only).
  */
 ImageDescriptor *image_descriptor_roll_x_right(Environment *_environment,
                                                ImageDescriptor *_source_image) {
