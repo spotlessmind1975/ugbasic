@@ -453,16 +453,28 @@ void po_buf_tmp_destroy(void *key1) {
   }
 }
 
-/* Matches a string:
-    - ' ' maches anthing <= ' ' (eg 'r', \n', '\t' or ' ' )
-    - '*' matches up to the next one in the pattern.
-   Matched content is copied into buffers passed as varargs. If
-   a passed variable is NULL the matched content corresponding
-   to it is not copied.
-
-   Returns the last matched '*' or the buffer if pattern is fully
-   matched, or NULL otherwise meaning "no match".
-*/
+/**
+ * @brief Matches a string inside a peephole buffer with a given pattern
+ *
+ * This function performs a match between the peephole buffer `_buf` and
+ * a string `_pattern`, extracting any substrings or captures identified
+ * by the pattern and assigning them to the variables passed via the
+ * variadic argument list (`...`). It returns a `POBuffer` if all matched
+ * and an null buffer if no match occurs:
+ *  - ' ' maches anything <= ' ' (eg 'r', \n', '\t' or ' ' )
+ *  - '*' matches up to the next one in the pattern.
+ * Matched content is copied into buffers passed as varargs. If
+ * a passed variable is NULL the matched content corresponding
+ * to it is not copied. It returns the last matched '*' or the buffer if
+ * pattern is fully matched, or NULL otherwise meaning "no match".
+ *
+ * @param _buf The input peephole buffer to be checked against the pattern.
+ * @param _pattern The expression or template used for matching (e.g.,
+ *    containing wildcards, tokens, or capture placeholders for *peephole*
+ *    rules).
+ * @param ... Output pointers/variables
+ * @return POBuffer The buffer resulting from the matching operation.
+ */
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...) {
   POBuffer ret = _buf;
   const char *s = _buf->str, *p = _pattern;
@@ -778,6 +790,18 @@ int test_po_buf_tmp_destroy() {
   }
 }
 
+int test_po_buf_match() {
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf1, "PROVA DI TESTO");
+    POBuffer buf3 = po_buf_new(0);
+    assert(po_buf_match(buf1, "PROVETTA") == NULL);
+    assert(po_buf_match(buf1, "PROVA DI TESTO") != NULL);
+    assert(po_buf_match(buf1, "PROVA * TESTO", buf3) != NULL);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -818,6 +842,9 @@ int suite_peephole() {
 
   // po_buf_tmp_destroy
   test_po_buf_tmp_destroy();
+
+  // po_buf_match
+  test_po_buf_match();
 }
 
 #endif
