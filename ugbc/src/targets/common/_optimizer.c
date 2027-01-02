@@ -558,6 +558,19 @@ int po_buf_is_hex(POBuffer _buf) {
  */
 void po_var_init() { variables = NULL; }
 
+/**
+ * @brief Register a peephole variable
+ *
+ * This function registers a variable within the peephole optimizer
+ * for the purpose of tracking its usage (reads, writes, liveness,
+ * dependencies) and evaluating potential optimizations, such as dead
+ * code elimination, constant/copy propagation, or instruction reordering.
+
+ * @return POVariable* Pointer to the descriptor of the registered
+ *  variable.
+ * @param _name The symbolic name or identifier of the variable, register,
+ *    or label to be tracked.
+ */
 POVariable *po_var_register(char *_name) {
   POVariable *variable = malloc(sizeof(POVariable));
   memset(variable, 0, sizeof(POVariable));
@@ -831,6 +844,17 @@ int test_po_var_init() {
   }
 }
 
+int test_po_var_register() {
+  {
+    assert(variables == NULL);
+    POVariable *variable = po_var_register("PROVA");
+    assert(variables != NULL);
+    assert(variables->next == NULL);
+    assert(strcmp(variable->name, "PROVA") == 0);
+    assert(variables == variable);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -880,6 +904,9 @@ int suite_peephole() {
 
   // po_var_init
   test_po_var_init();
+
+  // po_var_register
+  test_po_var_register();
 }
 
 #endif

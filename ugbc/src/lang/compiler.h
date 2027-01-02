@@ -121,6 +121,7 @@ int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2);
 int po_buf_trim(POBuffer _buf);
 
 void po_var_init();
+POVariable *po_var_register(char *_name);
 
 /*------------------------------------------------------------------------*/
 /* EXTERNAL FUNCTIONALITIES
@@ -137,7 +138,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-POVariable *po_var_register(char *_name);
 POVariable *po_var_find(char *_name);
 POVariable *po_var_lookup(char *_name);
 
