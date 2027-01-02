@@ -1,0 +1,547 @@
+/*****************************************************************************
+ * ugBASIC - an isomorphic BASIC language compiler for retrocomputers        *
+ *****************************************************************************
+ * Copyright 2021-2026 Marco Spedaletti (asimov@mclink.it)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *----------------------------------------------------------------------------
+ * Concesso in licenza secondo i termini della Licenza Apache, versione 2.0
+ * (la "Licenza"); è proibito usare questo file se non in conformità alla
+ * Licenza. Una copia della Licenza è disponibile all'indirizzo:
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Se non richiesto dalla legislazione vigente o concordato per iscritto,
+ * il software distribuito nei termini della Licenza è distribuito
+ * "COSÌ COM'È", SENZA GARANZIE O CONDIZIONI DI ALCUN TIPO, esplicite o
+ * implicite. Consultare la Licenza per il testo specifico che regola le
+ * autorizzazioni e le limitazioni previste dalla medesima.
+ ****************************************************************************/
+
+/****************************************************************************
+ * INCLUDE SECTION
+ ****************************************************************************/
+
+#include "../../libs/stb_image.h"
+#include "../../ugbc.h"
+
+/****************************************************************************
+ * CODE SECTION
+ ****************************************************************************/
+
+/**
+ * @brief Create an image descriptor from an image
+ *
+ * This function reads an image from the file `_filename` in one of the
+ * supported formats, decodes it into a bitmap, and constructs an
+ * `ImageDescriptor` ready for use by the compiler's native converters. The
+ * `_flags` parameter allows for modifications to the decoding process prior to
+ * the creation of the descriptor (for example, by applying horizontal and/or
+ * vertical flipping). It validates
+ * `_filename`, opens the file, and identifies the supported format (via
+ * header/magic bytes or file extension). The, it converts the
+ * compressed/encoded data into a uniform internal bitmap representation
+ * (dimensions, color depth/channels, and palette, if applicable). It performs
+ * the requested transformations before populating the descriptor (e.g.,
+ * horizontal and/or vertical flipping of pixels/rows), ensuring that native
+ * converters receive the data with the correct orientation. Finally, it
+ * allocates and initializes the structure—containing the bitmap, dimensions,
+ * color/transparency information, and references relevant to the target—and
+ * returns a pointer to it.
+ *
+ * @param _environment The compilation/target context.
+ * @param _filename The file path of the image to be opened and decoded.
+ * @param _flags A bitmask for pre-processing/decoding options (e.g.,
+ * horizontal/vertical flipping, potential quantization, or alignment).
+ * @return ImageDescriptor* A pointer to the allocated descriptor, containing
+ * the decoded bitmap and the metadata required by the native converters.
+ */
+ImageDescriptor *image_descriptor_create(Environment *_environment,
+                                         char *_filename, int _flags) {
+
+  ImageDescriptor *result = malloc(sizeof(ImageDescriptor));
+  memset(result, 0, sizeof(ImageDescriptor));
+
+  // We must load the target dependent version of the images.
+  char *lookedFilename = resource_load_asserts(_environment, _filename);
+
+  // If present, we can calculate the effective size.
+  result->fileSize = file_get_size(_environment, lookedFilename);
+
+  // Now we can decode the image using the external library.
+  result->data = stbi_load(lookedFilename, &result->width, &result->height,
+                           &result->depth, 0);
+  result->size = result->width * result->height * result->depth;
+  result->colors = malloc_palette(MAX_PALETTE);
+  result->colorsCount = MAX_PALETTE;
+  result->colorsCount = rgbi_extract_palette(
+      _environment, result->data, result->width, result->height, result->depth,
+      result->colors, result->colorsCount, 1);
+
+  // If we are unable to decode the image, we stop the compilation.
+  if (!result->data) {
+    CRITICAL_IMAGE_LOAD_UNKNOWN_FORMAT(_filename);
+  }
+
+  // If the image has to be post processed, we do it:
+  //  - X FLIP
+  if (_flags & FLAG_FLIP_X) {
+    result = image_descriptor_flip_x(_environment, result);
+  }
+  //  - Y FLIP
+  if (_flags & FLAG_FLIP_Y) {
+    result = image_descriptor_flip_y(_environment, result);
+  }
+
+  // ADI INFO
+  adiline4("LI:%s:%s:%x:%x", _filename, lookedFilename, result->fileSize,
+           result->size);
+
+  return result;
+}
+
+ImageDescriptor *image_descriptor_flip_x(Environment *_environment,
+                                         ImageDescriptor *_source_image) {
+
+  ImageDescriptor *copy = malloc(sizeof(ImageDescriptor));
+  memcpy(copy, _source_image, sizeof(ImageDescriptor));
+
+  copy->next = NULL;
+
+  copy->data = malloc(copy->size);
+  memset(copy->data, 0, copy->size);
+
+  copy->colors = malloc(sizeof(RGBi) * copy->colorsCount);
+  memcpy(copy->colors, _source_image->colors, sizeof(RGBi) * copy->colorsCount);
+
+  char *source = copy->data;
+
+  int x, y;
+
+  for (y = 0; y < copy->height; ++y) {
+    for (x = 0; x < (copy->width >> 1); ++x) {
+      char *pixel1r =
+          source + (y * copy->width * copy->depth) + (x * copy->depth);
+      char *pixel1g =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 1;
+      char *pixel1b =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 2;
+      char *pixel1a;
+      if (copy->depth > 3) {
+        pixel1a =
+            source + (y * copy->width * copy->depth) + (x * copy->depth) + 3;
+      }
+      char *pixel2r = source + (y * copy->width * copy->depth) +
+                      ((copy->width - x - 1) * copy->depth);
+      char *pixel2g = source + (y * copy->width * copy->depth) +
+                      ((copy->width - x - 1) * copy->depth) + 1;
+      char *pixel2b = source + (y * copy->width * copy->depth) +
+                      ((copy->width - x - 1) * copy->depth) + 2;
+      char *pixel2a;
+      if (copy->depth > 3) {
+        pixel2a = source + (y * copy->width * copy->depth) +
+                  ((copy->width - x - 1) * copy->depth) + 3;
+      }
+
+      char t;
+
+      t = *pixel1r;
+      *pixel1r = *pixel2r;
+      *pixel2r = t;
+
+      t = *pixel1g;
+      *pixel1g = *pixel2g;
+      *pixel2g = t;
+
+      t = *pixel1b;
+      *pixel1b = *pixel2b;
+      *pixel2b = t;
+
+      if (copy->depth > 3) {
+        t = *pixel1a;
+        *pixel1a = *pixel2a;
+        *pixel2a = t;
+      }
+    }
+  }
+
+  return copy;
+}
+
+ImageDescriptor *image_descriptor_flip_y(Environment *_environment,
+                                         ImageDescriptor *_source_image) {
+
+  ImageDescriptor *copy = malloc(sizeof(ImageDescriptor));
+  memcpy(copy, _source_image, sizeof(ImageDescriptor));
+
+  copy->next = NULL;
+
+  copy->data = malloc(copy->size);
+  memset(copy->data, 0, copy->size);
+
+  copy->colors = malloc(sizeof(RGBi) * copy->colorsCount);
+  memcpy(copy->colors, _source_image->colors, sizeof(RGBi) * copy->colorsCount);
+
+  char *source = copy->data;
+
+  int x, y;
+
+  for (x = 0; x < copy->width; ++x) {
+    for (y = 0; y < (copy->height >> 1); ++y) {
+      char *pixel1r =
+          source + (y * copy->width * copy->depth) + (x * copy->depth);
+      char *pixel1g =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 1;
+      char *pixel1b =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 2;
+      char *pixel1a;
+      if (copy->depth > 3) {
+        pixel1b =
+            source + (y * copy->width * copy->depth) + (x * copy->depth) + 3;
+      }
+      char *pixel2r = source +
+                      ((copy->height - y - 1) * copy->width * copy->depth) +
+                      (x * copy->depth);
+      char *pixel2g = source +
+                      ((copy->height - y - 1) * copy->width * copy->depth) +
+                      (x * copy->depth) + 1;
+      char *pixel2b = source +
+                      ((copy->height - y - 1) * copy->width * copy->depth) +
+                      (x * copy->depth) + 2;
+      char *pixel2a;
+      if (copy->depth > 3) {
+        pixel2b = source +
+                  ((copy->height - y - 1) * copy->width * copy->depth) +
+                  (x * copy->depth) + 3;
+      }
+
+      char t;
+
+      t = *pixel1r;
+      *pixel1r = *pixel2r;
+      *pixel2r = t;
+
+      t = *pixel1g;
+      *pixel1g = *pixel2g;
+      *pixel2g = t;
+
+      t = *pixel1b;
+      *pixel1b = *pixel2b;
+      *pixel2b = t;
+
+      if (copy->depth > 3) {
+        t = *pixel1a;
+        *pixel1a = *pixel2a;
+        *pixel2a = t;
+      }
+    }
+  }
+
+  return copy;
+}
+
+ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
+                                              ImageDescriptor *_source_image) {
+
+  ImageDescriptor *copy = malloc(sizeof(ImageDescriptor));
+  memcpy(copy, _source_image, sizeof(ImageDescriptor));
+
+  copy->next = NULL;
+
+  copy->data = malloc(copy->size);
+  memcpy(copy->data, _source_image->data, copy->size);
+
+  copy->colors = malloc(sizeof(RGBi) * copy->colorsCount);
+  memcpy(copy->colors, _source_image->colors, sizeof(RGBi) * copy->colorsCount);
+
+  char *source = copy->data;
+
+  int x, y;
+
+  for (y = 0; y < copy->height; ++y) {
+
+    unsigned char *pixel2r = source + (y * copy->width * copy->depth);
+    unsigned char *pixel2g = source + (y * copy->width * copy->depth) + 1;
+    unsigned char *pixel2b = source + (y * copy->width * copy->depth) + 2;
+    char *pixel2a;
+    if (copy->depth > 3) {
+      pixel2a =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 3;
+    }
+
+    unsigned char r, g, b, a;
+
+    r = *pixel2r;
+    g = *pixel2g;
+    b = *pixel2b;
+    if (copy->depth > 3) {
+      a = *pixel2a;
+    } else {
+      a = 255;
+    }
+
+    for (x = 0; x < copy->width - 2; ++x) {
+      unsigned char *pixel1r =
+          source + (y * copy->width * copy->depth) + ((x + 1) * copy->depth);
+      unsigned char *pixel1g = source + (y * copy->width * copy->depth) +
+                               ((x + 1) * copy->depth) + 1;
+      unsigned char *pixel1b = source + (y * copy->width * copy->depth) +
+                               ((x + 1) * copy->depth) + 2;
+      unsigned char *pixel1a = NULL;
+      if (copy->depth > 3) {
+        pixel1a = source + (y * copy->width * copy->depth) +
+                  ((x + 1) * copy->depth) + 3;
+      }
+
+      unsigned char *pixel2r =
+          source + (y * copy->width * copy->depth) + ((x)*copy->depth);
+      unsigned char *pixel2g =
+          source + (y * copy->width * copy->depth) + ((x)*copy->depth) + 1;
+      unsigned char *pixel2b =
+          source + (y * copy->width * copy->depth) + ((x)*copy->depth) + 2;
+      unsigned char *pixel2a = NULL;
+      if (copy->depth > 3) {
+        pixel2a =
+            source + (y * copy->width * copy->depth) + ((x)*copy->depth) + 3;
+      }
+
+      // printf( "%d,%d : %2.2x%2.2x%2.2x -> %2.2x%2.2x%2.2x\n", y, x, (unsigned
+      // char) *pixel2r, (unsigned char) *pixel2g, (unsigned char) *pixel2b,
+      // (unsigned char) *pixel1r, (unsigned char) *pixel1g, (unsigned char)
+      // *pixel1b );
+
+      *pixel2r = (unsigned char)*pixel1r;
+      *pixel2g = (unsigned char)*pixel1g;
+      *pixel2b = (unsigned char)*pixel1b;
+      if (copy->depth > 3) {
+        *pixel2a = (unsigned char)*pixel1a;
+      }
+    }
+
+    unsigned char *pixel1r = source + (y * copy->width * copy->depth) +
+                             ((copy->width - 1) * copy->depth);
+    unsigned char *pixel1g = source + (y * copy->width * copy->depth) +
+                             ((copy->width - 1) * copy->depth) + 1;
+    unsigned char *pixel1b = source + (y * copy->width * copy->depth) +
+                             ((copy->width - 1) * copy->depth) + 2;
+    unsigned char *pixel1a = NULL;
+    if (copy->depth > 3) {
+      unsigned char *pixel1a = source + (y * copy->width * copy->depth) +
+                               ((copy->width - 1) * copy->depth) + 3;
+    }
+
+    *pixel1r = r;
+    *pixel1g = g;
+    *pixel1b = b;
+    if (copy->depth > 3) {
+      *pixel1a = a;
+    }
+  }
+
+  return copy;
+}
+
+ImageDescriptor *image_descriptor_roll_x_right(Environment *_environment,
+                                               ImageDescriptor *_source_image) {
+
+  ImageDescriptor *copy = malloc(sizeof(ImageDescriptor));
+  memcpy(copy, _source_image, sizeof(ImageDescriptor));
+
+  copy->next = NULL;
+
+  copy->data = malloc(copy->size);
+  memcpy(copy->data, _source_image->data, copy->size);
+
+  copy->colors = malloc(sizeof(RGBi) * copy->colorsCount);
+  memcpy(copy->colors, _source_image->colors, sizeof(RGBi) * copy->colorsCount);
+
+  char *source = copy->data;
+
+  int x, y;
+
+  for (y = 0; y < copy->height; ++y) {
+
+    unsigned char *pixel2r = source + (y * copy->width * copy->depth) +
+                             ((copy->width - 1) * copy->depth);
+    unsigned char *pixel2g = source + (y * copy->width * copy->depth) +
+                             ((copy->width - 1) * copy->depth) + 1;
+    unsigned char *pixel2b = source + (y * copy->width * copy->depth) +
+                             ((copy->width - 1) * copy->depth) + 2;
+    unsigned char *pixel2a = NULL;
+    if (copy->depth > 3) {
+      pixel2a = source + (y * copy->width * copy->depth) +
+                ((copy->width - 1) * copy->depth) + 3;
+    }
+
+    unsigned char r, g, b, a;
+
+    r = *pixel2r;
+    g = *pixel2g;
+    b = *pixel2b;
+    if (copy->depth > 3) {
+      a = *pixel2a;
+    } else {
+      a = 255;
+    }
+
+    for (x = (copy->width - 2); x > -1; --x) {
+      unsigned char *pixel1r =
+          source + (y * copy->width * copy->depth) + (x * copy->depth);
+      unsigned char *pixel1g =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 1;
+      unsigned char *pixel1b =
+          source + (y * copy->width * copy->depth) + (x * copy->depth) + 2;
+      unsigned char *pixel1a = NULL;
+      if (copy->depth > 3) {
+        pixel1a =
+            source + (y * copy->width * copy->depth) + (x * copy->depth) + 3;
+      }
+
+      unsigned char *pixel2r =
+          source + (y * copy->width * copy->depth) + ((x + 1) * copy->depth);
+      unsigned char *pixel2g = source + (y * copy->width * copy->depth) +
+                               ((x + 1) * copy->depth) + 1;
+      unsigned char *pixel2b = source + (y * copy->width * copy->depth) +
+                               ((x + 1) * copy->depth) + 2;
+      unsigned char *pixel2a = NULL;
+      if (copy->depth > 3) {
+        pixel2a = source + (y * copy->width * copy->depth) +
+                  ((x + 1) * copy->depth) + 3;
+      }
+
+      // printf( "%d,%d : %2.2x%2.2x%2.2x -> %2.2x%2.2x%2.2x\n", y, x, (unsigned
+      // char) *pixel2r, (unsigned char) *pixel2g, (unsigned char) *pixel2b,
+      // (unsigned char) *pixel1r, (unsigned char) *pixel1g, (unsigned char)
+      // *pixel1b );
+
+      *pixel2r = (unsigned char)*pixel1r;
+      *pixel2g = (unsigned char)*pixel1g;
+      *pixel2b = (unsigned char)*pixel1b;
+      if (copy->depth > 3) {
+        *pixel2a = (unsigned char)*pixel1a;
+      }
+    }
+
+    unsigned char *pixel1r = source + (y * copy->width * copy->depth);
+    unsigned char *pixel1g = source + (y * copy->width * copy->depth) + 1;
+    unsigned char *pixel1b = source + (y * copy->width * copy->depth) + 2;
+    unsigned char *pixel1a = NULL;
+    if (copy->depth > 3) {
+      pixel1a = source + (y * copy->width * copy->depth) + 3;
+    }
+
+    *pixel1r = r;
+    *pixel1g = g;
+    *pixel1b = b;
+    if (copy->depth > 3) {
+      *pixel1a = a;
+    }
+  }
+
+  return copy;
+}
+
+ImageDescriptor *image_descriptor_roll_y_down(Environment *_environment,
+                                              ImageDescriptor *_source_image) {
+
+  ImageDescriptor *copy = malloc(sizeof(ImageDescriptor));
+  memcpy(copy, _source_image, sizeof(ImageDescriptor));
+
+  copy->next = NULL;
+
+  copy->data = malloc(copy->size);
+  memcpy(copy->data, _source_image->data, copy->size);
+
+  copy->colors = malloc(sizeof(RGBi) * copy->colorsCount);
+  memcpy(copy->colors, _source_image->colors, sizeof(RGBi) * copy->colorsCount);
+
+  char *source = copy->data;
+
+  int x, y;
+
+  for (x = 0; x < copy->width; ++x) {
+
+    unsigned char *pixel2r =
+        source + ((copy->height - 1) * copy->width * 3) + x * 3;
+    unsigned char *pixel2g =
+        source + ((copy->height - 1) * copy->width * 3) + x * 3 + 1;
+    unsigned char *pixel2b =
+        source + ((copy->height - 1) * copy->width * 3) + x * 3 + 2;
+
+    unsigned char r, g, b;
+
+    r = *pixel2r;
+    g = *pixel2g;
+    b = *pixel2b;
+
+    for (y = (copy->height - 2); y > -1; --y) {
+      unsigned char *pixel1r = source + (y * copy->width * 3) + (x * 3);
+      unsigned char *pixel1g = source + (y * copy->width * 3) + (x * 3) + 1;
+      unsigned char *pixel1b = source + (y * copy->width * 3) + (x * 3) + 2;
+      unsigned char *pixel2r = source + ((y + 1) * copy->width * 3) + (x * 3);
+      unsigned char *pixel2g =
+          source + ((y + 1) * copy->width * 3) + (x * 3) + 1;
+      unsigned char *pixel2b =
+          source + ((y + 1) * copy->width * 3) + (x * 3) + 2;
+
+      // printf( "%d,%d : %2.2x%2.2x%2.2x -> %2.2x%2.2x%2.2x\n", y, x, (unsigned
+      // char) *pixel2r, (unsigned char) *pixel2g, (unsigned char) *pixel2b,
+      // (unsigned char) *pixel1r, (unsigned char) *pixel1g, (unsigned char)
+      // *pixel1b );
+
+      *pixel2r = (unsigned char)*pixel1r;
+      *pixel2g = (unsigned char)*pixel1g;
+      *pixel2b = (unsigned char)*pixel1b;
+    }
+
+    unsigned char *pixel1r = source + x * 3;
+    unsigned char *pixel1g = source + x * 3 + 1;
+    unsigned char *pixel1b = source + x * 3 + 2;
+
+    *pixel1r = r;
+    *pixel1g = g;
+    *pixel1b = b;
+  }
+
+  return copy;
+}
+
+/****************************************************************************
+ * UNIT TEST SECTION
+ ****************************************************************************/
+
+#if defined(_TEST)
+
+#include <assert.h>
+#include <stddef.h>
+
+int test_image_descriptor_create() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    ImageDescriptor *descriptor =
+        image_descriptor_create(environment, "examples/2tiles.png", 0);
+    assert(descriptor != NULL);
+    assert(descriptor->width == 16);
+    assert(descriptor->height == 8);
+    environment_destroy(environment, 1);
+  }
+}
+
+int suite_image_descriptor() {
+
+  // image_descriptor_create
+  test_image_descriptor_create();
+}
+
+#endif

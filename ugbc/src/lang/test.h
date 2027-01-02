@@ -55,6 +55,7 @@ int suite_option_dialect();
 int suite_option_video_output();
 int suite_file_storage();
 int suite_peephole();
+int suite_image_descriptor();
 
 #endif
 

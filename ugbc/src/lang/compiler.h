@@ -95,6 +95,13 @@ void setup_text_variables(Environment *_environment);    // untested
 void finalize_text_variables(Environment *_environment); // untested
 
 /*------------------------------------------------------------------------*/
+/* IMAGE DECODING
+/*------------------------------------------------------------------------*/
+
+ImageDescriptor *image_descriptor_create(Environment *_environment,
+                                         char *_filename, int _flags);
+
+/*------------------------------------------------------------------------*/
 /* 10 LINERS
 /*------------------------------------------------------------------------*/
 
@@ -140,8 +147,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-ImageDescriptor *image_descriptor_create(Environment *_environment,
-                                         char *_filename, int _flags);
 ImageDescriptor *image_descriptor_flip_x(Environment *_environment,
                                          ImageDescriptor *_source);
 ImageDescriptor *image_descriptor_flip_y(Environment *_environment,
