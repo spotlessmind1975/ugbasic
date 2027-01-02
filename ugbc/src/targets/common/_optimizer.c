@@ -70,6 +70,14 @@ static inline int _eq(char pat, char txt) {
   return (pat <= ' ') ? (txt <= ' ') : (_toUpper(pat) == _toUpper(txt));
 }
 
+/* an integer hash
+   https://gist.github.com/badboy/6267743
+*/
+static unsigned int tmp_buf_hash(unsigned int key) {
+  key ^= (key << 17) | (key >> 16);
+  return key;
+}
+
 /* ensure the buffer can hold len data */
 static POBuffer _buf_cap(POBuffer buf, int len) {
   if (len + 1 >= buf->cap) {
@@ -374,21 +382,34 @@ POBuffer po_buf_fgets(POBuffer _buf, FILE *_f) {
   return _buf;
 }
 
-/* an integer hash
-   https://gist.github.com/badboy/6267743
-*/
-static unsigned int tmp_buf_hash(unsigned int key) {
-  key ^= (key << 17) | (key >> 16);
-  return key;
-}
-
-/* a static one-time buffer */
-POBuffer po_buf_tmp(void *key1, unsigned int key2) {
-  int hash = tmp_buf_hash(((intptr_t)key1) * 31 + key2) % PO_TMP_BUF_POOL;
+/**
+ * @brief Create (and track) a temporary peephole buffer
+ *
+ * This function creates (or retrieves, if it already exists) a temporary buffer
+ * for the peephole optimizer and tracks it using an associative mechanism
+ * indexed by the key pair `(_key1, _key2)`. This allows the caller to
+ * re-associate the same temporary buffer with an entity or context that has
+ * been processed previously, without duplicating allocations or losing the
+ * reference. The function checks the composite key `(_key1, _key2)` against the
+ * temporary buffers that have already been created. If a matching entry exists,
+ * it returns the associated `POBuffer`; otherwise, it allocates a new one
+ * (similar to `po_buf_new`), registers it in the table, and returns it. The
+ * registry allows the buffer to be retrieved between successive phases of
+ * peephole analysis and cleared in its entirety at the end of a pass or upon
+ * completion of the compilation process.
+ *
+ * @param _key1 First identification key
+ * @param _key2 Second identification key
+ * @return POBuffer The temporary buffer associated with the pair `(_key1,
+ *      _key2)` (either a newly registered instance or an existing, tracked
+ *      instance).
+ */
+POBuffer po_buf_tmp(void *_key1, unsigned int _key2) {
+  int hash = tmp_buf_hash(((intptr_t)_key1) * 31 + _key2) % PO_TMP_BUF_POOL;
   struct po_tmp_buf_pool *tmp = &po_tmp_buf_pool[hash];
   int count = 0;
 
-  while (tmp->buf != NULL && (tmp->key1 != key1 || tmp->key2 != key2)) {
+  while (tmp->buf != NULL && (tmp->key1 != _key1 || tmp->key2 != _key2)) {
     ++count;
     if (++tmp == &po_tmp_buf_pool[PO_TMP_BUF_POOL]) {
       tmp = po_tmp_buf_pool;
@@ -401,8 +422,8 @@ POBuffer po_buf_tmp(void *key1, unsigned int key2) {
       exit(-1);
     }
     tmp->buf = po_buf_new(0);
-    tmp->key1 = key1;
-    tmp->key2 = key2;
+    tmp->key1 = _key1;
+    tmp->key2 = _key2;
   }
 
   return tmp->buf;
@@ -673,6 +694,38 @@ int test_po_buf_fgets() {
   }
 }
 
+int test_po_buf_tmp() {
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST", 42);
+    assert(buf1 != NULL);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST", 21);
+    POBuffer buf2 = po_buf_tmp("TEST", 21);
+    assert(buf1 == buf2);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST", 52);
+    POBuffer buf2 = po_buf_tmp("TEST", 62);
+    assert(buf1 != buf2);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST2", 72);
+    POBuffer buf2 = po_buf_tmp("TEST", 82);
+    assert(buf1 != buf2);
+  }
+
+  {
+    POBuffer buf1 = po_buf_tmp("TEST2", 92);
+    POBuffer buf2 = po_buf_tmp("TEST", 92);
+    assert(buf1 != buf2);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -707,6 +760,9 @@ int suite_peephole() {
 
   // po_buf_fgets
   test_po_buf_fgets();
+
+  // po_buf_tmp
+  test_po_buf_tmp();
 }
 
 #endif

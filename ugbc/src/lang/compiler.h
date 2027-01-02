@@ -112,6 +112,7 @@ POBuffer po_buf_del(POBuffer _buf);
 POBuffer po_buf_fgets(POBuffer _buf, FILE *_f);
 POBuffer po_buf_new(int _size);
 POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...);
+POBuffer po_buf_tmp(void *_key1, unsigned int _key2);
 POBuffer po_buf_vprintf(POBuffer _buf, const char *_fmt, va_list _ap);
 int po_buf_strcmp(POBuffer _buf1, POBuffer _buf2);
 int po_buf_trim(POBuffer _buf);
@@ -131,7 +132,6 @@ int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
 
-POBuffer po_buf_tmp(void *key1, unsigned int key2);
 void po_buf_destroy(void *key1);
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...);
 int po_buf_is_hex(POBuffer _s);
