@@ -393,6 +393,25 @@ ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
   return copy;
 }
 
+/**
+ * This function performs a vertical reflection (mirroring along the horizontal
+ * axis, swapping top and bottom on each column) of the image represented by
+ * `_source_image`. It allocates and returns a new `ImageDescriptor` containing
+ * the result, without modifying the original. It verifies `_source_image`
+ * (along with its underlying bitmap) are valid; if not, it handles the error
+ * safely. It creates a new `ImageDescriptor` instance with the same dimensions
+ * and basic metadata as `_source_image`.  It reverses the order of pixels/units
+ * along the Y-axis for each column, while preserving the order of the rows
+ * (X-axis) and the integrity of any associated tables or palettes. It returns a
+ * new `ImageDescriptor *`, leaving `_source_image` intact to allow for reuse or
+ * comparison with the original.
+ *
+ * @param _environment The compilation/target context.
+ * @param _source_image The source descriptor to be mirrored horizontally
+ *      (treated as read-only).
+ * @return ImageDescriptor* A new descriptor containing the horizontally
+ *      reflected bitmap and associated metadata.
+ */
 ImageDescriptor *image_descriptor_roll_x_right(Environment *_environment,
                                                ImageDescriptor *_source_image) {
 
@@ -610,6 +629,36 @@ int test_image_descriptor_flip_y() {
   }
 }
 
+int test_image_descriptor_roll_x_right() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    ImageDescriptor *descriptor =
+        image_descriptor_create(environment, "examples/2tiles.png", 0);
+    ImageDescriptor *descriptor2 =
+        image_descriptor_roll_x_right(environment, descriptor);
+    assert(descriptor != descriptor2);
+    assert(descriptor->width == descriptor2->width);
+    assert(descriptor->height == descriptor2->height);
+    environment_destroy(environment, 1);
+  }
+}
+
+int test_image_descriptor_roll_x_left() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    ImageDescriptor *descriptor =
+        image_descriptor_create(environment, "examples/2tiles.png", 0);
+    ImageDescriptor *descriptor2 =
+        image_descriptor_roll_x_left(environment, descriptor);
+    assert(descriptor != descriptor2);
+    assert(descriptor->width == descriptor2->width);
+    assert(descriptor->height == descriptor2->height);
+    environment_destroy(environment, 1);
+  }
+}
+
 int suite_image_descriptor() {
 
   // image_descriptor_create
@@ -620,6 +669,12 @@ int suite_image_descriptor() {
 
   // image_descriptor_flip_y
   test_image_descriptor_flip_y();
+
+  // image_descriptor_roll_x_right
+  test_image_descriptor_roll_x_right();
+
+  // image_descriptor_roll_x_left
+  test_image_descriptor_roll_x_left();
 }
 
 #endif
