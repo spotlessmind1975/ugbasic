@@ -110,6 +110,27 @@ ImageDescriptor *image_descriptor_create(Environment *_environment,
   return result;
 }
 
+/**
+ * @brief Horizontal flip of a image descriptor
+ *
+ * This function performs a horizontal reflection (mirroring along the vertical
+ * axis, swapping left and right on each row) of the image represented by
+ * `_source_image`. It allocates and returns a new `ImageDescriptor` containing
+ * the result, without modifying the original. It verifies `_source_image`
+ * (along with its underlying bitmap) are valid; if not, it handles the error
+ * safely. It creates a new `ImageDescriptor` instance with the same dimensions
+ * and basic metadata as `_source_image`.  It reverses the order of pixels/units
+ * along the X-axis for each row, while preserving the order of the rows
+ * (Y-axis) and the integrity of any associated tables or palettes. It returns a
+ * new `ImageDescriptor *`, leaving `_source_image` intact to allow for reuse or
+ * comparison with the original.
+ *
+ * @param _environment The compilation/target context.
+ * @param _source_image The source descriptor to be mirrored horizontally
+ *      (treated as read-only).
+ * @return ImageDescriptor* A new descriptor containing the horizontally
+ *      reflected bitmap and associated metadata.|
+ */
 ImageDescriptor *image_descriptor_flip_x(Environment *_environment,
                                          ImageDescriptor *_source_image) {
 
@@ -538,10 +559,28 @@ int test_image_descriptor_create() {
   }
 }
 
+int test_image_descriptor_flip_x() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    ImageDescriptor *descriptor =
+        image_descriptor_create(environment, "examples/2tiles.png", 0);
+    ImageDescriptor *descriptor2 =
+        image_descriptor_flip_x(environment, descriptor);
+    assert(descriptor != descriptor2);
+    assert(descriptor->width == descriptor2->width);
+    assert(descriptor->height == descriptor2->height);
+    environment_destroy(environment, 1);
+  }
+}
+
 int suite_image_descriptor() {
 
   // image_descriptor_create
   test_image_descriptor_create();
+
+  // image_descriptor_flip_x
+  test_image_descriptor_flip_x();
 }
 
 #endif
