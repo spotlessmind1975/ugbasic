@@ -580,6 +580,19 @@ POVariable *po_var_register(char *_name) {
   return variable;
 }
 
+/**
+ * @brief Find a registered peephole variable
+ *
+ * This function performs a read-only search within the peephole optimizer's
+ * variable registry to locate the entry associated with the name `_name`.
+ * If found, it returns a pointer to the corresponding `POVariable` structure;
+ * otherwise (or if the symbol is not registered), it returns `NULL`.
+ *
+ * @param _name The symbolic name of the variable, register, or label to search
+ * for.
+ * @return POVariable* Pointer to the `POVariable` structure found in the
+ *      registry, or `NULL` if it is absent (or in the event of invalid input).
+ */
 POVariable *po_var_find(char *_name) {
   POVariable *variable = variables;
   while (variable) {
@@ -846,12 +859,21 @@ int test_po_var_init() {
 
 int test_po_var_register() {
   {
-    assert(variables == NULL);
+    po_var_init();
     POVariable *variable = po_var_register("PROVA");
     assert(variables != NULL);
     assert(variables->next == NULL);
     assert(strcmp(variable->name, "PROVA") == 0);
     assert(variables == variable);
+  }
+}
+
+int test_po_var_find() {
+  {
+    po_var_init();
+    POVariable *variable = po_var_register("PROVA");
+    assert(po_var_find("PROVA2") == NULL);
+    assert(po_var_find("PROVA") != NULL);
   }
 }
 
@@ -907,6 +929,9 @@ int suite_peephole() {
 
   // po_var_register
   test_po_var_register();
+
+  // po_var_find
+  test_po_var_find();
 }
 
 #endif
