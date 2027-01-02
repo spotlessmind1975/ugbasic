@@ -110,6 +110,7 @@ int po_buf_cmp(POBuffer _buf1, POBuffer _buf2);
 POBuffer po_buf_cpy(POBuffer _buf, char *_string);
 POBuffer po_buf_del(POBuffer _buf);
 POBuffer po_buf_fgets(POBuffer _buf, FILE *_f);
+int po_buf_is_hex(POBuffer _buf);
 POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...);
 POBuffer po_buf_new(int _size);
 POBuffer po_buf_printf(POBuffer _buf, const char *_fmt, ...);
@@ -133,8 +134,6 @@ char *csv_read_file(Environment *_Environment, char *_filename,
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-int po_buf_is_hex(POBuffer _s);
 
 void po_var_init();
 POVariable *po_var_register(char *_name);

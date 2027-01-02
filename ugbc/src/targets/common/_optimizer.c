@@ -533,9 +533,14 @@ POBuffer po_buf_match(POBuffer _buf, const char *_pattern, ...) {
   return *p == '\0' ? ret : NULL;
 }
 
-/* Check if buffer is a (hexadecimal) number */
-int po_buf_is_hex(POBuffer _s) {
-  char *s = _s->str;
+/**
+ * @brief Is peephole buffer an hexadecimal number?
+ *
+ * @param _buf Buffer to check
+ * @return int 0 if is a not hexadecimal, 1 if it is hexadecimal
+ */
+int po_buf_is_hex(POBuffer _buf) {
+  char *s = _buf->str;
 
   while (!_eol(*s)) {
     if (((*s) < '0' || (*s) > '9') && ((*s) < 'a' || (*s) > 'f') &&
@@ -802,6 +807,18 @@ int test_po_buf_match() {
   }
 }
 
+int test_po_buf_is_hex() {
+
+  {
+    POBuffer buf1 = po_buf_new(0);
+    POBuffer buf2 = po_buf_cpy(buf1, "42ff");
+    POBuffer buf3 = po_buf_new(0);
+    POBuffer buf4 = po_buf_cpy(buf3, "pippo");
+    assert(po_buf_is_hex(buf2) == 1);
+    assert(po_buf_is_hex(buf4) == 0);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -845,6 +862,9 @@ int suite_peephole() {
 
   // po_buf_match
   test_po_buf_match();
+
+  // po_buf_is_hex
+  test_po_buf_is_hex();
 }
 
 #endif
