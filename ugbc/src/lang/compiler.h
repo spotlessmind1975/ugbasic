@@ -100,6 +100,16 @@ void finalize_text_variables(Environment *_environment); // untested
 
 ImageDescriptor *image_descriptor_create(Environment *_environment,
                                          char *_filename, int _flags);
+ImageDescriptor *image_descriptor_flip_x(Environment *_environment,
+                                         ImageDescriptor *_source);
+ImageDescriptor *image_descriptor_flip_y(Environment *_environment,
+                                         ImageDescriptor *_source);
+ImageDescriptor *image_descriptor_roll_x_right(Environment *_environment,
+                                               ImageDescriptor *_source);
+ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
+                                              ImageDescriptor *_source);
+ImageDescriptor *image_descriptor_roll_y_down(Environment *_environment,
+                                              ImageDescriptor *_source);
 
 /*------------------------------------------------------------------------*/
 /* 10 LINERS
@@ -146,17 +156,6 @@ char *csv_read_file(Environment *_Environment, char *_filename,
 int yylinenoget();                                          // untested
 int yyerror(Environment *_ignored, const char *_message);   // untested
 int yywarning(Environment *_ignored, const char *_message); // untested
-
-ImageDescriptor *image_descriptor_flip_x(Environment *_environment,
-                                         ImageDescriptor *_source);
-ImageDescriptor *image_descriptor_flip_y(Environment *_environment,
-                                         ImageDescriptor *_source);
-ImageDescriptor *image_descriptor_roll_x_right(Environment *_environment,
-                                               ImageDescriptor *_source);
-ImageDescriptor *image_descriptor_roll_x_left(Environment *_environment,
-                                              ImageDescriptor *_source);
-ImageDescriptor *image_descriptor_roll_y_down(Environment *_environment,
-                                              ImageDescriptor *_source);
 
 AtlasDescriptor *atlas_descriptor_create(Environment *_environment,
                                          char *_filename, int _flags,

@@ -541,6 +541,13 @@ ImageDescriptor *image_descriptor_roll_x_right(Environment *_environment,
   return copy;
 }
 
+/**
+ * @brief Vertical down circular rotation of a image descriptor
+ *
+ * @param _environment
+ * @param _source_image
+ * @return ImageDescriptor*
+ */
 ImageDescriptor *image_descriptor_roll_y_down(Environment *_environment,
                                               ImageDescriptor *_source_image) {
 
@@ -688,6 +695,21 @@ int test_image_descriptor_roll_x_left() {
   }
 }
 
+int test_image_descriptor_roll_y_down() {
+
+  {
+    Environment *environment = test_initialize_environment();
+    ImageDescriptor *descriptor =
+        image_descriptor_create(environment, "examples/2tiles.png", 0);
+    ImageDescriptor *descriptor2 =
+        image_descriptor_roll_y_down(environment, descriptor);
+    assert(descriptor != descriptor2);
+    assert(descriptor->width == descriptor2->width);
+    assert(descriptor->height == descriptor2->height);
+    environment_destroy(environment, 1);
+  }
+}
+
 int suite_image_descriptor() {
 
   // image_descriptor_create
@@ -704,6 +726,9 @@ int suite_image_descriptor() {
 
   // image_descriptor_roll_x_left
   test_image_descriptor_roll_x_left();
+
+  // image_descriptor_roll_y_down
+  test_image_descriptor_roll_y_down();
 }
 
 #endif
