@@ -890,6 +890,15 @@ int test_po_var_find() {
   }
 }
 
+int test_po_var_lookup() {
+  {
+    po_var_init();
+    POVariable *variable = po_var_register("PROVA");
+    assert(po_var_lookup("PROVA") != NULL);
+    assert(po_var_lookup("PROVA2") != NULL);
+  }
+}
+
 int suite_peephole() {
 
   // po_buf_new
@@ -945,6 +954,9 @@ int suite_peephole() {
 
   // po_var_find
   test_po_var_find();
+
+  // po_var_lookup
+  test_po_var_lookup();
 }
 
 #endif
